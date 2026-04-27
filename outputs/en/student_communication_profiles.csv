@@ -1,0 +1,160 @@
+student_id,dominant_task_types,dominant_prompt_styles,total_episodes,mean_iterations_per_episode,number_of_loop_episodes,number_of_episodes_with_explicit_verification,number_of_episodes_needing_extra_context,proportion_explanation_use,proportion_code_generation_use,proportion_solved_episodes,proportion_unresolved_episodes
+aaagw,feature implementation; UI redesign,debug prompt; agent orchestration; short prompt,12,1.0,6,11,11,0.083,0.75,0.0,0.5
+aejxc,feature implementation; UI redesign; authentication/authorization issue,instruction-pack; debug prompt; short prompt,202,1.46,50,131,151,0.277,0.376,0.282,0.163
+agjdy,feature implementation; UI redesign; bug fixing,instruction-pack; debug prompt; agent orchestration,131,1.75,32,89,126,0.084,0.519,0.656,0.137
+ahujk,feature implementation; UI redesign; unclear,detailed task prompt; short prompt; follow-up clarification,31,1.19,1,11,10,0.323,0.387,0.097,0.032
+apzpq,UI redesign; feature implementation; unclear,short prompt; debug prompt; detailed task prompt,36,2.36,11,27,34,0.083,0.611,0.25,0.222
+awjso,UI redesign; feature implementation; unclear,debug prompt; instruction-pack; short prompt,9,1.0,5,8,8,0.111,0.667,0.111,0.556
+bfmth,feature implementation; UI redesign,agent orchestration; debug prompt; instruction-pack,8,1.0,6,8,8,0.0,1.0,0.25,0.75
+bjblc,feature implementation; UI redesign,instruction-pack; debug prompt,10,1.0,2,10,10,0.1,0.8,0.1,0.2
+blvvf,feature implementation; UI redesign; database/schema/RLS issue,debug prompt; agent orchestration,5,1.0,2,5,5,0.0,0.6,0.6,0.4
+bmppf,feature implementation; UI redesign; project planning,debug prompt; agent orchestration; instruction-pack,9,1.0,4,8,8,0.111,0.778,0.222,0.444
+bseru,feature implementation; UI redesign; authentication/authorization issue,debug prompt; instruction-pack; agent orchestration,11,1.09,7,10,10,0.0,0.636,0.273,0.636
+ceval,unclear; UI redesign; feature implementation,short prompt; debug prompt; detailed task prompt,175,1.41,60,83,90,0.509,0.389,0.291,0.28
+cevll,feature implementation; UI redesign; authentication/authorization issue,agent orchestration,11,1.09,9,11,11,0.0,0.727,0.182,0.818
+cgcqo,feature implementation; UI redesign; bug fixing,short prompt; debug prompt; instruction-pack,23,1.04,9,18,18,0.13,0.565,0.348,0.391
+cgelk,UI redesign; feature implementation; unclear,instruction-pack; detailed task prompt; short prompt,76,1.68,14,36,62,0.132,0.658,0.092,0.105
+cjgva,UI redesign; feature implementation; unclear,debug prompt; short prompt; instruction-pack,23,1.13,11,15,20,0.217,0.696,0.0,0.478
+ckbfi,UI redesign; feature implementation; project planning,agent orchestration; instruction-pack; short prompt,12,1.0,6,12,10,0.0,0.667,0.333,0.5
+ckbyz,UI redesign; feature implementation; unclear,short prompt; instruction-pack; debug prompt,30,1.73,4,15,21,0.467,0.267,0.2,0.0
+clfnk,UI redesign; feature implementation; database/schema/RLS issue,agent orchestration; instruction-pack; debug prompt,9,1.33,4,8,9,0.0,0.667,0.444,0.333
+clovn,feature implementation; UI redesign,agent orchestration; debug prompt; instruction-pack,15,1.13,7,14,15,0.0,0.867,0.267,0.467
+cmkmy,feature implementation; UI redesign; database/schema/RLS issue,instruction-pack; agent orchestration; debug prompt,19,1.37,3,17,17,0.211,0.579,0.211,0.105
+csgyn,unclear,short prompt; detailed task prompt,8,1.0,0,0,0,1.0,0.0,0.0,0.0
+cuqve,UI redesign; feature implementation; unclear,short prompt; instruction-pack; debug prompt,57,1.46,22,46,46,0.211,0.596,0.175,0.333
+dchho,UI redesign; feature implementation; requirements/specification,agent orchestration; debug prompt; short prompt,10,1.0,6,9,10,0.0,0.7,0.3,0.6
+dlpzo,UI redesign; feature implementation,instruction-pack; debug prompt,3,1.0,0,3,3,0.333,0.667,0.0,0.0
+dmjmv,feature implementation; unclear; UI redesign,short prompt; agent orchestration; debug prompt,15,1.13,2,10,14,0.4,0.4,0.467,0.133
+dmtkz,feature implementation; UI redesign; authentication/authorization issue,instruction-pack; debug prompt; short prompt,258,3.34,131,154,162,0.415,0.298,0.31,0.279
+enskr,UI redesign; unclear; bug fixing,detailed task prompt; debug prompt; instruction-pack,9,1.0,1,1,6,0.444,0.111,0.0,0.111
+erhwi,UI redesign; feature implementation,agent orchestration,8,1.0,2,8,8,0.0,0.5,0.5,0.25
+evjii,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; instruction-pack; debug prompt,14,1.14,8,12,12,0.0,0.786,0.143,0.571
+eyqio,UI redesign; feature implementation; bug fixing,instruction-pack; debug prompt; short prompt,520,1.67,205,338,406,0.223,0.356,0.352,0.344
+fcmjm,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; debug prompt; instruction-pack,29,1.52,7,26,26,0.172,0.586,0.345,0.172
+fmalk,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; short prompt; instruction-pack,86,1.4,16,40,60,0.07,0.64,0.209,0.14
+fqmux,feature implementation; UI redesign,debug prompt; instruction-pack; short prompt,6,1.0,2,6,6,0.0,0.667,0.5,0.333
+fvomf,unclear; UI redesign; feature implementation,short prompt; instruction-pack; debug prompt,139,1.31,40,63,72,0.374,0.489,0.187,0.259
+fxlou,UI redesign; feature implementation; authentication/authorization issue,debug prompt; instruction-pack; short prompt,10,1.1,7,10,10,0.0,0.7,0.2,0.7
+fxuuw,feature implementation; UI redesign; bug fixing,instruction-pack; agent orchestration; debug prompt,10,1.0,1,5,6,0.2,0.4,0.0,0.1
+gczuo,requirements/specification; feature implementation; UI redesign,instruction-pack; detailed task prompt; agent orchestration,8,1.12,2,3,3,0.5,0.5,0.0,0.25
+gjswe,unclear; feature implementation; UI redesign,short prompt; debug prompt; instruction-pack,120,1.46,36,53,73,0.383,0.492,0.158,0.217
+goxhb,UI redesign; authentication/authorization issue; feature implementation,instruction-pack; detailed task prompt; debug prompt,15,1.07,0,12,9,0.4,0.333,0.067,0.0
+gpwdw,UI redesign; feature implementation; bug fixing,debug prompt; instruction-pack; short prompt,179,2.44,90,139,172,0.067,0.464,0.307,0.43
+gvrnb,UI redesign; feature implementation; requirements/specification,instruction-pack; debug prompt,10,1.0,5,10,10,0.0,0.5,0.3,0.5
+gxuli,feature implementation; UI redesign,instruction-pack; debug prompt,10,1.0,1,10,9,0.1,0.6,0.7,0.1
+gzqal,feature implementation; UI redesign; unclear,short prompt; instruction-pack; agent orchestration,33,1.24,12,18,20,0.364,0.515,0.091,0.364
+hbmhy,UI redesign; authentication/authorization issue; feature implementation,instruction-pack; debug prompt; detailed task prompt,12,1.08,5,12,11,0.167,0.667,0.083,0.417
+hddsp,UI redesign; feature implementation,agent orchestration; debug prompt; instruction-pack,12,1.0,9,12,12,0.0,0.833,0.167,0.75
+hgjkg,UI redesign; feature implementation; requirements/specification,instruction-pack; debug prompt; short prompt,65,2.52,21,40,43,0.338,0.4,0.138,0.215
+hjcjh,UI redesign; authentication/authorization issue; feature implementation,instruction-pack; debug prompt; short prompt,34,2.68,19,25,32,0.176,0.5,0.441,0.382
+hllit,feature implementation; UI redesign; authentication/authorization issue,short prompt; instruction-pack; debug prompt,13,1.0,6,11,10,0.154,0.769,0.308,0.462
+hmdbd,UI redesign; feature implementation; bug fixing,debug prompt; instruction-pack; short prompt,86,1.26,46,40,60,0.221,0.407,0.035,0.535
+hneqp,UI redesign; feature implementation; bug fixing,agent orchestration; instruction-pack; debug prompt,17,1.29,13,17,17,0.0,0.471,0.118,0.765
+hqdnm,feature implementation; UI redesign; bug fixing,debug prompt; short prompt; instruction-pack,21,1.05,14,17,18,0.048,0.714,0.143,0.667
+htugu,UI redesign; authentication/authorization issue; feature implementation,debug prompt; instruction-pack,120,1.57,42,87,111,0.058,0.533,0.442,0.258
+hxfug,feature implementation; UI redesign,instruction-pack; debug prompt; detailed task prompt,5,1.0,0,3,3,0.6,0.2,0.4,0.0
+icuan,feature implementation; UI redesign; database/schema/RLS issue,agent orchestration; short prompt; instruction-pack,34,1.74,17,31,31,0.118,0.529,0.294,0.353
+ihvjt,UI redesign; feature implementation; requirements/specification,agent orchestration; instruction-pack; debug prompt,10,2.8,6,9,10,0.0,0.8,0.3,0.6
+ihxhi,feature implementation; UI redesign; database/schema/RLS issue,debug prompt; short prompt; instruction-pack,13,1.08,9,13,13,0.0,0.923,0.154,0.692
+iktds,unclear; UI redesign; feature implementation,short prompt; instruction-pack; agent orchestration,7,1.0,0,2,2,0.714,0.286,0.143,0.0
+imwio,unclear; UI redesign; feature implementation,instruction-pack; detailed task prompt; short prompt,7,1.0,2,4,4,0.429,0.286,0.143,0.286
+iortv,UI redesign; feature implementation; bug fixing,instruction-pack; debug prompt; agent orchestration,29,1.62,9,26,28,0.069,0.345,0.448,0.276
+ipekm,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; instruction-pack; short prompt,22,1.23,11,19,20,0.091,0.818,0.091,0.5
+iteqa,UI redesign; authentication/authorization issue; testing/debugging,agent orchestration; instruction-pack; debug prompt,7,1.0,1,6,7,0.0,0.714,0.429,0.143
+izinb,UI redesign; feature implementation; unclear,instruction-pack; debug prompt; short prompt,41,1.59,15,23,32,0.171,0.585,0.122,0.317
+jazbq,unclear; testing/debugging; UI redesign,short prompt; agent orchestration; instruction-pack,45,1.49,5,15,43,0.111,0.622,0.222,0.089
+jeczt,UI redesign; feature implementation; unclear,agent orchestration; instruction-pack; debug prompt,15,1.2,10,13,11,0.0,0.667,0.0,0.667
+jmqyh,unclear; UI redesign; feature implementation,detailed task prompt; instruction-pack,5,1.0,0,0,3,0.6,0.0,0.0,0.0
+jnmnx,UI redesign; feature implementation; requirements/specification,agent orchestration; detailed task prompt; instruction-pack,12,1.0,3,9,11,0.083,0.583,0.333,0.25
+joymj,authentication/authorization issue; feature implementation; unclear,short prompt; agent orchestration; instruction-pack,25,1.36,12,15,15,0.44,0.52,0.08,0.36
+jsiyj,UI redesign; feature implementation,debug prompt; instruction-pack; agent orchestration,13,1.0,5,13,13,0.154,0.692,0.308,0.385
+jtmig,UI redesign; feature implementation; bug fixing,debug prompt; instruction-pack; agent orchestration,84,2.63,57,69,83,0.036,0.56,0.131,0.679
+kcetx,feature implementation; UI redesign,instruction-pack; debug prompt,11,1.0,0,10,10,0.0,0.909,0.545,0.0
+klvvd,UI redesign; feature implementation,debug prompt; agent orchestration,10,1.0,6,10,10,0.0,0.7,0.4,0.6
+kopry,UI redesign; feature implementation,instruction-pack; debug prompt,9,1.0,2,9,9,0.0,0.556,0.0,0.222
+koxgm,UI redesign; feature implementation,agent orchestration; instruction-pack; debug prompt,9,1.0,3,9,9,0.111,0.556,0.444,0.333
+krkrw,UI redesign; feature implementation; deployment/runtime issue,agent orchestration; instruction-pack,10,1.0,3,10,9,0.2,0.6,0.3,0.3
+kuimx,unclear; testing/debugging; feature implementation,short prompt; debug prompt; instruction-pack,33,1.42,7,12,23,0.485,0.303,0.121,0.212
+kzrop,UI redesign; feature implementation; authentication/authorization issue,debug prompt; instruction-pack; detailed task prompt,39,1.77,17,30,35,0.103,0.769,0.154,0.333
+lhyck,feature implementation; UI redesign,instruction-pack; debug prompt; detailed task prompt,7,1.0,3,6,6,0.143,0.714,0.286,0.429
+lkoid,feature implementation; authentication/authorization issue; UI redesign,debug prompt; short prompt; agent orchestration,20,1.1,7,14,16,0.1,0.9,0.1,0.35
+lodby,UI redesign,instruction-pack,1,1.0,0,1,1,0.0,0.0,0.0,0.0
+lqxfx,requirements/specification; feature implementation; UI redesign,instruction-pack,3,1.0,0,0,1,0.667,0.0,0.0,0.0
+lsssv,UI redesign; unclear; feature implementation,instruction-pack; debug prompt; agent orchestration,207,2.11,63,86,72,0.208,0.609,0.483,0.188
+luuqi,UI redesign; feature implementation; database/schema/RLS issue,instruction-pack; debug prompt; short prompt,68,2.09,22,49,61,0.324,0.559,0.044,0.176
+lvxdh,UI redesign; feature implementation; unclear,instruction-pack; debug prompt; short prompt,37,2.16,13,26,33,0.162,0.541,0.162,0.081
+mavje,UI redesign; feature implementation; unclear,debug prompt; short prompt; instruction-pack,14,1.0,7,10,11,0.286,0.643,0.143,0.5
+mfsvk,UI redesign; project planning; feature implementation,debug prompt; instruction-pack,6,1.0,3,6,6,0.0,0.667,0.333,0.5
+miltg,feature implementation; UI redesign; database/schema/RLS issue,agent orchestration; instruction-pack; debug prompt,12,1.08,5,12,12,0.0,0.833,0.333,0.417
+mkxup,UI redesign; feature implementation; authentication/authorization issue,debug prompt; short prompt; instruction-pack,40,1.77,18,28,28,0.25,0.325,0.175,0.425
+mmqgv,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; short prompt,12,1.17,4,10,11,0.083,0.667,0.333,0.333
+mmujz,feature implementation; UI redesign; authentication/authorization issue,debug prompt; instruction-pack; agent orchestration,9,1.0,4,9,9,0.111,0.778,0.0,0.444
+mnocs,feature implementation; UI redesign; database/schema/RLS issue,agent orchestration; instruction-pack; debug prompt,14,1.14,11,12,14,0.143,0.714,0.143,0.786
+moipd,feature implementation; UI redesign; bug fixing,debug prompt; instruction-pack; agent orchestration,11,1.0,3,8,9,0.091,0.636,0.455,0.273
+mthwc,UI redesign; unclear; requirements/specification,instruction-pack; agent orchestration; short prompt,47,1.53,11,27,33,0.426,0.298,0.085,0.128
+ncsof,feature implementation; UI redesign; bug fixing,instruction-pack; debug prompt; short prompt,23,1.3,9,16,17,0.087,0.522,0.174,0.348
+ndtpx,feature implementation; UI redesign,agent orchestration; instruction-pack; debug prompt,10,1.1,7,10,10,0.0,0.9,0.0,0.7
+nerpn,feature implementation; UI redesign; unclear,short prompt; instruction-pack,16,1.5,11,14,14,0.125,0.75,0.188,0.625
+ngfbr,feature implementation; UI redesign; authentication/authorization issue,debug prompt; instruction-pack; detailed task prompt,18,1.39,6,15,16,0.111,0.889,0.167,0.333
+nljbj,UI redesign; feature implementation; authentication/authorization issue,instruction-pack; debug prompt; short prompt,138,1.87,41,93,111,0.312,0.435,0.109,0.138
+nqfor,unclear; UI redesign; feature implementation,instruction-pack; short prompt; debug prompt,93,1.33,21,42,38,0.484,0.194,0.086,0.194
+nuqqr,feature implementation; UI redesign; authentication/authorization issue,debug prompt; instruction-pack; short prompt,11,1.18,7,11,11,0.0,0.727,0.273,0.636
+nxcwy,UI redesign; project planning; database/schema/RLS issue,instruction-pack; short prompt; debug prompt,11,1.0,0,10,9,0.0,0.545,0.455,0.0
+nybmb,feature implementation; UI redesign,debug prompt; instruction-pack; short prompt,12,1.0,5,12,12,0.0,0.667,0.25,0.417
+oitgh,UI redesign; feature implementation,debug prompt; instruction-pack,11,1.09,4,10,11,0.273,0.182,0.182,0.364
+okqet,UI redesign; unclear; feature implementation,short prompt; instruction-pack; debug prompt,11,1.0,1,6,2,0.455,0.364,0.0,0.091
+ouaal,UI redesign; feature implementation,agent orchestration; detailed task prompt; debug prompt,13,1.0,8,12,12,0.077,0.692,0.154,0.615
+ougan,feature implementation; UI redesign; authentication/authorization issue,short prompt; agent orchestration; debug prompt,19,1.42,11,15,17,0.158,0.474,0.105,0.526
+oxitr,UI redesign; feature implementation; testing/debugging,instruction-pack; debug prompt; short prompt,12,1.0,6,11,11,0.0,0.667,0.25,0.5
+oyayb,feature implementation; UI redesign; unclear,agent orchestration; short prompt,10,1.0,5,8,8,0.3,0.7,0.2,0.5
+pcwlh,UI redesign; feature implementation; deployment/runtime issue,debug prompt; instruction-pack; agent orchestration,15,1.07,8,14,14,0.133,0.533,0.2,0.533
+pfnme,UI redesign; unclear; feature implementation,detailed task prompt; instruction-pack; debug prompt,30,1.07,2,22,24,0.433,0.333,0.067,0.067
+pihxt,UI redesign; feature implementation; deployment/runtime issue,agent orchestration; debug prompt; instruction-pack,17,1.53,8,15,16,0.059,0.647,0.235,0.412
+ptvwh,UI redesign; feature implementation; authentication/authorization issue,agent orchestration; debug prompt; instruction-pack,34,1.82,16,27,31,0.088,0.559,0.206,0.441
+qfhte,UI redesign; feature implementation; deployment/runtime issue,instruction-pack; agent orchestration,10,1.0,4,10,10,0.1,0.6,0.4,0.4
+qqvrv,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; instruction-pack; short prompt,14,1.0,10,12,14,0.0,0.786,0.071,0.714
+qsjiy,feature implementation; UI redesign; bug fixing,debug prompt; instruction-pack; detailed task prompt,28,1.39,6,23,24,0.036,0.286,0.464,0.107
+rlijm,UI redesign; feature implementation; authentication/authorization issue,instruction-pack; agent orchestration; debug prompt,18,1.72,10,15,17,0.111,0.5,0.056,0.5
+rqrgu,unclear; UI redesign,detailed task prompt; debug prompt; instruction-pack,8,1.0,0,2,2,0.75,0.25,0.25,0.0
+sgzez,feature implementation; UI redesign; database/schema/RLS issue,short prompt; debug prompt; instruction-pack,13,1.15,7,11,12,0.077,0.846,0.231,0.462
+snpws,UI redesign; feature implementation; requirements/specification,instruction-pack; debug prompt; short prompt,41,1.9,12,33,32,0.39,0.463,0.171,0.122
+sqmza,feature implementation; UI redesign; requirements/specification,agent orchestration; instruction-pack,11,1.09,3,10,11,0.0,0.636,0.364,0.273
+sudcy,UI redesign; requirements/specification; deployment/runtime issue,instruction-pack; detailed task prompt; agent orchestration,4,1.0,1,2,2,0.0,0.25,0.0,0.25
+syunn,feature implementation; unclear; UI redesign,short prompt; debug prompt; instruction-pack,82,2.44,18,28,51,0.378,0.463,0.122,0.183
+tmlcf,unclear; testing/debugging; UI redesign,short prompt; instruction-pack; debug prompt,42,1.21,6,12,39,0.548,0.31,0.071,0.143
+tnxjv,feature implementation; authentication/authorization issue; UI redesign,short prompt; debug prompt; instruction-pack,55,1.67,9,30,30,0.345,0.545,0.182,0.127
+ttnpe,UI redesign; feature implementation; unclear,instruction-pack; debug prompt; short prompt,16,1.31,3,9,14,0.062,0.875,0.0,0.125
+twoqv,feature implementation; authentication/authorization issue; bug fixing,instruction-pack; debug prompt; short prompt,75,1.23,62,41,44,0.027,0.707,0.067,0.8
+udmsz,UI redesign; project planning; database/schema/RLS issue,debug prompt; agent orchestration; instruction-pack,11,1.0,9,11,11,0.0,0.636,0.0,0.818
+uecvn,UI redesign; feature implementation; requirements/specification,debug prompt; instruction-pack,11,1.0,2,10,11,0.091,0.455,0.091,0.182
+ufvaq,UI redesign; feature implementation; project planning,agent orchestration; debug prompt; instruction-pack,15,1.0,7,15,15,0.133,0.8,0.2,0.467
+uuxdj,feature implementation; UI redesign; requirements/specification,agent orchestration; instruction-pack; debug prompt,24,1.0,16,24,22,0.0,0.75,0.25,0.667
+uysha,feature implementation,debug prompt; agent orchestration; short prompt,9,1.0,8,9,9,0.0,1.0,0.111,0.889
+uzfms,UI redesign; feature implementation; database/schema/RLS issue,debug prompt; agent orchestration; instruction-pack,21,1.05,7,20,21,0.095,0.81,0.381,0.333
+vjpfo,feature implementation; UI redesign; authentication/authorization issue,agent orchestration; instruction-pack; debug prompt,13,1.15,6,11,11,0.077,0.769,0.231,0.462
+vnpmw,feature implementation; UI redesign,debug prompt; agent orchestration,6,1.0,2,6,6,0.0,1.0,0.5,0.333
+wfxmw,feature implementation; UI redesign; project planning,debug prompt; instruction-pack,10,1.0,3,10,10,0.0,0.7,0.4,0.3
+whxji,feature implementation; UI redesign; database/schema/RLS issue,instruction-pack; agent orchestration; debug prompt,13,2.62,10,13,13,0.0,0.846,0.308,0.615
+wjelf,UI redesign; feature implementation; authentication/authorization issue,debug prompt; instruction-pack; short prompt,16,1.44,8,14,16,0.0,0.688,0.062,0.5
+womni,UI redesign; feature implementation; authentication/authorization issue,short prompt; instruction-pack; debug prompt,29,1.38,20,22,22,0.069,0.69,0.103,0.69
+wppqg,UI redesign; feature implementation,agent orchestration,7,1.0,7,7,7,0.0,0.857,0.0,1.0
+wvgle,UI redesign; authentication/authorization issue; database/schema/RLS issue,debug prompt; instruction-pack; short prompt,29,1.03,12,20,22,0.138,0.552,0.172,0.414
+xdgnj,UI redesign; feature implementation; database/schema/RLS issue,debug prompt; instruction-pack; short prompt,100,2.09,54,81,87,0.15,0.39,0.29,0.42
+xhfrf,UI redesign; feature implementation; authentication/authorization issue,debug prompt; instruction-pack; agent orchestration,93,2.74,37,74,86,0.129,0.591,0.226,0.269
+xmaxu,UI redesign; requirements/specification; bug fixing,instruction-pack,11,1.0,0,6,0,0.455,0.091,0.0,0.0
+xouwa,UI redesign; feature implementation; authentication/authorization issue,short prompt; debug prompt; detailed task prompt,18,1.22,5,16,17,0.056,0.611,0.111,0.222
+xpdmd,feature implementation; UI redesign; unclear,short prompt; debug prompt; instruction-pack,22,1.09,11,14,15,0.318,0.409,0.0,0.5
+ybjay,UI redesign; feature implementation; authentication/authorization issue,debug prompt; short prompt; instruction-pack,33,1.79,16,28,32,0.03,0.485,0.303,0.424
+yepth,authentication/authorization issue; feature implementation; UI redesign,instruction-pack; debug prompt; agent orchestration,146,1.25,64,66,98,0.418,0.301,0.048,0.397
+yjuaa,feature implementation; UI redesign; authentication/authorization issue,instruction-pack; agent orchestration; debug prompt,14,1.5,5,12,13,0.071,0.357,0.5,0.286
+yveoz,UI redesign; feature implementation; unclear,debug prompt; instruction-pack; short prompt,5,1.0,1,3,4,0.2,0.6,0.0,0.2
+ywegw,UI redesign; feature implementation; authentication/authorization issue,debug prompt; instruction-pack; agent orchestration,13,1.0,9,13,13,0.0,0.538,0.0,0.692
+yxtic,UI redesign; database/schema/RLS issue; feature implementation,debug prompt; instruction-pack; agent orchestration,11,1.36,5,11,11,0.091,0.636,0.273,0.455
+yzrnu,UI redesign; feature implementation,instruction-pack; debug prompt,8,1.0,1,7,8,0.0,0.75,0.25,0.125
+zeawr,unclear; UI redesign; feature implementation,short prompt; instruction-pack; detailed task prompt,55,1.27,5,26,45,0.527,0.218,0.127,0.055
+ziggv,UI redesign; feature implementation; database/schema/RLS issue,agent orchestration; instruction-pack; debug prompt,19,1.0,5,18,19,0.0,0.842,0.211,0.263
+zisff,UI redesign; feature implementation; database/schema/RLS issue,debug prompt; instruction-pack; short prompt,139,1.87,48,112,132,0.043,0.669,0.41,0.209
+zkjuv,UI redesign; feature implementation; bug fixing,debug prompt; instruction-pack; detailed task prompt,58,3.1,28,40,46,0.224,0.397,0.121,0.362
+zpbdi,feature implementation; UI redesign,agent orchestration; debug prompt,10,1.0,1,10,9,0.0,0.6,0.5,0.1
+zpeqr,UI redesign; feature implementation; unclear,instruction-pack; debug prompt; short prompt,36,1.36,10,22,20,0.417,0.444,0.056,0.278
+zzzuo,authentication/authorization issue; UI redesign; feature implementation,agent orchestration; short prompt,17,1.53,4,15,15,0.176,0.765,0.059,0.176

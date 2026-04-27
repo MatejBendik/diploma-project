@@ -1,0 +1,186 @@
+# Medziprípadová správa
+
+## Rozsah
+- Zahrnuté prípady: celá objavená anonymizovaná kohorta (159 študentov).
+- Syntetická správa vychádza z heuristicky segmentovaných komunikačných epizód, týždenných sumárov, repozitárových artifaktov, self-report CSV dát a peer evaluation CSV dát.
+
+## Spoločné vzorce
+- Bežné štýly promptovania: balík inštrukcií; debug prompt; krátky prompt; orchestrácia agentov; detailný zadávací prompt.
+- Bežné typy úloh delegovaných na AI: UI redizajn; implementácia funkcionality; nejasné; problém autentifikácie / autorizácie; oprava chýb; problém databázy / schémy / RLS.
+- Pozorované vzorce cyklov: opakované repromptovanie; oprava vytvorí novú chybu; cyklus reprompt-paste; AI tvrdí "hotovo", ale problém pretrváva.
+- Najčastejšie formy verifikácie: build / spustenie; vizuálna kontrola; testovacia sada; kontrola repozitára.
+- Zmes výsledkov naprieč epizódami: nejasné; vyriešené; regresia / nová chyba; nevyriešené; čiastočne vyriešené.
+
+## Rozdiely medzi študentmi
+- aaagw: priemer kvality sumárov = 1.25/3, stack = Next.js; Node.js; Python; React; TypeScript, peer sentiment = 0.424.
+- aejxc: priemer kvality sumárov = 2.00/3, stack = .NET; ASP.NET Core; C#; zdokumentované; Node.js; React; TypeScript, peer sentiment = 0.472.
+- agjdy: priemer kvality sumárov = 2.17/3, stack = neznáme, peer sentiment = 0.083.
+- ahujk: priemer kvality sumárov = 1.42/3, stack = zdokumentované; Java; MUI; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.333.
+- apzpq: priemer kvality sumárov = 2.25/3, stack = .NET; ASP.NET Core; C#; MUI; Node.js; React; Vite, peer sentiment = 0.375.
+- awjso: priemer kvality sumárov = 1.00/3, stack = zdokumentované; Next.js; Node.js; React; TypeScript, peer sentiment = -0.139.
+- bfmth: priemer kvality sumárov = 1.50/3, stack = Node.js; Python; React; Vite, peer sentiment = 0.139.
+- bjblc: priemer kvality sumárov = 1.42/3, stack = neznáme, peer sentiment = 0.461.
+- blvvf: priemer kvality sumárov = 1.92/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = -0.166.
+- bmppf: priemer kvality sumárov = 1.00/3, stack = .NET; ASP.NET Core; C#; zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.333.
+- bseru: priemer kvality sumárov = 1.00/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.307.
+- ceval: priemer kvality sumárov = 2.44/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; Vite, peer sentiment = 0.667.
+- cevll: priemer kvality sumárov = 1.58/3, stack = zdokumentované; Next.js; Node.js; Python; React; TypeScript, peer sentiment = 0.442.
+- cgcqo: priemer kvality sumárov = 1.25/3, stack = zdokumentované; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.111.
+- cgelk: priemer kvality sumárov = 2.33/3, stack = .NET; ASP.NET Core; C#; zdokumentované; Next.js; Node.js; React, peer sentiment = 0.096.
+- cjgva: priemer kvality sumárov = 1.71/3, stack = zdokumentované; Node.js; Python; TypeScript; Vite, peer sentiment = 0.272.
+- ckbfi: priemer kvality sumárov = 2.17/3, stack = neznáme, peer sentiment = 0.139.
+- ckbyz: priemer kvality sumárov = 1.25/3, stack = neznáme, peer sentiment = 0.139.
+- clfnk: priemer kvality sumárov = 1.42/3, stack = neznáme, peer sentiment = 0.128.
+- clovn: priemer kvality sumárov = 1.67/3, stack = neznáme, peer sentiment = 0.167.
+- cmkmy: priemer kvality sumárov = 0.67/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.736.
+- csgyn: priemer kvality sumárov = 1.25/3, stack = neznáme, peer sentiment = 0.328.
+- cuqve: priemer kvality sumárov = 1.83/3, stack = Java; Maven; Next.js; Node.js; React; Spring Boot; TypeScript, peer sentiment = 0.583.
+- dchho: priemer kvality sumárov = 1.69/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript, peer sentiment = 0.309.
+- dlpzo: priemer kvality sumárov = 1.67/3, stack = neznáme, peer sentiment = 0.222.
+- dmjmv: priemer kvality sumárov = 2.09/3, stack = Python, peer sentiment = 0.208.
+- dmtkz: priemer kvality sumárov = 1.67/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = -0.126.
+- enskr: priemer kvality sumárov = 1.08/3, stack = Node.js; React; Vite, peer sentiment = 0.340.
+- erhwi: priemer kvality sumárov = 1.91/3, stack = zdokumentované; Node.js; React; TypeScript, peer sentiment = 0.169.
+- evjii: priemer kvality sumárov = 1.58/3, stack = zdokumentované; Next.js; Node.js; React; TypeScript, peer sentiment = 0.186.
+- eyqio: priemer kvality sumárov = 2.17/3, stack = zdokumentované; MUI; Node.js; React; TypeScript; Vite, peer sentiment = 0.267.
+- fcmjm: priemer kvality sumárov = 1.33/3, stack = Node.js; Python, peer sentiment = 0.387.
+- fmalk: priemer kvality sumárov = 1.83/3, stack = Node.js; React, peer sentiment = 0.262.
+- fqmux: priemer kvality sumárov = 0.67/3, stack = Node.js; React; Vite, peer sentiment = 0.375.
+- fvomf: priemer kvality sumárov = 1.60/3, stack = zdokumentované; Next.js; Node.js; Python; React; TypeScript, peer sentiment = -0.194.
+- fxlou: priemer kvality sumárov = 1.75/3, stack = Node.js, peer sentiment = 0.383.
+- fxuuw: priemer kvality sumárov = 1.67/3, stack = neznáme, peer sentiment = 0.211.
+- gczuo: priemer kvality sumárov = 1.83/3, stack = neznáme, peer sentiment = 0.094.
+- gjswe: priemer kvality sumárov = 1.50/3, stack = zdokumentované; Next.js; Node.js; Python; React; TypeScript, peer sentiment = 0.576.
+- goxhb: priemer kvality sumárov = 1.67/3, stack = neznáme, peer sentiment = 0.000.
+- gpwdw: priemer kvality sumárov = 2.00/3, stack = neznáme, peer sentiment = 0.291.
+- gvrnb: priemer kvality sumárov = 0.33/3, stack = zdokumentované; Node.js; React; TypeScript, peer sentiment = 0.122.
+- gxuli: priemer kvality sumárov = 2.29/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.194.
+- gzqal: priemer kvality sumárov = 1.33/3, stack = neznáme, peer sentiment = 0.619.
+- hbmhy: priemer kvality sumárov = 0.67/3, stack = neznáme, peer sentiment = 0.167.
+- hddsp: priemer kvality sumárov = 2.42/3, stack = neznáme, peer sentiment = 0.611.
+- hgjkg: priemer kvality sumárov = 1.42/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; Vite, peer sentiment = 0.378.
+- hjcjh: priemer kvality sumárov = 0.75/3, stack = neznáme, peer sentiment = -0.167.
+- hllit: priemer kvality sumárov = 1.08/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.250.
+- hmdbd: priemer kvality sumárov = 0.75/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.403.
+- hneqp: priemer kvality sumárov = 2.50/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.189.
+- hqdnm: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = 0.417.
+- htugu: priemer kvality sumárov = 0.75/3, stack = neznáme, peer sentiment = 0.378.
+- hxfug: priemer kvality sumárov = 0.58/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.000.
+- icuan: priemer kvality sumárov = 2.42/3, stack = zdokumentované; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.083.
+- ihvjt: priemer kvality sumárov = 2.50/3, stack = Java; Maven; Node.js; React; Spring Boot, peer sentiment = 0.289.
+- ihxhi: priemer kvality sumárov = 1.50/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.250.
+- iktds: priemer kvality sumárov = 1.17/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = -0.070.
+- imwio: priemer kvality sumárov = 1.17/3, stack = neznáme, peer sentiment = 0.167.
+- iortv: priemer kvality sumárov = 1.83/3, stack = zdokumentované; Node.js; React, peer sentiment = 0.215.
+- ipekm: priemer kvality sumárov = 1.77/3, stack = neznáme, peer sentiment = 0.606.
+- iteqa: priemer kvality sumárov = 1.17/3, stack = Python, peer sentiment = 0.424.
+- izinb: priemer kvality sumárov = 1.50/3, stack = neznáme, peer sentiment = 0.337.
+- jazbq: priemer kvality sumárov = 2.08/3, stack = neznáme, peer sentiment = 0.208.
+- jeczt: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = 0.083.
+- jmqyh: priemer kvality sumárov = 0.58/3, stack = Node.js; Python; React; Vite, peer sentiment = 0.542.
+- jnmnx: priemer kvality sumárov = 2.00/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.000.
+- joymj: priemer kvality sumárov = 2.33/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; Vite, peer sentiment = 0.172.
+- jsiyj: priemer kvality sumárov = 2.08/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.339.
+- jtmig: priemer kvality sumárov = 2.33/3, stack = neznáme, peer sentiment = -0.250.
+- kcetx: priemer kvality sumárov = 1.00/3, stack = neznáme, peer sentiment = -0.083.
+- klvvd: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = 0.417.
+- kopry: priemer kvality sumárov = 1.17/3, stack = Node.js; React; Vite, peer sentiment = 0.028.
+- koxgm: priemer kvality sumárov = 1.00/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.342.
+- krkrw: priemer kvality sumárov = 1.92/3, stack = Next.js; Node.js; React; TypeScript; Vite, peer sentiment = 0.125.
+- kuimx: priemer kvality sumárov = 1.33/3, stack = neznáme, peer sentiment = 0.436.
+- kzrop: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = 0.405.
+- lhyck: priemer kvality sumárov = 0.92/3, stack = neznáme, peer sentiment = 0.153.
+- lkoid: priemer kvality sumárov = 1.00/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.111.
+- lodby: priemer kvality sumárov = 0.17/3, stack = neznáme, peer sentiment = 0.000.
+- lqxfx: priemer kvality sumárov = 0.42/3, stack = neznáme, peer sentiment = 0.500.
+- lsssv: priemer kvality sumárov = 1.08/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.340.
+- luuqi: priemer kvality sumárov = 1.83/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot, peer sentiment = 0.139.
+- lvxdh: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = 0.333.
+- mavje: priemer kvality sumárov = 2.42/3, stack = Java; Maven; Spring Boot, peer sentiment = 0.286.
+- mfsvk: priemer kvality sumárov = 0.83/3, stack = neznáme, peer sentiment = 0.317.
+- miltg: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = 0.022.
+- mkxup: priemer kvality sumárov = 2.25/3, stack = zdokumentované; Java; MUI; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.139.
+- mmqgv: priemer kvality sumárov = 2.08/3, stack = neznáme, peer sentiment = 0.378.
+- mmujz: priemer kvality sumárov = 1.67/3, stack = zdokumentované; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.267.
+- mnocs: priemer kvality sumárov = 1.75/3, stack = neznáme, peer sentiment = 0.322.
+- moipd: priemer kvality sumárov = 1.42/3, stack = neznáme, peer sentiment = 0.000.
+- mthwc: priemer kvality sumárov = 1.75/3, stack = neznáme, peer sentiment = 0.712.
+- ncsof: priemer kvality sumárov = 2.42/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.375.
+- ndtpx: priemer kvality sumárov = 1.83/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.325.
+- nerpn: priemer kvality sumárov = 1.50/3, stack = MUI; Next.js; Node.js; React; TypeScript; Vite, peer sentiment = 0.236.
+- ngfbr: priemer kvality sumárov = 1.25/3, stack = zdokumentované; MUI; Node.js; React; TypeScript; Vite, peer sentiment = 0.367.
+- nljbj: priemer kvality sumárov = 1.83/3, stack = zdokumentované; Java; Maven; Next.js; Node.js; React; Spring Boot; TypeScript, peer sentiment = 0.167.
+- nqfor: priemer kvality sumárov = 1.92/3, stack = Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.176.
+- nuqqr: priemer kvality sumárov = 2.42/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.303.
+- nxcwy: priemer kvality sumárov = 1.75/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.328.
+- nybmb: priemer kvality sumárov = 2.08/3, stack = .NET; ASP.NET Core; C#; zdokumentované; Next.js; Node.js; React, peer sentiment = 0.417.
+- oitgh: priemer kvality sumárov = 1.17/3, stack = neznáme, peer sentiment = 0.167.
+- okqet: priemer kvality sumárov = 1.83/3, stack = neznáme, peer sentiment = 0.236.
+- ouaal: priemer kvality sumárov = 1.67/3, stack = Node.js; React, peer sentiment = 0.282.
+- ougan: priemer kvality sumárov = 1.17/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.056.
+- oxitr: priemer kvality sumárov = 1.25/3, stack = zdokumentované; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.333.
+- oyayb: priemer kvality sumárov = 1.25/3, stack = Python, peer sentiment = 0.241.
+- pcwlh: priemer kvality sumárov = 0.75/3, stack = neznáme, peer sentiment = 0.488.
+- pfnme: priemer kvality sumárov = 1.50/3, stack = Node.js; Python; React; Vite, peer sentiment = -0.056.
+- pihxt: priemer kvality sumárov = 2.00/3, stack = neznáme, peer sentiment = 0.250.
+- ptvwh: priemer kvality sumárov = 1.33/3, stack = zdokumentované; Node.js; Vite, peer sentiment = 0.000.
+- qfhte: priemer kvality sumárov = 1.55/3, stack = neznáme, peer sentiment = 0.555.
+- qqvrv: priemer kvality sumárov = 0.50/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = -0.333.
+- qsjiy: priemer kvality sumárov = 0.92/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.344.
+- rlijm: priemer kvality sumárov = 0.75/3, stack = neznáme, peer sentiment = 0.000.
+- rqrgu: priemer kvality sumárov = 1.67/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.147.
+- sgzez: priemer kvality sumárov = 2.33/3, stack = neznáme, peer sentiment = 0.264.
+- snpws: priemer kvality sumárov = 0.67/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.000.
+- sqmza: priemer kvality sumárov = 2.00/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.444.
+- sudcy: priemer kvality sumárov = 0.83/3, stack = Node.js; TypeScript, peer sentiment = -0.333.
+- syunn: priemer kvality sumárov = 1.42/3, stack = Node.js; Python; React, peer sentiment = 0.639.
+- tmlcf: priemer kvality sumárov = 1.75/3, stack = zdokumentované; Node.js; Python; TypeScript; Vite, peer sentiment = -0.004.
+- tnxjv: priemer kvality sumárov = 1.83/3, stack = Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.125.
+- ttnpe: priemer kvality sumárov = 1.00/3, stack = neznáme, peer sentiment = 0.000.
+- twoqv: priemer kvality sumárov = 1.92/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = -0.110.
+- udmsz: priemer kvality sumárov = 2.08/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.042.
+- uecvn: priemer kvality sumárov = 1.50/3, stack = neznáme, peer sentiment = 0.056.
+- ufvaq: priemer kvality sumárov = 2.33/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.091.
+- uuxdj: priemer kvality sumárov = 2.31/3, stack = neznáme, peer sentiment = 0.083.
+- uysha: priemer kvality sumárov = 1.67/3, stack = zdokumentované; Node.js; React; TypeScript, peer sentiment = 0.295.
+- uzfms: priemer kvality sumárov = 2.08/3, stack = zdokumentované; Node.js; Python; React; TypeScript, peer sentiment = 0.167.
+- vjpfo: priemer kvality sumárov = 1.33/3, stack = neznáme, peer sentiment = 0.347.
+- vnpmw: priemer kvality sumárov = 1.42/3, stack = zdokumentované; Node.js; Python; TypeScript; Vite, peer sentiment = 0.237.
+- wfxmw: priemer kvality sumárov = 1.50/3, stack = neznáme, peer sentiment = -0.222.
+- whxji: priemer kvality sumárov = 2.50/3, stack = Next.js; Node.js; React; TypeScript; Vite, peer sentiment = 0.406.
+- wjelf: priemer kvality sumárov = 2.33/3, stack = zdokumentované; Node.js; TypeScript; Vite, peer sentiment = 0.500.
+- womni: priemer kvality sumárov = 2.67/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.281.
+- wppqg: priemer kvality sumárov = 1.58/3, stack = Node.js; Vite, peer sentiment = 0.272.
+- wvgle: priemer kvality sumárov = 1.58/3, stack = neznáme, peer sentiment = -0.158.
+- xdgnj: priemer kvality sumárov = 1.95/3, stack = neznáme, peer sentiment = -0.033.
+- xhfrf: priemer kvality sumárov = 2.25/3, stack = .NET; ASP.NET Core; C#; Node.js; React; Vite, peer sentiment = 0.167.
+- xmaxu: priemer kvality sumárov = 2.00/3, stack = neznáme, peer sentiment = 0.142.
+- xouwa: priemer kvality sumárov = 2.00/3, stack = zdokumentované; Node.js; Python; React; Vite, peer sentiment = -0.056.
+- xpdmd: priemer kvality sumárov = 2.08/3, stack = Node.js; React; Vite, peer sentiment = 0.083.
+- ybjay: priemer kvality sumárov = 1.92/3, stack = neznáme, peer sentiment = 0.241.
+- yepth: priemer kvality sumárov = 1.42/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.504.
+- yjuaa: priemer kvality sumárov = 1.33/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.396.
+- yveoz: priemer kvality sumárov = 1.08/3, stack = zdokumentované; Node.js; React; TypeScript; Vite, peer sentiment = 0.358.
+- ywegw: priemer kvality sumárov = 1.57/3, stack = neznáme, peer sentiment = 0.278.
+- yxtic: priemer kvality sumárov = 2.50/3, stack = zdokumentované; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.233.
+- yzrnu: priemer kvality sumárov = 0.75/3, stack = zdokumentované; Node.js; Python; React, peer sentiment = 0.115.
+- zeawr: priemer kvality sumárov = 1.42/3, stack = Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.441.
+- ziggv: priemer kvality sumárov = 2.25/3, stack = zdokumentované; Node.js; React, peer sentiment = 0.444.
+- zisff: priemer kvality sumárov = 1.08/3, stack = neznáme, peer sentiment = 0.056.
+- zkjuv: priemer kvality sumárov = 2.00/3, stack = neznáme, peer sentiment = -0.033.
+- zpbdi: priemer kvality sumárov = 1.42/3, stack = Java; MUI; Maven; Node.js; React; Spring Boot, peer sentiment = 0.153.
+- zpeqr: priemer kvality sumárov = 2.50/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.444.
+- zzzuo: priemer kvality sumárov = 1.00/3, stack = neznáme, peer sentiment = 0.167.
+
+## Poznámky k triangulácii
+- Chýbajúce self-report dáta ovplyvňujú tieto prípady: aaagw; erhwi; hmdbd; hqdnm; jmqyh; kopry; lodby; qqvrv; snpws; sudcy; ttnpe; yzrnu.
+- Týždenné sumáre sú zreteľne nerovnomerné v detailnosti, preto boli brané ako reflexívne výpovede a nie ako priamy dôkaz skutočného využitia AI.
+- Komunikačné logy často ukazujú viac iterácií, opráv promptov a dopĺňania kontextu, než explicitne priznávajú týždenné sumáre.
+- Repozitárové artifakty sú stabilnejšie pre inferenciu stacku a spustiteľnosti než pre silné tvrdenia o presnom kauzálnom vzťahu medzi promptami a finálnou implementáciou.
+- Git code churn vieme zhrnúť podľa commit týždňa, ale priradenie riadkov ku konkrétnemu promptu je bez explicitného odkazu v commite iba odhad.
+- Peer reviews ponúkajú externú perspektívu na kvalitu, ale stále ide o výstupy z krátkeho testovania, nie o plnohodnotné code review alebo audit.
+
+## Limity zovšeobecnenia
+- Rozšírená kohorta umožňuje širšiu deskriptívnu analýzu, ale heuristické labely treba pred silnými kauzálnymi závermi validovať.
+- Hranice epizód, roly AI a označenia výsledkov sú heuristické; nejednoznačné prípady zostali ako čiastočné, nejasné alebo null namiesto násilnej klasifikácie.
+- Chýbajúce alebo slabé sumáre, odlišná repozitárová história a heterogénne technologické stacky obmedzujú priamu porovnateľnosť medzi študentmi.

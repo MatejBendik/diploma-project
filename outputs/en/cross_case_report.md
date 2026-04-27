@@ -1,0 +1,186 @@
+# Cross-Case Report
+
+## Scope
+- Cases included: full discovered anonymized cohort (159 students).
+- The synthesis is based on heuristically segmented communication episodes, weekly summaries, repository artifacts, self-report CSV data, and peer evaluation CSV data.
+
+## Common Patterns
+- Common prompting styles: instruction-pack; debug prompt; short prompt; agent orchestration; detailed task prompt.
+- Common task types delegated to AI: UI redesign; feature implementation; unclear; authentication/authorization issue; bug fixing; database/schema/RLS issue.
+- Observed loop patterns: repeated reprompting; fix introduces new bug; reprompt-paste loop; "done" claimed but still broken.
+- Verification modes that appeared most often: build/run; visual check; test suite; repo check.
+- Outcome mix across episodes: unclear; solved; regression/new bug; unresolved; partially solved.
+
+## Differences Between Students
+- aaagw: summary quality mean = 1.25/3, stack = Next.js; Node.js; Python; React; TypeScript, peer sentiment = 0.424.
+- aejxc: summary quality mean = 2.00/3, stack = .NET; ASP.NET Core; C#; Documented; Node.js; React; TypeScript, peer sentiment = 0.472.
+- agjdy: summary quality mean = 2.17/3, stack = unknown, peer sentiment = 0.083.
+- ahujk: summary quality mean = 1.42/3, stack = Documented; Java; MUI; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.333.
+- apzpq: summary quality mean = 2.25/3, stack = .NET; ASP.NET Core; C#; MUI; Node.js; React; Vite, peer sentiment = 0.375.
+- awjso: summary quality mean = 1.00/3, stack = Documented; Next.js; Node.js; React; TypeScript, peer sentiment = -0.139.
+- bfmth: summary quality mean = 1.50/3, stack = Node.js; Python; React; Vite, peer sentiment = 0.139.
+- bjblc: summary quality mean = 1.42/3, stack = unknown, peer sentiment = 0.461.
+- blvvf: summary quality mean = 1.92/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = -0.166.
+- bmppf: summary quality mean = 1.00/3, stack = .NET; ASP.NET Core; C#; Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.333.
+- bseru: summary quality mean = 1.00/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.307.
+- ceval: summary quality mean = 2.44/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; Vite, peer sentiment = 0.667.
+- cevll: summary quality mean = 1.58/3, stack = Documented; Next.js; Node.js; Python; React; TypeScript, peer sentiment = 0.442.
+- cgcqo: summary quality mean = 1.25/3, stack = Documented; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.111.
+- cgelk: summary quality mean = 2.33/3, stack = .NET; ASP.NET Core; C#; Documented; Next.js; Node.js; React, peer sentiment = 0.096.
+- cjgva: summary quality mean = 1.71/3, stack = Documented; Node.js; Python; TypeScript; Vite, peer sentiment = 0.272.
+- ckbfi: summary quality mean = 2.17/3, stack = unknown, peer sentiment = 0.139.
+- ckbyz: summary quality mean = 1.25/3, stack = unknown, peer sentiment = 0.139.
+- clfnk: summary quality mean = 1.42/3, stack = unknown, peer sentiment = 0.128.
+- clovn: summary quality mean = 1.67/3, stack = unknown, peer sentiment = 0.167.
+- cmkmy: summary quality mean = 0.67/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.736.
+- csgyn: summary quality mean = 1.25/3, stack = unknown, peer sentiment = 0.328.
+- cuqve: summary quality mean = 1.83/3, stack = Java; Maven; Next.js; Node.js; React; Spring Boot; TypeScript, peer sentiment = 0.583.
+- dchho: summary quality mean = 1.69/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript, peer sentiment = 0.309.
+- dlpzo: summary quality mean = 1.67/3, stack = unknown, peer sentiment = 0.222.
+- dmjmv: summary quality mean = 2.09/3, stack = Python, peer sentiment = 0.208.
+- dmtkz: summary quality mean = 1.67/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = -0.126.
+- enskr: summary quality mean = 1.08/3, stack = Node.js; React; Vite, peer sentiment = 0.340.
+- erhwi: summary quality mean = 1.91/3, stack = Documented; Node.js; React; TypeScript, peer sentiment = 0.169.
+- evjii: summary quality mean = 1.58/3, stack = Documented; Next.js; Node.js; React; TypeScript, peer sentiment = 0.186.
+- eyqio: summary quality mean = 2.17/3, stack = Documented; MUI; Node.js; React; TypeScript; Vite, peer sentiment = 0.267.
+- fcmjm: summary quality mean = 1.33/3, stack = Node.js; Python, peer sentiment = 0.387.
+- fmalk: summary quality mean = 1.83/3, stack = Node.js; React, peer sentiment = 0.262.
+- fqmux: summary quality mean = 0.67/3, stack = Node.js; React; Vite, peer sentiment = 0.375.
+- fvomf: summary quality mean = 1.60/3, stack = Documented; Next.js; Node.js; Python; React; TypeScript, peer sentiment = -0.194.
+- fxlou: summary quality mean = 1.75/3, stack = Node.js, peer sentiment = 0.383.
+- fxuuw: summary quality mean = 1.67/3, stack = unknown, peer sentiment = 0.211.
+- gczuo: summary quality mean = 1.83/3, stack = unknown, peer sentiment = 0.094.
+- gjswe: summary quality mean = 1.50/3, stack = Documented; Next.js; Node.js; Python; React; TypeScript, peer sentiment = 0.576.
+- goxhb: summary quality mean = 1.67/3, stack = unknown, peer sentiment = 0.000.
+- gpwdw: summary quality mean = 2.00/3, stack = unknown, peer sentiment = 0.291.
+- gvrnb: summary quality mean = 0.33/3, stack = Documented; Node.js; React; TypeScript, peer sentiment = 0.122.
+- gxuli: summary quality mean = 2.29/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.194.
+- gzqal: summary quality mean = 1.33/3, stack = unknown, peer sentiment = 0.619.
+- hbmhy: summary quality mean = 0.67/3, stack = unknown, peer sentiment = 0.167.
+- hddsp: summary quality mean = 2.42/3, stack = unknown, peer sentiment = 0.611.
+- hgjkg: summary quality mean = 1.42/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; Vite, peer sentiment = 0.378.
+- hjcjh: summary quality mean = 0.75/3, stack = unknown, peer sentiment = -0.167.
+- hllit: summary quality mean = 1.08/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.250.
+- hmdbd: summary quality mean = 0.75/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.403.
+- hneqp: summary quality mean = 2.50/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.189.
+- hqdnm: summary quality mean = 1.58/3, stack = unknown, peer sentiment = 0.417.
+- htugu: summary quality mean = 0.75/3, stack = unknown, peer sentiment = 0.378.
+- hxfug: summary quality mean = 0.58/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.000.
+- icuan: summary quality mean = 2.42/3, stack = Documented; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.083.
+- ihvjt: summary quality mean = 2.50/3, stack = Java; Maven; Node.js; React; Spring Boot, peer sentiment = 0.289.
+- ihxhi: summary quality mean = 1.50/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.250.
+- iktds: summary quality mean = 1.17/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = -0.070.
+- imwio: summary quality mean = 1.17/3, stack = unknown, peer sentiment = 0.167.
+- iortv: summary quality mean = 1.83/3, stack = Documented; Node.js; React, peer sentiment = 0.215.
+- ipekm: summary quality mean = 1.77/3, stack = unknown, peer sentiment = 0.606.
+- iteqa: summary quality mean = 1.17/3, stack = Python, peer sentiment = 0.424.
+- izinb: summary quality mean = 1.50/3, stack = unknown, peer sentiment = 0.337.
+- jazbq: summary quality mean = 2.08/3, stack = unknown, peer sentiment = 0.208.
+- jeczt: summary quality mean = 1.58/3, stack = unknown, peer sentiment = 0.083.
+- jmqyh: summary quality mean = 0.58/3, stack = Node.js; Python; React; Vite, peer sentiment = 0.542.
+- jnmnx: summary quality mean = 2.00/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.000.
+- joymj: summary quality mean = 2.33/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; Vite, peer sentiment = 0.172.
+- jsiyj: summary quality mean = 2.08/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.339.
+- jtmig: summary quality mean = 2.33/3, stack = unknown, peer sentiment = -0.250.
+- kcetx: summary quality mean = 1.00/3, stack = unknown, peer sentiment = -0.083.
+- klvvd: summary quality mean = 1.58/3, stack = unknown, peer sentiment = 0.417.
+- kopry: summary quality mean = 1.17/3, stack = Node.js; React; Vite, peer sentiment = 0.028.
+- koxgm: summary quality mean = 1.00/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.342.
+- krkrw: summary quality mean = 1.92/3, stack = Next.js; Node.js; React; TypeScript; Vite, peer sentiment = 0.125.
+- kuimx: summary quality mean = 1.33/3, stack = unknown, peer sentiment = 0.436.
+- kzrop: summary quality mean = 1.58/3, stack = unknown, peer sentiment = 0.405.
+- lhyck: summary quality mean = 0.92/3, stack = unknown, peer sentiment = 0.153.
+- lkoid: summary quality mean = 1.00/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.111.
+- lodby: summary quality mean = 0.17/3, stack = unknown, peer sentiment = 0.000.
+- lqxfx: summary quality mean = 0.42/3, stack = unknown, peer sentiment = 0.500.
+- lsssv: summary quality mean = 1.08/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.340.
+- luuqi: summary quality mean = 1.83/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot, peer sentiment = 0.139.
+- lvxdh: summary quality mean = 1.58/3, stack = unknown, peer sentiment = 0.333.
+- mavje: summary quality mean = 2.42/3, stack = Java; Maven; Spring Boot, peer sentiment = 0.286.
+- mfsvk: summary quality mean = 0.83/3, stack = unknown, peer sentiment = 0.317.
+- miltg: summary quality mean = 1.58/3, stack = unknown, peer sentiment = 0.022.
+- mkxup: summary quality mean = 2.25/3, stack = Documented; Java; MUI; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.139.
+- mmqgv: summary quality mean = 2.08/3, stack = unknown, peer sentiment = 0.378.
+- mmujz: summary quality mean = 1.67/3, stack = Documented; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.267.
+- mnocs: summary quality mean = 1.75/3, stack = unknown, peer sentiment = 0.322.
+- moipd: summary quality mean = 1.42/3, stack = unknown, peer sentiment = 0.000.
+- mthwc: summary quality mean = 1.75/3, stack = unknown, peer sentiment = 0.712.
+- ncsof: summary quality mean = 2.42/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.375.
+- ndtpx: summary quality mean = 1.83/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.325.
+- nerpn: summary quality mean = 1.50/3, stack = MUI; Next.js; Node.js; React; TypeScript; Vite, peer sentiment = 0.236.
+- ngfbr: summary quality mean = 1.25/3, stack = Documented; MUI; Node.js; React; TypeScript; Vite, peer sentiment = 0.367.
+- nljbj: summary quality mean = 1.83/3, stack = Documented; Java; Maven; Next.js; Node.js; React; Spring Boot; TypeScript, peer sentiment = 0.167.
+- nqfor: summary quality mean = 1.92/3, stack = Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.176.
+- nuqqr: summary quality mean = 2.42/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.303.
+- nxcwy: summary quality mean = 1.75/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.328.
+- nybmb: summary quality mean = 2.08/3, stack = .NET; ASP.NET Core; C#; Documented; Next.js; Node.js; React, peer sentiment = 0.417.
+- oitgh: summary quality mean = 1.17/3, stack = unknown, peer sentiment = 0.167.
+- okqet: summary quality mean = 1.83/3, stack = unknown, peer sentiment = 0.236.
+- ouaal: summary quality mean = 1.67/3, stack = Node.js; React, peer sentiment = 0.282.
+- ougan: summary quality mean = 1.17/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.056.
+- oxitr: summary quality mean = 1.25/3, stack = Documented; Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.333.
+- oyayb: summary quality mean = 1.25/3, stack = Python, peer sentiment = 0.241.
+- pcwlh: summary quality mean = 0.75/3, stack = unknown, peer sentiment = 0.488.
+- pfnme: summary quality mean = 1.50/3, stack = Node.js; Python; React; Vite, peer sentiment = -0.056.
+- pihxt: summary quality mean = 2.00/3, stack = unknown, peer sentiment = 0.250.
+- ptvwh: summary quality mean = 1.33/3, stack = Documented; Node.js; Vite, peer sentiment = 0.000.
+- qfhte: summary quality mean = 1.55/3, stack = unknown, peer sentiment = 0.555.
+- qqvrv: summary quality mean = 0.50/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = -0.333.
+- qsjiy: summary quality mean = 0.92/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.344.
+- rlijm: summary quality mean = 0.75/3, stack = unknown, peer sentiment = 0.000.
+- rqrgu: summary quality mean = 1.67/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.147.
+- sgzez: summary quality mean = 2.33/3, stack = unknown, peer sentiment = 0.264.
+- snpws: summary quality mean = 0.67/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.000.
+- sqmza: summary quality mean = 2.00/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.444.
+- sudcy: summary quality mean = 0.83/3, stack = Node.js; TypeScript, peer sentiment = -0.333.
+- syunn: summary quality mean = 1.42/3, stack = Node.js; Python; React, peer sentiment = 0.639.
+- tmlcf: summary quality mean = 1.75/3, stack = Documented; Node.js; Python; TypeScript; Vite, peer sentiment = -0.004.
+- tnxjv: summary quality mean = 1.83/3, stack = Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.125.
+- ttnpe: summary quality mean = 1.00/3, stack = unknown, peer sentiment = 0.000.
+- twoqv: summary quality mean = 1.92/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = -0.110.
+- udmsz: summary quality mean = 2.08/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.042.
+- uecvn: summary quality mean = 1.50/3, stack = unknown, peer sentiment = 0.056.
+- ufvaq: summary quality mean = 2.33/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.091.
+- uuxdj: summary quality mean = 2.31/3, stack = unknown, peer sentiment = 0.083.
+- uysha: summary quality mean = 1.67/3, stack = Documented; Node.js; React; TypeScript, peer sentiment = 0.295.
+- uzfms: summary quality mean = 2.08/3, stack = Documented; Node.js; Python; React; TypeScript, peer sentiment = 0.167.
+- vjpfo: summary quality mean = 1.33/3, stack = unknown, peer sentiment = 0.347.
+- vnpmw: summary quality mean = 1.42/3, stack = Documented; Node.js; Python; TypeScript; Vite, peer sentiment = 0.237.
+- wfxmw: summary quality mean = 1.50/3, stack = unknown, peer sentiment = -0.222.
+- whxji: summary quality mean = 2.50/3, stack = Next.js; Node.js; React; TypeScript; Vite, peer sentiment = 0.406.
+- wjelf: summary quality mean = 2.33/3, stack = Documented; Node.js; TypeScript; Vite, peer sentiment = 0.500.
+- womni: summary quality mean = 2.67/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.281.
+- wppqg: summary quality mean = 1.58/3, stack = Node.js; Vite, peer sentiment = 0.272.
+- wvgle: summary quality mean = 1.58/3, stack = unknown, peer sentiment = -0.158.
+- xdgnj: summary quality mean = 1.95/3, stack = unknown, peer sentiment = -0.033.
+- xhfrf: summary quality mean = 2.25/3, stack = .NET; ASP.NET Core; C#; Node.js; React; Vite, peer sentiment = 0.167.
+- xmaxu: summary quality mean = 2.00/3, stack = unknown, peer sentiment = 0.142.
+- xouwa: summary quality mean = 2.00/3, stack = Documented; Node.js; Python; React; Vite, peer sentiment = -0.056.
+- xpdmd: summary quality mean = 2.08/3, stack = Node.js; React; Vite, peer sentiment = 0.083.
+- ybjay: summary quality mean = 1.92/3, stack = unknown, peer sentiment = 0.241.
+- yepth: summary quality mean = 1.42/3, stack = Node.js; React; TypeScript; Vite, peer sentiment = 0.504.
+- yjuaa: summary quality mean = 1.33/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.396.
+- yveoz: summary quality mean = 1.08/3, stack = Documented; Node.js; React; TypeScript; Vite, peer sentiment = 0.358.
+- ywegw: summary quality mean = 1.57/3, stack = unknown, peer sentiment = 0.278.
+- yxtic: summary quality mean = 2.50/3, stack = Documented; Java; Maven; Node.js; React; Spring Boot; TypeScript; Vite, peer sentiment = 0.233.
+- yzrnu: summary quality mean = 0.75/3, stack = Documented; Node.js; Python; React, peer sentiment = 0.115.
+- zeawr: summary quality mean = 1.42/3, stack = Node.js; Python; React; TypeScript; Vite, peer sentiment = 0.441.
+- ziggv: summary quality mean = 2.25/3, stack = Documented; Node.js; React, peer sentiment = 0.444.
+- zisff: summary quality mean = 1.08/3, stack = unknown, peer sentiment = 0.056.
+- zkjuv: summary quality mean = 2.00/3, stack = unknown, peer sentiment = -0.033.
+- zpbdi: summary quality mean = 1.42/3, stack = Java; MUI; Maven; Node.js; React; Spring Boot, peer sentiment = 0.153.
+- zpeqr: summary quality mean = 2.50/3, stack = Next.js; Node.js; React; TypeScript, peer sentiment = 0.444.
+- zzzuo: summary quality mean = 1.00/3, stack = unknown, peer sentiment = 0.167.
+
+## Triangulation Notes
+- Missing self-report data affects these cases: aaagw; erhwi; hmdbd; hqdnm; jmqyh; kopry; lodby; qqvrv; snpws; sudcy; ttnpe; yzrnu.
+- Weekly summaries are clearly uneven in detail, so summaries were treated as reflective accounts rather than direct evidence of actual AI use.
+- Communication logs often show more iteration, prompt repair, and context supply than the weekly summaries explicitly acknowledge.
+- Repository artifacts are more stable for stack and runnable-structure inference than for claiming exact causal links between AI prompts and final implementation choices.
+- Git code churn can be summarized by commit week, but prompt-level line attribution is only an estimate unless a commit explicitly references a prompt or task.
+- Peer reviews offer an external quality lens, but they still reflect short testing sessions rather than full code audits.
+
+## Generalization Limits
+- The expanded cohort supports broader descriptive analysis, but heuristic labels still need validation before strong causal claims.
+- Episode boundaries, AI roles, and outcome labels are heuristic; ambiguous cases were left as partial, unclear, or null rather than force-classified.
+- Missing or weak summaries, differing repository histories, and heterogeneous project stacks limit direct student-to-student comparability.

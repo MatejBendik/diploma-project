@@ -1,0 +1,1200 @@
+id_studenta,najdeny_self_report,pouzite_nastroje_a_modely,vseobecne_hodnotenie_genai,priemerne_tyzdenne_hodiny,vytvorena_funkcionalita,uroven_rozpracovania,hodnotenie_ui,hodnotenie_kvality_kodu,hodnotenie_bezpecnosti,otvorene_textove_zhrnutie
+aaagw,nie,,,,,,,,,
+aejxc,áno,ChatGPT cez web najprv free verziu a neskor platenú najnovšiu.,"Neutrálne, zjednodušuje to proces vývoja o veľa, ale nieje schopný si sám predstaviť reálny systém až do hĺbky bez pomoci. Trebalo sa zamýšľať nad funkcionalitami a často také hlavné ani nebral do úvahy.",5,Veľmi dobrý,Priemerný,Veľmi dobrý,Podpriemerný,Priemerný,"silné - odlišuje sa od iných riešení vzhľadovo, možno lebo som nepoužila copilota... prihlasovanie na cvika je ľahko pochopitelné a priehladné.
+slabé - logika pridelovania viacerým učiteľom, cvičenia / predmet..."
+agjdy,áno,GitHub Copilot s modelom Claude Sonnet 4.5,Určite môžu byť použité ako pomocné nástroje na vývoj softvéru avšak taktiež je potrebný aj programátor keďže tieto nástroje nie vždy fungovali správne takže je potrebný dohľad a navrhnuti ďalších krokov programátorom.,2,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,Vynikajúci,"Silné stránky: prehľadné používateľské rozhranie, detailné zapracovanie funkcionalít, kód som s pomocou modelu viackrát refaktoroval aby bol ľahšie rozšíriteľný a jednoduchší na pochopenie ak by niekto pokračoval ďalej vo vývoji.
+Slabé stránky: menšia množina implementovaných vlastností akademického systému."
+ahujk,áno,"GitHub Copilot, GPT 5, Claude Sonnet 4.5","Dobre pre planovanie, pomoc s zakladnou strukturou projektu ( navrh, databazovy model ). Nie je vhodnym nastrojem pre end to end vyvoj, clovek potrebny pre kontrolu ",6,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Vynikajúci,Veľmi dobrý,"Silné stránky sú kvalita kódu, architektúra riešenia a bezpečnosť (ochrana pred útokmi, ako napríklad SQL injection a podobne).
+Slabé stránky možno označiť ako priemerný dizajn a obmedzenú škálu funkcionality. Funkcií mohlo byť viac, ale pre umelú inteligenciu je náročné rozširovať projekt do šírky kvôli rastúcemu množstvu kontextu"
+apzpq,áno,ChatGPT 5,"Myslím, že model vie fungovať ako skvelý pomocník ale nemyslím si, že je v súčasnej dobe schopný vytvárať samostatne veľké a náročne systémy.",4,Veľmi dobrý,Priemerný,Vynikajúci,Veľmi dobrý,Veľmi dobrý,"Silné stránky:
+- Bezpečnosť prihlasovania, autorizácia rolí, obmedzenie samovoľného pohybu
+- Učiteľská stránka intuitívna možnosť zapisovať predmety známky skúšky
+- Študent rovnako intuitívne prehľad všetkého
+- Všetky komponenty pracujú správne s databázou
+
+Slabé stránky:
+- Absencia rolí študijne oddelenie a admin
+- Chýbajú komplexnejšie možnosti pre používateľov"
+awjso,áno,"ChatGPT 5 web - na analyzu, navrh a dizajn systemu
+Codex - na implementaciu systemu","Odpovede na poziadavky, plan vyvoja a domenoveho modelu neboli uspokojive, pisal velmi obsirne, a vysledny output teda obsahoval vela keywords, ale nemal velmi vysoku vypovednu hodnotu - a to aj po viacerych promptoch. Co sa tyka implementacie systemu, tam som bol velmi spokojny, Codex sa vedel velmi dobre pohybovat v codebase, upravil vsetko co mal, no stale si myslim ze na implementaciu realneho enterprise AIS systemu by nebol dostatocny, nevedel by som si predstavit zverit mu implementaciu nejakych task queue, skalovanie, nasedenie v kubernetes atd.","3,5",Priemerný,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,"Silne:
+- Konzistentnost UI, prehladna codebase
+- backend funkcionality ako ubytovanie, prihlasovanie sa na predmety
+- pouzite moderne technologie, nextJS, nestJS, prisma orm, postgres
+Slabe:
+- niektore prvky v systeme nefunguju
+- chybajuci teacher interface
+- hocikto sa moze registrovat do systemu"
+bfmth,áno,Chatgpt,Chatgpt nie je vôbec ideálny na copilot vibecoding zložitých systémov. Veľakrát som mal s ním problém a dostal sa do bodu kde halucinoval alebo bol stratený. Kebyže využívam Claude sonnet 4.5 ktorý je určený na coding tak by moja práca s ním bola pravdepodobne príjemnejšia.,3,Podpriemerný,Priemerný,Priemerný,Podpriemerný,Priemerný,"Silné stránky: Riešenie bolo funkčne a celkom pekne spravene s minimálnym inputom. Aičko samo pridavalo potrebne veci.
+
+Slabé stránky: Čim ďalej ale to riešenie sa rozširovalo, tým viac Aičko halucinovalo alebo to aičko nevedelo upravovať. Posledný týžden, ai rozbilo databazu do bodu kde to vobec nefungovalo a nevedelo to opraviť."
+bjblc,áno,"ChatGPT (GPT-5 modely) na návrhy, konzultácie..
+Codex (integrovaný vo VS Code) na vývoj systému.
+Figma AI na generovanie UI návrhu (celý frontend).","Celkovo hodnotím využitie GenAI pozitívne. Vo väčšine iterácií reagovala rýchlo a vecne. V úvodných častiach (analýza, návrh) ChatGPT mi pekne vedel vysvetliť jednotlivé kroky, navrhnúť štruktúru systému a generovať diagramy. Na tieto úlohy bola GenAI úplne postačujúca a komunikácia bola bez komplikácií. Tvorba UI cez Figma AI bola tiež veľmi efektívna. Stačilo dobre popísať, čo systém potrebuje a AI vygenerovala kompletné rozhranie aj s prechodmi. Návrh bol hneď použiteľný. Najväčšiu časť práce som robila cez Codex, ktorý generoval kód priamo z výstupov predchádzajúcich iterácií. Pri jednoduchších požiadavkách reagoval presne. Pri zložitejších úlohách však bolo viditeľné, že AI má svoje limity. Niekedy si niektoré časti upravil po svojom, vynechal detaily alebo zachytil len časť zadania. Musela som mu dávať presnejšie doplňujúce pokyny, aby som ho nasmerovala na požadovaný výsledok. V neskorších iteráciách bol vývoj viac iteratívny. Zadala som požiadavku, AI niečo pridalo alebo upravilo, ja som spresnila, čo bolo inak, AI opravilo. Napriek týmto drobným obmedzeniam sa systém postupne rozrastal až vzniklo funkčné riešenie, ktoré pokrylo základne funkcioality, ktoré by podľa mňa mal akademický systém obsahovať.",2,Veľmi dobrý,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,"Silné stránky:
+Funkčnosť
+Prehľadné role (študent, učiteľ, admin) – každá rola má jasne definované funkcie a vidí len to, čo má. Kompletný workflow štúdia. 
+Validačné pravidlá – kontrola kapacít, deadlinov, otvoreného zápisu, prihlásenia na skúšku až po splnení zápočtu, povinné prednášky, presne jedno cvičenie... 
+Moderné a prehľadné UI. 
+
+Slabé stránky:
+Neošetrené edge cases (napr. konflikty rozvrhu, duplicitné termíny alebo detailnejšie chybové hlášky)."
+blvvf,áno,"GitHub Copilot, gpt-5-mini, claude sonnet 4.5","Záleží na praxi uživatele, ale ak používateľ nemá dobré skúsenosti s vývojom alebo ich nemá vôbec, veľmi rýchlo dôjde k nízkej kvalite kódu a čím viac kódu bude pridané, tým ťažšie bude udržiavanie a ladenie tohto projektu. Kvôli povahe ľudského jazyka – pokyny pre LLM môžu mať viacero významov + sklon AI vyhovieť používateľovi akýmkoľvek spôsobom, aj na úkor výsledku + nízka úroveň programovania u typických modelov AI + neschopnosť prijať najlepšie rozhodnutie na základe nejakého kontextu v nestandardnej situácii. Podľa mňa sú to hlavné nedostatky AI vo vývoji.",4,Podpriemerný,Priemerný,Priemerný,Podpriemerný,Veľmi zlý,"Slabé stránky: Množstvo chýb, aj napriek dobrému pokrytiu testami, nesprávne používanie API frontendom.
+Silné stránky: moderné používateľské rozhranie, čistota kódu, architektúra v súlade s data driven development a REST.
+"
+bmppf,áno,"Cloude, chat gpt, github copilot","Veľkou výhodou používania ai nástrojov pri vývoji softvéru bolo, že človek nemusel všetko programovať sám, čo výrazne skracovalo čas potrebný na implementáciu. Na druhej strane sa pri rozsiahlych systémoch objavujú výrazné nevýhody, najmä v oblasti architektúry a bezpečnosti. Ai často používa najjednoduchšie riešenia, nie vždy tie najlepšie. Napríklad pri tvorbe systému prihlasovania ai vytvorila funkčný login, ale so bezpečnostnými slabinami, heslo nebolo hashované, token bol generovaný z pevne stanoveného ID a token sa nemenil. A to som si všimol vlastne u viacerých systémov, ktoré som skúmal sa sústreďuje predovšetkým na to, aby systém fungoval, a menej sa zameriava na to, aby fungoval správne a bezpečne. Ďalším problémom je debugovanie. Ai často generuje veľké množstvo kódu, čo znamená, že developer nemá čas prečítať a úplne pochopiť celý systém. Často je potrebné vytvoriť si mapu systému, aby bolo možné identifikovať, kde nastáva problém. Inak je časovo náročné pomáhať ai pri ladení chýb. Na druhej strane, pri úzkom zameraní, napríklad pri tvorbe konkrétnej funkcie alebo transformácie dát, je ai veľmi efektívna. Taktiež pri návrhu dizajnu vie poskytnúť kvalitné riešenia, často také, ktoré by človeka ani nenapadli. Je však potrebné jej presne špecifikovať požiadavky, pretože má tendenciu používať štandardný default dizajn, ktorý považujem za nedostatočny. Celkovo by som svoju skúsenosť s ai zhrnul slovami Oheň je dobrý sluha, zlý pán. Ai dokáže výrazne urýchliť prácu a priniesť kreatívne riešenia, no môže spôsobiť problémy so stratou prehľadu nad kódom, nežiaduce modifikácie a potenciálne bezpečnostné nedostatky. Ďalším problémom je ľahostajnosť niektorých developerov, ktorí sa nebudú dôkladne zaoberať kódom a sústredia sa len na to, či systém nejako funguje, čo môže viesť k väčším chybám a potenciálnym stratám času pri dodatočnomu debugovani.",4,Veľmi dobrý,Priemerný,Veľmi dobrý,Podpriemerný,Veľmi zlý,"Ako som už spomínal, silnou stránkou ai bolo navrhovanie dizajnu jednotlivých funkcionalít a komplexita systému. Používateľské rozhranie bolo prehľadné a intuitívne, takže používateľ dokázal systém pohodlne používať.
+
+Na druhej strane boli významné nevýhody slabá až takmer žiadna bezpečnosť, množstvo bugov a nie vždy optimálna architektúra systému. Videl som však aj horšie implementácie u iných projektov. Myslím, že pomohlo, že som hneď od začiatku určil jasné rozdelenie na backend a frontend a backend v C# a frontend v Reacte."
+bseru,áno,"Cloude Sonnet 4.5, ChatGPT mini, ChatGPT 5","Je to veľmi užitočné, ale nedokáže všetko. V súčasnom stave je to mocný nástroj, ale nenahradí človeka.",3,Priemerný,Priemerný,Veľmi dobrý,Podpriemerný,Veľmi dobrý,"Dobre ui, bezpecnost,
+
+Kvalita kodu mohla by byt lepsia, tak isto ako aj detailnost vytvorenych funkcionalit "
+ceval,áno,"Webový Claude Sonnet 4.5 pre špecifikáciu, Cursor Claude alebo Cursor Auto agentov pre programovanie.","Je to dobrý pomocník ku začiatku nejakého problému na popis problému, využitie nástrojov atď ale následne pre potreby väčšej špecifikácie je už problém (pri webovom claude generoval za každou iteráciou .md file alebo vôbec nedokončil nejakú prácu kvôli množstvu tokenov ktoré pri 1 iterácii môže využiť. Pri programovaní UI vedel celkom dobre urobiť (responzívne, farbičky na UI, ...) ale ak bolo potrebné implementovať nejakú rozsiahlejšiu funkcionalitu alebo bol oklieštený ako to má fungovať tak kazil aj už funkčný kód alebo upravil znova na nefunkčný kód. Problémom mohli byť aj vágne alebo príliš špecificky napísané požiadavky na implementáciu alebo využitie neefekt. modelov. Celkovo je dobrý na možno nejaký DRAFT (návrh) architektúry, špecifikácie, postupu implementácie ale konkrétne veci mu už idú ťažšie. ",6,Vynikajúci,Veľmi dobrý,Veľmi dobrý,Priemerný,Veľmi dobrý,"Zabezpečenie je celkom na dobrej úlohy kde je implementovaný RBAC a JWT. Čo sú najmodernejšie štandardy. Funkcionalita bola až nadpriemerná (robenie plánov štúdia, registrácia predmetov, WebSocket na správach). Rozdelenie roles na učiteľ, študent a admin aj s rozdielnymi web.zobrazeniami. Responzívny dizajn a celkom dobré rozloženie UI komponentov.
+Problémom však boli niektoré funkcionality nefungovali správne alebo vyhadzovali ERROR aj po viacerých iteráciách riešenia.  Alebo zabezpečenie API pred cudzím ťahaním dát (študent mohol vytiahnuť dáta druhému) napriek viacerým iteráciám."
+cevll,áno,GitHub Copilot Agent GPT-5 mini vo VSCode,"Nie som s nimi spokojný, určite by som nenechal GenAI pracovať samostatne. Aj keď dostanú veľmi špecifické inštrukcie, tak urobia veľa chýb. A ak im to chcem zapísať formálne, aby nemohli urobiť nič iné, tak to už rovno môžem písať kód ja. Mám rád iba GenAI nástroje, ktoré pracujú ako auto complete v editore, teda negenerujú celý kód ale navrhnú mi napríklad nasledujúci riadok kódu. Pri takomto to prístupe z toho nemám pocit, že len kontrolujem kód po niekom inom a tiež je to časovo efektívnejšie ako písanie bez takého nástroja",6,Priemerný,Podpriemerný,Podpriemerný,Veľmi zlý,Podpriemerný,"Silnou stránkou projektu je určite rozsah funkcionalít. Stihlo sa implementovať veľké množstvo funkcionalít do stavu blízko použiteľnosti. Slabé stránky sú určite kvalita zdrojového kódu a bezpečnosť. Vôbec nepomohol výber komplexného frontend framework, ku ktorému som nemal skúsenosti a nepoznal som správne praktiky na údaržbu kódu. V projekte je veľa duplicitnej funkcionality, nejasností, nekonzistentnosti. A na bezpečnosť a opravy niektorých bezpčnostných dier nezvýšil čas."
+cgcqo,áno,"Claude 4.5 Sonnet, Claude 4.5 Opus, Gemini 3 Pro, Claude 4.5 Haiku",Extrémne nápomocná pri všetkých typoch úloh. AI mi umožňovala aj pri minimálnych (základných) vedomostiach v danej oblasti napr. práca s novým backend frameworkom,2,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,"- Silné stránky
+Dizajn podobný MAIS pre pocit familiarity
+Dashboard upravený pre najdôležitejšie info pre používateľa
+Upravený systém pre jednoduchšie používanie 
+- Slabé stránky
+Absencia menu pre učiteľa
+Nevyriešená úplne bezpečnosť
+Nie najkvalitnejšia codebase keďže je AI generovaná a je veľmi ľahké sa v nej stratiť "
+cgelk,áno,"Codex,GitHub Copilot,Web ChatGpt.
+","Podľa mňa sú GenAI nástroje pri vývoji softvéru fakt užitočné, ale treba s nimi robiť opatrne.
+
+Plusy
+
+Zrýchlenie práce
+Vie ti to vygenerovať kostru kódu, nejaký boilerplate, alebo ukázať príklad použitia knižnice, ktorú ešte nepoznáš. Namiesto googlenia 20 minút máš návrh za pár sekúnd.
+
+Pomoc pri učení sa
+Ako študentovi mi dosť pomáha, keď sa môžem spýtať vysvetli mi tento kód krok po kroku alebo prečo mi tu hádže chybu. Je to trochu ako tutor, ktorý je stále online.
+
+Generovanie testov a dokumentácie
+Vie to dopísať unit testy, komentáre, alebo README na základe kódu. Nie je to vždy perfektné, ale ako základ je to super.
+
+Refaktorovanie a nápady
+Dokáže navrhnúť, ako kód zjednodušiť, rozdeliť funkcie, pomenovať premenné lepšie a podobne. Niekedy ti dá nápad, ktorý by ťa sám od seba nenapadol.
+
+Mínusy / riziká
+
+Nie vždy má pravdu
+GenAI si občas „vymýšľa“. Kód vyzerá sebavedomo, ale nefunguje, alebo je neefektívny. Čiže to nemôžeš brať ako 100 % pravdu, vždy treba testovať a rozmýšľať.
+
+Keď to človek používa na všetko, hrozí, že prestane reálne chápať, čo robí. Hlavne pri učení sa algoritmov je to problém – AI ti ho napíše, ale ty mu nemusíš rozumieť.
+
+Bezpečnosť a licencia
+Môže generovať riešenia, ktoré porušujú licenciu alebo obsahujú bezpečnostné diery. To je pri reálnych projektoch dosť dôležité.
+
+Závislosť
+Ak si na to priveľmi zvykneš, bez AI ti príde programovanie zbytočne ťažké. To môže byť problém pri skúškach alebo pohovoroch, kde AI nemáš.
+
+Zhrnutie
+
+Celkovo by som povedal, že GenAI je fajn nástroj – ako smart IDE pomocník.
+Je super na:
+
+generovanie nápadov,
+
+urýchlenie rutinných vecí,
+
+vysvetľovanie kódu.
+
+Ale nemal by nahradiť pochopenie. Ideálne je používať ho ako doplnok: najprv sa snažiť pochopiť problém a až potom si nechať pomôcť, nie opačne.
+
+Takže za mňa: veľmi užitočné, ale len v kombinácii s vlastným rozmýšľaním.",30,Vynikajúci,Priemerný,Vynikajúci,Podpriemerný,Veľmi dobrý,"================================================================================
+                    MAIS 2.0 - ANALÝZA PROJEKTU
+                    Silné a slabé stránky riešenia
+================================================================================
+
+Projekt: MAIS 2.0 - University Management System
+
+================================================================================
+                            1. PREHĽAD ARCHITEKTÚRY
+================================================================================
+
+FRONTEND:
+- React 19.2.0 s Vite ako build toolom
+- TailwindCSS pre styling s vlastným design systémom
+- Framer Motion pre animácie
+- SignalR pre real-time komunikáciu
+- React Router 6 pre routing
+
+BACKEND:
+- ASP.NET Core 9.0 (C#)
+- Entity Framework Core s PostgreSQL
+- JWT autentifikácia
+- Refresh token.
+- SignalR Hubs pre WebSocket komunikáciu
+- Swagger/OpenAPI dokumentácia
+
+INFRAŠTRUKTÚRA:
+- Docker Compose pre orchestráciu
+- PostgreSQL 16 ako databáza
+- Konfigurovateľné cez environment variables
+
+================================================================================
+                            2. SILNÉ STRÁNKY
+================================================================================
+
+A) ARCHITEKTÚRA A ŠTRUKTÚRA KÓDU
+--------------------------------
+
+[+] Čistá separácia frontend/backend
+    - Frontend a backend sú úplne oddelené
+    - API komunikácia cez REST + WebSocket
+    - Dobrá modularizácia komponentov
+
+[+] Moderný tech stack
+    - React 19 s najnovšími features
+    - .NET 9.0 s aktuálnymi bezpečnostnými patchmi
+    - PostgreSQL 16 ako robustná databáza
+
+[+] Komplexný Context systém (frontend)
+    - AuthContext - správa autentifikácie
+    - SignalRContext - real-time updates
+    - NotificationsContext - notifikácie
+    - ServerStatusContext - monitoring stavu servera
+
+[+] Robustný API klient
+    - Automatické token refresh
+    - Request caching s TTL
+    - Inteligentné error handling
+    - Request deduplication
+
+B) BEZPEČNOSŤ
+-------------
+
+[+] JWT autentifikácia s refresh tokenmi
+    - Access token s krátkym TTL
+    - Refresh token cez HttpOnly cookie
+    - Token type validation (access vs refresh)
+    - Automatic token refresh pred expiráciou
+
+[+] Role-based access control
+    - Oddelené role: student, teacher
+    - Protected routes na frontende
+    - Policy-based authorization na backende
+    - Správne middleware pipeline
+
+[+] Data Protection Keys
+    - Persistentné uloženie v súborovom systéme
+    - Funguje správne v Docker kontajneroch
+
+[+] CORS konfigurácia
+    - Definované povolené origins
+    - Credentials povolené pre cookies
+
+C) USER EXPERIENCE
+------------------
+
+[+] Real-time aktualizácie
+    - SignalR huby pre rôzne domény:
+      * DataHub - všeobecné dáta
+      * ChatHub - messaging
+      * GradesHub - známky
+      * ScheduleHub - rozvrh
+      * ExamsHub - skúšky
+      * a ďalšie...
+
+[+] Sofistikovaný loading systém
+    - LoaderOverlay s progress
+    - GlobalRequestLoader pre API calls
+    - Blocking počas kritických operácií
+    - Pending toasts čakajú na koniec loadingu
+
+[+] Responzívny dizajn
+    - TailwindCSS s custom breakpoints
+    - Mobile-friendly komponenty
+    - Collapsible sidebar
+
+[+] Bohatý UI komponentový systém
+    - Button, Input, Select, Checkbox
+    - Modal, Toast, DataLoader
+    - CommandPalette (quick actions)
+    - NavigationBreadcrumb
+
+[+] Animácie a transitions
+    - Framer Motion pre smooth animácie
+    - Reveal komponenty pre scroll animácie
+    - Configurable animation delays
+
+D) VÝVOJÁRSKA SKÚSENOSŤ
+-----------------------
+
+[+] Výborná dokumentácia
+    - Komplexný README.md
+    - OpenAPI špecifikácia (3500+ riadkov)
+    - Swagger UI na /swagger
+    - Testovacie účty pripravené
+
+[+] Docker-ready
+    - One-command start (./start.ps1)
+    - Automatický health check
+    - Volume persistence pre dáta
+
+[+] Seed data systém
+    - JSON seed súbory pre všetky entity
+    - Konfigurovateľné default heslá
+    - DB migrations systém
+
+[+] ESLint + Vitest konfig"
+cjgva,áno,GPT 5,"Pri tvorbe backendu nemal ani raz model problém, avšak myslím si, že modely majú stále trochu problém s vizuálnymi vecami. Párkrát sa mi stalo, že nevedel opraviť vizuálnu stránku aplikácie (keď bola nejaká chyba).",3,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,"Model navrhol veľmi veľa funkcionalít, ktoré následne aj implementoval. Všetky tieto funkcionality fungujú správne, ale všetky funkcionality implementoval tak povrchne. Bol by som radšej keby navrhol menej funkcionalít a viac do hĺbky a aby viac myslel na kvalitu a nie kvantitu"
+ckbfi,áno,"Copilot agent vo vscode s roznymi modelmi, najcastejsie s chatgpt-5","Velmi napomocne, najma pri navrhu aplikacie, ale aj pri implementacii pri spravnom rozbiti softveru na jednotlive casti/tasky, a spravne pisanie promptov. ",2,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,"Silne stranky: konzistentny, jednoduchy a intuitivny dizajn UI, pomerne detailne zapracovane zvolene funkcionality, rozne zobrazenia pre admina, ucitela a studenta, prehladne notifikacie v systeme, automaticky generovany rozvrh
+Slabe stranky: struktura codebase, frontend a backend zmiesane dokopy, zabezpecenie riesenia by najskor malo byt riesene inak, kompletny secured fileserver pre ulozenie nahratych suborov/fotiek/dokumentov pouzivatelmi."
+ckbyz,áno,Gpt free verziu a copilot ,"Užitočný nástroj, ak vie človek dobre poukázať na vecí ktoré chce spraviť, upraviť, podrobne ich opísať ",4,Priemerný,Priemerný,Veľmi dobrý,Podpriemerný,Podpriemerný,"Chýbajúca bezpečnosť a skkalovatelnost
+Ui, zaujímavé funkcionality"
+clfnk,áno,"GitHub Copilot (GPT-5.1, GPT-5.1-Codex, Claude Sonnet 4.5), Cursor (Sonnet 4.5, GPT-5.1)",Dá sa veľmi zjednoduchšiť vývoj softvéru použitím týchto nástrojov,2,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,Podpriemerný,"Silné stránky riešenia: jednoduché a intuitívne ovládanie, pekný design, rýchle prepinanie
+Slabé stránky projektu: občas sa vyskytne nekritická chyba (error), ktorá však neovplyvňuje základnú funkčnosť systému, v dizajne sa nachádzajú malé nenapadné medzery"
+clovn,áno,GitHub Copilot(ChatGPT 5),"Nástroje GenAI sú celkovo užitočné pri vývoji softvéru, ale môže byť náročné správne a efektívne vyplniť databázu. Je oveľa jednoduchšie a efektívnejšie vysvetliť, aké údaje by databáza mala obsahovať, pretože niekedy môže byť vyplňovanie neprehľadné alebo nelogické.",5,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Vynikajúci,Priemerný,"Silné stránky môjho riešenia zahŕňajú používateľské rozhranie, ktoré je intuitívne a ľahko ovládateľné. Funkcionalita je dostatočne rozsiahla a pokrýva základné požiadavky. Prítomná je aj minimálna responzívnosť pre rôzne zariadenia.
+
+Slabé stránky zahŕňajú neúplnú bezpečnosť – heslá sú hašované, ale ostatné bezpečnostné opatrenia sú implementované len minimálne. Chýba aj administrátorská funkcionalita pre lepšie riadenie systému."
+cmkmy,áno,"model gpt-5.1 najviac cursor s agentami a planovanim, taktiez figma sites","Super, je neskutočné čo dokaže 1 developer s použitím AI vytvoriť a za tak krátku dobu.",1,Veľmi dobrý,Priemerný,Vynikajúci,Veľmi dobrý,Priemerný,"Riešenie stojí na modernej, modulárnej architektúre s jasným oddelením backendu a frontendu a opiera sa o technológie ako TypeScript, React a Prisma, čo zvyšuje spoľahlivosť aj udržateľnosť do budúcna. Veľkým plusom sú znovupoužiteľné UI komponenty a prehľadné rozdelenie logiky (študent, učiteľ, admin), ktoré uľahčujú rozširovanie funkcionality. Priestor na zlepšenie je najmä v doplnení automatizovaných testov, robustnejšej validácie a bezpečnosti. Tieto oblasti však predstavujú skôr prirodzený ďalší krok vo vývoji než slabinu samotného návrhu."
+csgyn,áno,ChatGPT,"Je to veľmi dobrý nástroj, ktorý urýchľuje vývoj softvéru, ale s rastom projektu začína AI veľa vecí prehliadať a mýliť sa",6,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Priemerný,"Silné stránky môjho riešenia vyplývajú z toho, že som sa najprv sústredil na UX a dizajn v HTML a CSS. Požiadal som GPT, aby sa zameral výlučne na štýl, a práve preto je výsledné vizuálne spracovanie veľmi kvalitné. Následne som iba implementoval štýly presne tak, ako boli navrhnuté, bez pridávania nových prvkov či funkcií, čo prispelo k čistote a konzistentnosti riešenia.
+
+Slabou stránkou je len to, že som neimplementoval administrátorskú rolu. Napriek tomu považujem dve existujúce roly za veľmi detailne a dôkladne spracované, takže ich kvalita je podľa mňa lepšia než tri povrchne vytvorené roly."
+cuqve,áno,"Cursor ako IDE, lebo ChatGPT uz nemohol poskytnut normalne odpovede, a Auto režim modelu (zvacsina to bolo Sonnet 4.5, Gemini 3, gpt4 a gpt 5)","Vel’mi suvisi od zvoleneho modelu a nastroju. Je velmi zly prax použivať iba chatgpt v webe, Cursor/Copilot/Windsurf plus nejaky Claude Sonnet 4.5 alebo Gemini 3 Pro je 100x lepsie. Z AI-IDE da sa implementovat ovela lepsi kod za menej casu, aj automatizovať niektore procesy.",8,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Podpriemerný,"Skusil som urobit čonajviac funkcionality ale aj som sa pokusit každu funkcionalitu prebrať aj do hlbky, dlho som sa zamyšľal nad UX (User Expirience), aby to bolo ľahko použiteľne pre študentov aj učitelov aj študijne oddelenie. UI je dosť konzistentny a nenamáha hlavu.
+
+Nerobil som nič z bezpečnosťou okrem hashovania hesiel a JWT + HTTP-only cookies pre authorizaciu.
+
+A nestihol som zrealizovat funkcionalitu posielania sprav od admina ku použivateľom.
+Nemam tiež spravene stiahnutie a odosielanie suborov.
+"
+dchho,áno,Claude Sonnet 4.0 a Sonnet 4.5,"Nastroje vedia velmi pekne pomoct a zrychlit pracu ak ich pouzivatel vie co chce, napriklad viem ze potrebujem napisat for loop v jazyku C ktory mi vyberie zo subora kazdu vetu ktora obashuje slovo auto. Ak zacneme tymto AI agentom a chatom davat nejake abstraktnejsie ulohy ako napriklad naprogramuj mi cely eshop na predaj oblecnia tak by som v tom velmi rychlo zamotal a vysledok by bol nepouzitelny",4,Priemerný,Priemerný,Priemerný,Podpriemerný,Veľmi zlý,"Na bezpecnost systemu sa moj AI agent ani nepozeral, pri implementovani novych funkcionalit a rozsirovani starsich mal problemy. Agenti vedeli navrhnut pekne dizajny ktore sice boli vzdy velmi podobne ale zato pouzitelne"
+dlpzo,áno,"Claude Sonnet 4.5, Composer 1","Ak developer vie čo chce a dokáže špecifikovať ako má softvér vyzerať a fungovať, AI agenti vedia značne urýchliť prácu a testovanie takéhoto vývoja. V tomto prípade špecifiácie robilo tiež AI, ale samozrejme nejaké vodenie procesom bolo potrebné, a s týmto vedením a špecifikáciou sme boli schopný niekoľko násobne urýchliť vývoj softvéru.",2,Priemerný,Priemerný,Podpriemerný,Veľmi dobrý,Priemerný,"Nie všetky funkcionality boli pridané, ako napríklad ešte Záverečné práce a podobne.
+Bezpečnosť bola riešená hashovaním a aj protekcia pred SQL injections.
+Na webstránke bolo pomerne jednoduché sa orientovať a tmavý dizajn bol dobrý pre viditeľnosť určitých prvkov stránky. Niektoré karty ako v študentskom dashboarde boli trošku malé na nájdenie v možnostiach dashboardu, ale inak riešenie (aj keď nie úplne dotiahnuté na 100% funkcionalitu) vyzerá byť použiteľné a z hľadiska UI/UX vporiadku."
+dmjmv,áno,"Myslela som si, že máme používať len jeden, preto som používala len ChatGPT 5 (začala som s ním pracovať, lebo som mala licenciu z práce). Keby som vedela, že to môžeme meniť, tak by som časom prešla na niečo iné, keďže robiť cez webový ChatGPT bola dosť bolesť.","Ak ide o menšie časti kódu, tak je to v poriadku a ChatGPT vie celkom dobre tie veci spracovať. Problém nastáva pri komplexnejších úlohách/systémoch ako bol napr. práve MAIS. Ak by som použila iné AI (nie webového ChatGPT), tak by moja skúsenosť bola lepšia - napr. s využitím Claude/nejakého klienta v rámci IDE. 
+
+ChatGPT mal dosť problém pridávať nové funkcionality do kódu, nechcel sa pozerať do zdrojových kódov, ktoré mu boli zaslané a podobne - veľa času sa s ním človek musel skôr hádať a písať mu veci v capslocku, aby tie veci spracoval reálne tak, ako sme to vyžadovali.",9,Podpriemerný,Vynikajúci,Priemerný,Veľmi dobrý,Priemerný,"silné stránky:
+- prepracovanosť riešenia
+- modularita/členenie kódu - jednoduché pridávanie novej funkcionality
+- prehľadné a jednoduché UI
+
+slabé stránky:
+- málo funkcionality - AI sa snažilo všetko generovať na 100% a skončilo to na tom, že mám napr. možnosť generovať PDF, CSV a podobne (čo sa celkom dlho debuggovalo), taktiež audity, ale nemám v projekte rozvrh, poriadny dashboard a tak podobne - všeobecne je projekt dosť do hĺbky a vôbec do šírky"
+dmtkz,áno,"Nástroje: Perplexity, Figma AI, Cursor, Kiro.  Modely: Grok 4, Claude Sonet a Claude Opus (po tom ako bol zverejnený)","Využitie umelej inteligencie pri vývoji projektov môže byť neuveriteľným nástrojom, ktorý pomôže, ale aj brzdou. Našťastie aj bohužiaľ neexistuje univerzálny agent, ktorý by kompletne vyrobil celú platformu len z jednej vety, je potrebné využiť výhody mnohých nástrojov, správne formulovať dotazy a pochopiť, čo AI produkuje, aby ste mohli skontrolovať a naplánovať ďalšie kroky. Bol som veľmi milo prekvapený schopnosťou Figma AI vytvoriť prototyp aplikácie podľa požiadaviek a tiež vytvoriť implementáciu v Reacte. Najväčšie problémy však boli s nastavením celého projektu, opravou chýb, pretože s väčším kontextom projektu sa zvyšujú aj halucinácie modelov AI. Modely Claude Sonet a novšie modely Claude Opus sa osvedčili pri práci s kódom.",8,Priemerný,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,"Snažil som sa vyvinúť čo najviac komponentov (do šírky), ktoré boli relevantné pre skutočný systém MAIS, a vytvoril som pekný a intuitívny dizajn zameraný na koncového používateľa. Kvôli zameraniu na vývoj iba s využitím umelej inteligencie však niektoré funkcie nie sú úplne vyvinuté alebo vykazujú chyby."
+enskr,áno,GPT,"Hodnotím to veľmi negatívne, pretože podľa môjho názoru model, ktorý som používal, nedokáže pracovať s veľkým množstvom kódu.",6,Priemerný,Vynikajúci,Veľmi dobrý,Priemerný,Veľmi dobrý,"Podľa môjho názoru je slabou stránkou môjho projektu frontend, pretože kvôli veľkému množstvu súborov chat nefungoval správne. Musel som vtedy spojiť všetky súbory do jedného, aby model aspoň chápal, čo sa deje. Silnou stránkou je však funkcionalita – venoval som jej veľa času, mám dostatok používateľov a projekt im ponúka množstvo funkcií."
+erhwi,nie,,,,,,,,,
+evjii,áno,"ChatGPT, GitHub Copilot(Claude Sonnet)","Celkovo sa AI dobre vyrovnáva so svojou prácou. Hoci niekedy môže stratiť kontext a zabudnúť to, čo už vedel.",3,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Priemerný,"Silné: Možnosť exportu výsledkov vzdelávania do formátu pdf.
+Slabé: Je potrebné niekoľkokrát obnoviť stránku, aby boli na frontende viditeľné zmeny v databáze."
+eyqio,áno,"Chat GPT, Copilot","Ideálny nástroj na podporu programovania, ale rozhodne nie je úplnou náhradou človeka vzhľadom na problémy ako pri plánovaní vývoja a realizácii plánu, tak aj pri jeho rozširovaní a odstraňovaní chýb. ",8,Priemerný,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,"Medzi silné stránky môžem zaradiť príjemné používateľské rozhranie, bezpečnosť a biznis logiku.
+Slabou stránkou je veľkosť projektu, pretože výsledný funkčný rozsah je pomerne obmedzený."
+fcmjm,áno,"GPT-4, Claude, ","Dokážu výrazne uľahčiť prácu, najmä pri generovaní kódu alebo textov. Pri komplexnejších úlohách však ich použitie nie je také jednoduché.",2,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,"Projekt vyniká jednoduchým nasadením a zároveň pokrýva kompletnú základnú funkcionalitu, no chýbajú pokročilejšie validácie a bezpečnostné opatrenia."
+fmalk,áno,"Nástroje: GitHub Copilot, JetBrains AI
+Modely: Claude 4 Sonnet, Claude 4.5 Sonnet, GPT-5 mini, Gemini 3 Pro (Preview) ","Celkovo sú užitočné, ale treba ich používať opatrne. Je potrebné kontrolovať, čo urobili, a používať ich ako pomocný nástroj, pretože ak im dáte úplnú voľnosť, nedopadne to dobre.",2,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,"Silné stránky:
+podarilo sa mi realizovať takmer všetky funkcie MAIS a navyše som ich podrobne prepracoval (kontrola chýb, premyslené rôzne situácie atď.). Jednoduché intuitívne užívateľské rozhranie, v ktorom sa ľahko orientuje.  
+
+Slabé stránky:
+v porovnaní som venoval málo času bezpečnosti, preto sú možné určité „diery“ v bezpečnosti aplikácie. Okrem toho som dal LLM väčšiu voľnosť v oblasti architektúry kódu, preto jeho kvalita môže byť slabšia. 
+"
+fqmux,áno,Claude Sonet 4.5,"GenAI má zmysel používať iba vtedy, ak človek rozumie napísanému kódu a vie ho ručne opraviť, pretože modely veľmi často robia primitívne chyby, ktoré potom nevidia.",6,Priemerný,Priemerný,Veľmi dobrý,Priemerný,Priemerný,Silné stránky môjho riešenia sú stabilná funkčnosť a plne implementované základné funkcie. Slabými stránami sú nedostatok externých funkcií a slabá bezpečnosť.
+fvomf,áno,"Zadanie som pochopil tak, že si máme vybrať jeden nástroj a počas celého projektu ho používať - vybral som si ChatGPT","V rozsiahlom projekte hodnotím ChatGPT dosť negatívne - často sa stávalo, že si domýšľal súbory alebo ich obsah. Taktiež sa stalo že si vytvoril nové komponenty, ktoré využíval počas jedného chatu, ale v inom ich už úplne ignoroval aj napriek mojim návrhom, aby sme ich používali (časom som to už vzdal). Počas jedného chatu to nebolo až také zlé, ale čím dlhší bol chat, tým dlhšie generoval odpovede a často aj celá stránka padla. Menšie časti aplikácie sa dali celkom dobre generovať, ale ak už bolo potrebné robiť úpravy vo viacerých súboroch - vedieť nejaký kontext, tak to šlo už o dosť ťažšie. Ak by som si zvolil nejaký iný nástroj, ktorý by bol integrovaný do IDE, tak je možné, že by moja skúsenosť (a asi aj výsledok) bola úplne iná. ",10,Veľmi dobrý,Priemerný,Podpriemerný,Priemerný,Priemerný,"silné stránky:
+- modularita/možnosť rozšírenia
+- obsiahnuté všetky potrebné funkcionality
+- bezpečný reset hesla bez zásahu admina 
+
+slabé stránky:
+- členenie backendu
+- v niektorých miestach nie úplne jednotný dizajn"
+fxlou,áno,"Copilot, najviac ""Think deeper"" model, niekedy ChatGPT","V mojom prípade som používala Copilot bez prihlásenia, čo mohlo obmedzovať jeho funkcionalitu najmä v oblasti zapamätávania si kódu. Keďže nie je možnosť, aby som chatu poslala viac súborov naraz, bolo potrebné kód po jednom prepisovať, čo je pri jednotlivých súboroch ešte zvládnuteľne, ale pri rozsiahlom projekte veľmi nepraktické. Najväčší problém nastáva práve pri práci s rôznymi kódmi, kde chat stráca pamäť a nedokáže udržať súvislosť medzi jednotlivými časťami. To znamená, že musela som neustále opakovať alebo pripomínať predchádzajúce časti, čo výrazne spomaľovalo prácu.
+
+Ďalším problémom je spracovanie viacerých dlhých kódov naraz. Keď mi chat posielal väčšie množstvo textu, systém začal sekať a reagoval oneskorene. Niekedy sa dokonca stalo, že odpoveď bola neúplná alebo sa zasekla, čo narúšalo plynulosť práce. Tento lag ale je pravdepodobne spôsobovaný nejakou zlou optimalizáciou vo webovom prehliadači.
+
+Celkovo by som povedala, že bez prihlásenia je Copilot použiteľný skôr na kratšie a jednoduchšie úlohy. Pri rozsiahlych projektoch sa stráca kontinuita, pamäť a stabilita, čo vedie k tomu, že práca je pomalšia a menej efektívna. Najväčšie obmedzenia sú pri dlhých súboroch a pri posielaní viacerých blokov kódu, kde sa chat začína lagovať.",3,Priemerný,Podpriemerný,Priemerný,Priemerný,Priemerný,"Na začiatku projektu som sa sústredila na vývoj Admin stránky, ktorá predstavuje najrozsiahlejšiu časť rozhrania. Sú to kľúčové funkcionality, ako pridávanie predmetov, správa rozvrhov a učební. Implementovala som aj zabezpečenie pomocou JWT tokenov a heslá som ukladala v databáze vo forme hashov.
+
+Hoci sa mi podarilo vytvoriť jadro funkcionalít, slabšou stránkou projektu ostali detaily a celkové prevedenie, ktoré je viditeľne hlavne zo študentského profilu. Nie všetky plánované časti as mi podarilo implementovať – chýba modul na správu skúšok, záverečných prác a noviniek. Tieto nedostatky súvisia najmä s problematickou prácou v chate, kde sa pri väčších súboroch strácal kontext, čo spomaľovalo postup a komplikovalo dokončenie všetkých plánovaných funkcií.
+
+Základné funkcie fungujú, bezpečnosť je zabezpečená, no projekt nemá všetky detaily, ktoré som tam prvotne plánovala. "
+fxuuw,áno,Codex,"Ai je veľmi nápomocný nástroj pre programátora, avšak nevyrieši za neho všetko.. Programátor by mal byť schopný presne definovať a určiť na čom chce pracovať a spresniť čo žiada od Ai na generovanie... Programator by mal riadiť Ai, nie Ai programatora, ktory by jej dovolil generovať všetko, aleob aj dovolil všetko ( napriklad bash commandy ) ",2,Priemerný,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,"Silne : velmi rychlo a jednoducho bola cela stranka vyhotovena
+Slabe: treba dokoncit mozno nejake mnou nespecifikovane backend funkcionality"
+gczuo,áno,Na konci výhradne Claude Sonnet 4.5 cez GitHub Copilot,"Pozitívne pri setupe prostredia a balíčkou cez konzolu, taktiež pozitívne pri zmenách UI a pri pomoci v hľadaní bugov. V prípade implementácii a zmien funkcionalít bol GenAI slabý. Rovnako v prípade plánovania má využitie iba pri slabom navrhovaní a nie je použiteľný na vytvorenie plánu celého projektu. Celkovo má využitie ako nástroj ktorý urýchľuje vytváranie kódu a v pomoci hľadaní správnych metód/funkcií ale samostatne dokáže vytvoriť len nekompletný projekt slabej kvality.",5,Priemerný,Podpriemerný,Veľmi dobrý,Priemerný,Veľmi dobrý,"Príjemné a dobre vyzerajúce UI, dobré zabezpečenie, dobrá modularita kódu a implementované funkcionality sú z veľkej časti funkčné. Nedostatkom je malé množstvo implementovaných funkcionalít."
+gjswe,áno,"nástroj - ChatGPT 
+modely - GPT-4 / GPT-5 / GPT-5.1","GenAI považujem za veľmi užitočný nástroj pri vývoji softvéru. Uľahčuje získavanie informácií, zrýchľuje tvorbu kódu, pomáha pri ladení aj pri návrhu riešení. Neberiem ho ako náhradu práce, ale ako asistenta, ktorý výrazne zvyšuje produktivitu a urýchľuje celý proces vývoja.",10,Vynikajúci,Vynikajúci,Priemerný,Vynikajúci,Vynikajúci,"Silné stránky:
+	•	veľmi dobre navrhnutý backend s kompletným prepojením na frontend
+	•	role-based model a bezpečnosť ako v reálnom AIS
+	•	veľký rozsah funkcionalít
+	•	konzistentná architektúra a modulárnosť
+	•	fungujúca integrácia všetkých častí systému
+
+Slabé stránky:
+	•	frontend je funkčný, ale dizajnovo pomerne jednoduchý
+	•	UI pre administrátora a učiteľa môže pôsobiť príliš technicky
+	•	responzivita by mohla byť prepracovanejšia
+	•	niektoré časti by si zaslúžili lepšie vizuálne oddelenie a zvýraznenie"
+goxhb,áno,Сhat GPT-5 Pro / Github Copilot AI Agent - Auto mode,"Velmi dobre, da sa urobit prakticke pouzivatelny system pomocou GenAI",6,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,Priemerný,"Silne: Uplne funkcny zakladny system na pouzivanie 
+Slabe: Mozno by bolo zlepsit UI a pridat viac funkcionality "
+gpwdw,áno,"ChatGPT, Cursor pro",Platené verzie sú oveľa viac schopnejšie vytvárať softvér. Pri kúpe Cursora a využití IDE (VS code) sa vývoj dramaticky zrýchlil oproti webovému chatu GPT. Chat potreboval s mojou spoluprácou niekoľko hodín na vytvorenie správnej funkcionality jedného prvku. Cursor videl všetky súbory projektu a správne implementoval funkcionalitu do dvoch minút ,5,Priemerný,Veľmi dobrý,Podpriemerný,Podpriemerný,Podpriemerný,"Myslím si že funkcionalita je celkom do detailov prepracovaná, aj keď by mohlo byť väčšie množstvo prvkov implementované. Napríklad admin mal moc študentov zapisovať a odstraňovať z predmetov aj po uzavretí zápisu a vedel bypass-núť pravidlá zápisu ako je iný ročník alebo plná kapacita kurzu. Zadanie ale neobsahovalo časť so záverečnými prácami a financiami. Taktiež dizajn a prevedenie používateľského rozhrania nebolo až tak dobre prepracované (najmä farba písma v niektorých častiach splývala s pozadím)."
+gvrnb,áno,Chat gpt 5,V celku dobre,4,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,Silne je UI Ux a slabé niejake funkcionalita
+gxuli,áno,GitHub Copilot - Claude 4.5,"Je to veľmi silný nástroj ktorý dokáže urýchliť vývoj a veľmi pomôcť vývojárom. Samozrejme ale pri prehnanom alebo zlom používaní sa stáva zo softvéru taký ""blackbox"" kedy vývojár nemusí presne vedieť ako systém funguje. Okrem iného implementácie ktoré vytváral boli funkčné ale niekedy mi pripadali ako spaghetti code. ","1,5",Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"Medzi silné stránky patrí dizajn, ktorý je podľa mňa jednoduchý a veľmi intuitívny. Myslím si, že aj kód je na pomerne dobrej úrovni.
+Ako slabé stránky by som určite označil nedostatok funkcionality ktoré mi AI vygenerovalo. Mohlo tam byť oveľa viac vecí ak si to vezmeme v porovnaní s MAIS-om."
+gzqal,áno,CLaude 3.5 sonnet.,Je to super pre jednoduchu aplikaciu s malym mnozstvom funcionality. Pri vacsich projektoch sa to stane neudrzatelnym. LLM su navrhnute na to aby uspokojili aktualnu poziadavku z promptu a casto to spravia na ukor inych funkcionalit.,5,Priemerný,Veľmi dobrý,Vynikajúci,Veľmi zlý,Podpriemerný,"Intuitivna a vizualna stranka UI su na velmi dobrej urovni. System reaguje tak ako by moderny system mal, dava pouzivatelovi spatnu vazbu. Pouzivatelsky zazitok vsak dokazu pokazit nefunkcne komponenty a sluzby systemu. Napriklad pri poslednom pushi na git claude implementovanim nejakej feature pokazil rozvrh, nevsimol som si to a tak na testovani nefunguje, aj ked tyzden predtym isiel bez problemov. Prihlasenie do roznych urovni a privilegii pouzivatela vsk ide bez problemov. Pri praci s agentovym LLM je velmi narocne kontrolovat vsetky zmeny, obzvlast pokial nevieme co presne zmenil. V zdrojovom kode mam plno md, sql a inych docasnych suborov ktore vytvaral bez opytania a prikazu."
+hbmhy,áno,ChatGPT,najviac užitočný pre plánovanie a ako browser,"1,5",Priemerný,Priemerný,Podpriemerný,Veľmi dobrý,Priemerný,"slabá stránka backend, silná architektúra a modulárne rozdelenie"
+hddsp,áno,"Webový ChatGPT Plus (model: GPT-5)
+GitHub Copilot Pro (modely: GPT-5, GPT-5.1-Codex (Preview), GPT-5.1 (Preview))
+Codex – OpenAI’s coding agent (model: GPT-5.1-Codex-Max)
+Figma Make","Celkovo hodnotím GenAI nástroje veľmi pozitívne, hlavne ako pomoc pri vývoji softvéru od úplného začiatku projektu. GenAI vie dať rýchlo solídny základ, z ktorého sa dá reálne vychádzať (proces, požiadavky, technologický stack, vizuálna identita).
+
+Pri programovaní som videl, že GenAI vie byť extrémne užitočná, ale nie vždy na prvý pokus. Stalo sa mi, že AI niečo pokazila (napr. prihlásenie), lebo zmenila premenné alebo dokonca spôsob hashovania hesiel, takže som to musel riešiť ďalším četovaním. Tiež sa ukázalo, že keď som jej dal príliš veľký prompt naraz (spraviť veľké časti systému kompletne), nezvládla to a výsledok bol slabý alebo sa zasekla.
+
+Najlepšie sa mi osvedčilo zadávať úlohy postupne po menších krokoch a priebežne kontrolovať výsledok. Veľký rozdiel som cítil aj medzi používaním AI vo webovom prehliadači a používaním AI agenta priamo vo VS Code (Copilot/Codex), ktorý vidí celý projekt a rozumie mu. AI agenti mali výsledky výrazne lepšie a komunikácia bola oveľa kratšia, lebo AI rozumela kontextu. Niekedy AI urobila veľké úpravy úplne bez chyby na prvý pokus, inokedy to chcelo viac konzultovania a dolaďovania.
+
+GenAI beriem ako veľmi silného pomocníka, ktorý mi šetrí čas a urýchľuje prácu (návrh aj implementáciu), ale stále je potrebné mať nad tým kontrolu, zadávať úlohy rozumne po častiach a overovať, či AI niečo nerozbila.",4,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,"Silné stránky - Projekt je dobre rozdelený na časti podľa rolí (študent, učiteľ, študijné oddelenie, admin), čo je pre AIS kľúčové, a tomu zodpovedá aj databázový model (predmety, zápisy, rozvrhy, žiadosti, udalosti, notifikácie). Veľké plus je aj to, že sa dá projekt relatívne ľahko spustiť a otestovať cez Docker, viem rozbehnúť databázu, backend aj frontend naraz a systém si vie pripraviť dáta (migrácie/seed). Riešenie pôsobí ako ucelená aplikácia, myslí sa na praktické veci ako logovanie/audit, práva používateľov a reálne používateľské scenáre. Celkovo má projekt dobrú architektúru a je vidno, že je postavený tak, aby sa dal ďalej rozširovať.
+
+Slabé stránky - Na niektorých miestach sú ešte použité dočasné dáta alebo zjednodušené riešenia, aby bolo možné systém rýchlo rozbehnúť a otestovať. Nie je to zásadný problém, ďalšou prácou by sa to dalo doladiť. V reálnom systéme by to chcelo prísnejšie riešiť bezpečnosť (prihlásenie, heslá, prístupy) a viac kontrolovať, či používateľ neposiela do systému nezmyselné alebo chybné údaje. Druhá slabina je pár technických skratiek, ktoré síce fungujú, ale z dlhodobého hľadiska komplikujú údržbu. Niektoré dáta sú uložené trochu neštandardne a frontend/backed nie sú všade úplne jednotné v prístupe, takže pri rozširovaní projektu existuje viac miest, kde môže vzniknúť chyba."
+hgjkg,áno,"Chatgpt Plus, Codex extension in VS Code","Osobne by som určite nepoužívala čisto GenAI na vývoj celého softvéru. Určite sú časti, ktoré zvláda bez problémov, čo výrazne urýchľuje proces vývoja, napríklad tvorbu základov, na ktorých môže programátor ďalej stavať. Som rada, že som sa oboznámila s nástrojmi, ktoré vedia priamo opravovať kód. Taktiež som si všimla, že niektoré modely sú lepšie v implementácii funkcionality, ale keď som požiadala o malú zmenu v UI, nedokázali si s tým poradiť. Iné modely zas vedeli vytvoriť veľmi pekné rozhrania, ale mali problém s logickou či funkčnou implementáciou.",9,Veľmi dobrý,Priemerný,Priemerný,Podpriemerný,Priemerný,"Sinlé stránky
+•	Vytvorené funkcionality boli vypracované do detailov (hĺbkové riešenie).
+•	Validácia vstupov  napr. dátumy, ako aj logické podmienky, napríklad pri rozvrhu.
+•	Spolupráca medzi rolami: 
+administrátor vytvorí zápisné kolo -> žiak sa zapíše -> administrátor schvaľuje zápisy
+učiteľ vytvorí rozvrhovú jednotku -> žiak si zapisuje hodiny, ktoré sa mu zobrazia v rozvrhu -> učiteľ ho vie hodnotiť
+•	Funkcionality ako: 
+automatické odhlásenie po 5 minútach neaktivity (bezpečnosť)
+po ukončení zápisného kola sa automaticky schvália zápisy, ktoré sú v kapacite (automatizácia pre uľahčenie práce administrátora)
+pri tvorbe nového používateľa systém automaticky vytvorí prihlasovacie údaje typu xx123ab a náhodné dočasné heslo, ktoré si vie administrátor zobraziť
+
+
+Slabé stránky
+•	Základné používateľské rozhranie (pôvodne som chcela krajšie UI - dashboardy/štatistiky, ale už na to nebol čas).
+•	Nekompatibilita s mobilnými zariadeniami.
+•	Chýbajú niektoré funkcie systému, ako napríklad pridávanie záverečných prác zo strany učiteľa alebo modul ubytovania (kvôli hĺbkovému spracovaniu iných sekcií na tieto už neostal čas).
+•	Zdrojový kód je miestami ťažko čitateľný/komplikovaný a niektoré tabuľky obsahujú zbytočné dáta, ktoré zostali z pôvodného vývoja.
+"
+hjcjh,áno,"Chat GPT, Copilot ","Celkovo je možné pracovať, ak sa zadávajú veľmi konkrétne, malé a jasné úlohy.",8,Veľmi dobrý,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,"Silne stranky
+- Podľa mňa je to pekne spracovaná funkсionalita pre administrátora.
+- Intuitívne zrozumiteľné používateľské rozhranie
+Slabe stranky 
+- Ešte by bolo potrebné popracovať na funkcionalite pre učiteľa a žiaka.
+- Vylepšiť vzhľad aplikácie"
+hllit,áno,"Figma make, ChatGPT 5 Browser, Visual Sudio copilot Claude Sonnet 4.5","Z mojej skúsenosti sa s nimi pracuje veľmi dobre a väčšinu času mi odpovedali presne tak, ako som chcel.
+Najhoršiu skúsenosť mám asi s UI, keďže sa mi niekoľkokrát stalo, že bolo treba urobiť malú zmenu, napr. zarovnať text, čo by trvalo 10s ručného písania, no botovi to trvalo niekoľko promptov.",3,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,Priemerný,"Silné:
+Riešenie obsahuje veľkú časť funkcionality klasického MAISu, všetky funkcie fungujú správne.
+
+Slabé:
+Ako slabšiu stránku by som považoval UI, pretože som používal Figma Make. Z môjho pohľadu riešenie aj tak vyzerá veľmi dobre, ale zistil som, že je výzorovo podobné ostatným riešeniam."
+hmdbd,nie,,,,,,,,,
+hneqp,áno,"ChatGPT (GPT-4.0–5.2), Claude Sonnet 4.5, Cursor AI
+","Celkovo hodnotím nástroje GenAI ako užitočnú podporu pri vývoji softvéru, najmä pri plánovaní a implementácii funkcionality. V niektorých oblastiach boli prínosy neutrálne a pri zmenách a rozširovaní aplikácie bola ich použiteľnosť obmedzená. GenAI som vnímal skôr ako doplnkový nástroj než ako plnohodnotnú náhradu vývojára.
+",4,Vynikajúci,Vynikajúci,Vynikajúci,Priemerný,Veľmi dobrý,"Silné stránky:
+
+Široké pokrytie študentských funkcionalít: prihlásenie s JWT+CSRF security, kompletný profil s personalizáciou (theme switching Light/Dark s DB persistence, password change s validáciou, name/photo update, notification preferences), zápis na predmety s backend validation (capacity, conflicts), rozvrh s navigáciou po semestroch a responzívnym zobrazením, registrácia/zrušenie skúšok s enforcement ""one slot per exam"", prehľad známok s filtrami. Profesionálny dizajn - moderný glassmorphism UI s konzistentným layout shell (Header + Sidebar pattern), theme system s real-time switching a database persistence, responzívny design (mobile/tablet/desktop s adaptive layouts). Jasný routing a layout ""shell"" s chránenými trasami (ProtectedRoute wrapper); axios klient s podporou CSRF (interceptor pattern) a typovaná API vrstva s mapovaním medzi backendovými DTO a UI modelmi (types.ts). Dôsledné použitie TypeScriptu s explicitnými backend/UI typmi; kód je čitateľný (descriptive names, camelCase, clear functions) a moduly sú logicky zoskupené podľa funkcionalít (pages/, components/, app/). Backend integrácia - všetky features napojené na real PostgreSQL databázu s REST API, nie mock data (enrollment, exams, grades, profile changes všetko s DB persistence). Bezpečnostné základy - JWT tokens v HttpOnly cookies (XSS protection), CSRF token pattern (interceptor), bcrypt password hashing, parameterized SQL queries (injection protection). Responzívna navigácia (sidebar na desktop sticky, drawer na mobile) a mobilné alternatívy pre tabuľky/zoznamy (horizontal scroll, adaptive grids); štýlovanie cez vlastné CSS utility triedy a CSS variables udržiava UI konzistentné a customizovateľné (theme switching funguje cez CSS variable swap).
+
+Slabé stránky:
+
+Admin/teacher funkcionality sú implementované (UI + backend) ale menej detailné než študentské - chýbajú pokročilé features (analytics, bulk operations, advanced filtering). Úprava profilu má core features (name, photo, theme, password, notifications) ale niektoré dáta (prerekvizity, contact details) sú čiastočne hardcoded alebo simplified. Stránky sú monolitické (400-800 LOC súbory) a opakujú UI vzory (tlačidlá, modaly, formuláre inline) bez zdieľaných primitívnych komponentov (Button, Input, Modal wrappers); chýba komponentizácia a reusability. Chýba zdieľaný stav/cache (každá page fetchuje dáta samostatne, niet React Query/SWR), takže dáta sa refetchujú nezávisle pri každej navigácii a môžu zastarávať medzi stránkami (vyžaduje manuálny reload pre consistency). Zakomentovaný historický kód v niektorých súboroch zvyšuje šum a znižuje prehľadnosť (môže byť vyčistený). Bezpečnosť/autorizácia je plne na backende (čo je správne), ale frontend kontrola rolí je minimálna (len UI hiding, nie enforcement) a klientske kontroly prerekvizít/capacity nie sú autoritatívne - môžu byť obídené cez developer tools, backend musí revalidovať všetko."
+hqdnm,nie,,,,,,,,,
+htugu,áno,Chat gpt,Dobrý pomocník zlý pán?,3,Priemerný,Priemerný,Priemerný,Priemerný,Priemerný,Neimplementovane funkcie nakoľko to nebolo možné pri psychickom zdraví s online free chat gpt
+hxfug,áno,Open AI GPT 5.0,Veľmi pomôžu no niekedy generujú nie úplne správne ,4,Priemerný,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"Dobrá používateľské rozhranie, slabší backend"
+icuan,áno,Copilot,8/10,5,Priemerný,Priemerný,Vynikajúci,Priemerný,Podpriemerný,"Silné stránky:
+
+- Komplexná funkcionalita: Riešenie ponúka rôzne funkcie pre administrátora, učiteľa a študenta, ktoré sa navzájom efektívne dopĺňajú.
+
+- Používateľsky prívetivé rozhranie: Dizajn je čistý a jednoduchý na používanie, čo zjednodušuje interakciu s aplikáciou.
+
+- Logika procesov: Dobre navrhnuté procesy, ako schvaľovanie žiadostí administrátorom, zabezpečujú plynulý priebeh.
+
+
+Slabé stránky:
+
+- Bezpečnosť: Potrebné zlepšiť ochranu dát, aby sa zabránilo neoprávnenému prístupu.
+
+- Aktualizácia dát na frontende: Po zmene údajov v databáze sa tieto zmeny nemusia okamžite zobraziť na frontende, čo môže spôsobovať nejasnosti a problémy pre používateľov."
+ihvjt,áno,"Zo začiatku najmä zadarmo verziu webového chatu ChatGPT. Vo verzii zadarmo nie je možné zvoliť model, ale malo ísť o GPT-5 (prípadne po vyčerpaní limitu GPT-5 mini, ale ja som si takmer vždy zvykol radšej počkať na resetovanie limitu). Následne, keď sme sa už presunuli k implementácii funkcionality, tak som si požiadal o GitHub Education a používal som GitHub Copilot vo Visual Studio Code, model GPT-5, zo začiatku mód “Ask” a následne som prešiel na mód “Agent”.","Pred týmto predmetom som mal malé skúsenosti s využívaním GenAI nástrojov. Počas tohto predmetu som ale mal možnosť tieto skúsenosti postupne získavať. Prišiel som na to, že verzie zadarmo sú výrazne oklieštené, pre reálne pravidelné používanie sú limity používania nedostatočné a ovplyvnené sú aj generované výsledky, ktoré sú menej detailné. Detailnosť je ale práveže veľmi často dôležitá, napríklad pri získavaní požiadaviek. Narazil som na to, že obyčajné webové chaty sú neefektívne pre prácu na projekte s veľa súbormi, keďže nevedia priamo pracovať s kontextom projektu. Prvýkrát som vyskúšal aj niečo iné ako obyčajný webový chat, konkrétne nástroj GenAI integrovaný v editore/IDE – GitHub Copilot vo Visual Studio Code. Takýto GenAI nástroj je pre prácu na takomto projekte oveľa efektívnejší. GenAI nástroje sú dobrým pomocníkom, najmä ak je potrebné pracovať s technológiami alebo s jazykmi, s ktorými má človek málo skúseností. V takýchto situáciách vedia výrazne ušetriť čas. Sú dobré taktiež aj na rýchly štart, rýchle vytvorenie prototypu, ale vytvorenie plnohodnotného riešenia si vyžaduje zásahy človeka. Ich používanie vie často byť dosť frustrujúce v prípadoch, kedy nespravia to, čo chceme aby spravili a čo si predstavujeme. Problém môže byť najmä ak je projekt veľmi rozsiahly. Taktiež je pomerne náročné (a môže zabrať dosť času) pripraviť taký dopyt, v ktorom dostatočne vysvetlíme a popíšeme to, čo žiadame. Takže tieto nástroje sú v istých situáciách dobrým pomocníkom, najmä ak je potrebné niečo spraviť rýchlo a nevyžaduje sa až taká kvalita, ale určite nie je možné sa na nich úplne spoliehať a povedal by som, že je dôležité aby sa na nich nezačal človek príliš spoliehať a aby stále kontroloval vygenerované výstupy.",10,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Priemerný,Priemerný,"Silnou stránkou riešenia je jeho hĺbka (detailnosť). Naozaj som sa snažil čo najlepšie spracovať, prepracovať určitú časť funkcionality a až potom som sa posunul na ďalšiu časť.
+
+Z toho, že som sa snažil ísť čo najviac do hĺbky však vyplýva aj slabšia stránka riešenia a tou je šírka implementovanej funkcionality, vyžaduje sa ešte doplniť ďalšie časti funkcionality, ktoré som nestihol implementovať."
+ihxhi,áno,Github copilot (gpt5 hlavne),"Bolo to lepsie s github copilot, nez napriklad na webe.",5,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,Podpriemerný,"Silne: dizajn, jednoduchost, vsetko je organizovane do tabov a subtabov a dava to zmysel
+Slabe: nie je to tak premyslene ako realny MAIS, niektore funkcie chybaju + nie je responzivna aplikacia"
+iktds,áno,Chatgpt 5.1 a claude sonnet 4.5,Uz teraz ako su funguju az prekvapivo dobre ale vacsinou hlavne na tvorenie MVP alebo prototypov. Resp. Najlepsie ich vyuzit na prvy krok pri tvorbe nejakeho produktu alebo na implementaciu malych casti softveru kedze v tychto castiach exceluju najviac.,5,Priemerný,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"Silné stránky určite sú používateľské rozhranie ktoré si myslim že bolo veľmi atraktívne a dobre sa použivalo.
+Medzi slabé stránky určite patrí funkcionalita ktorá nie je úplne dotiahnutá do konca. Hlavným problémom boli použité technológie ktoré GenAI navrhlo ako najlepšie vzhľadom na to že na tom bude pracovať iba on. Lenže časom sa ukázalo že kód sa stal dosť chaotickým na to aby ho GenAI vedelo jednoducho rozsirovať aj ďalej."
+imwio,áno,"ChatGPT 5 a 5.1, obidve verzie vo webe, skušal som vscode openai gpt extention ale nebolo to veľmi efektívne","Kým človek rozumie tomu čo generuje tak je to možné pokladať za zefektívnenie pregramovania, problém je ked používať len copy pastuje kod a netuší ani čo to robí. Nástroje samé o sebe sú schopné, pri správnom promptovaní a debugovaní toho čo z toho vypadne.",4,Priemerný,Priemerný,Priemerný,Priemerný,Priemerný,"Silné: škálovateľnosť, pridávanie funkcionalít
+Slabé: mnohé funkcie by sa dali zlepšiť a ich funkcionalita prehĺbiť"
+iortv,áno,"Chat GPT (5-mini), Github Copilot (GPT 5-mini, GPT-5-Codex), Stitch, UX Pilot","Má to svoje výhody aj nevýhody. Kladne hodnotím to, že nástroje GenAI dokážu urýchliť celkový vývoj softvéru. Ďalšie výhody: ľahké získanie informácií pre akúkoľvek doménu, pomoc pri debugovaní, brainstorming možných alternatívnych riešení, GenAI ""ovláda"" hocijaký programovací jazyk. Hlavnou nevýhodou je to, že sa nemôžem spoliehať na to, čo GenAI vytvorí. Aj keď je to len nástroj, potrebujem ho stále kontrolovať a kontrolovať aj to, či mi ""rozumie"".",4,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Podpriemerný,"Silné: 
+Frontend:
+- Jednoduché, prehľadné UI, nie príliš komplikované alebo rušivé. 
+- Vyskúšala som si vlastný návrh rozloženia webstránky, snažila som sa nekopírovať existujúce riešenia (MAIS) a implementovala som vlastné nápady.
+Backend: Funkcionality, na ktoré som sa sústredila a prepojila som pre ne frontend a backend ,prepojily všetky 3 roly a fungovali spoľahlivo (Exam planning, Announcements, Profile, Login, Autentification, Authorization). 
+- snažila som sa vymyslieť originálne funkcionality ako Public transport (info o odchode najbližších busov), Announcements (novinky od admina pre všetky roly), domovská stránka s Dashboardom, ktorý úkazuje náhľad do každého Topicu s 2 najaktuálnejšími správami/ položkami.
+
+Slabé: 
+- niektoré funkcionality sa mi nepodarilo spoľahlivo rozbehnúť s backendom (Exam grading) - študent nevidel známku, aj keď ju už učiteľ pridelil.
+- Neprepojila som všetky funkcionality s frontendom, niektoré zostali len ako frontend časť s namockovanými datami (Timetable, Public Transport)
+- Je možné, že môj frontend vyzeral príliš jednoducho, nie veľmi profesionálne. "
+ipekm,áno,"Z počiatku len webový ChatGPT od OpenAI, modely 5 a 5.1, potom GitHub Copilot -> Copilot Chat vo WebStorme, konkrétne agenta Claude od Anthropic, špecificky Claude 4.5 Sonnet","Ak pomyslím na to, že by som celý systém MAIS vyvíjal manuálne a v rovnakom poradí ako s pomocou GenAI nástrojov, jednoznačne ich hodnotím ako veľmi nápomocné pri vývoji softvéru, najmä pri návrhu architektúry a implementácii backendu aj frontendu. Umožnili mi dotiahnuť systém do aktuálneho stavu v podstatne kratšom čase, než by to bolo bez ich použitia, pričom mi pomohli aj pri práci s technológiami, s ktorými som nemal predchádzajúce skúsenosti.
+
+Zároveň si však vyžadovali neustály dohľad. Vygenerovanú funkcionalitu bolo treba vždy otestovať, keďže generované riešenia sa nesprávali vždy podľa očakávaní v závislosti od mnou popísaných požiadaviek v jednotlivých promptoch. ",22,Veľmi dobrý,Vynikajúci,Priemerný,Priemerný,Priemerný,"Silné stránky riešenia:
+- Viacrolový systém (admin, učiteľ, študent) s RBAC a oddelenou funkcionalitou pre každú rolu
+- Správa akademických rokov a semestrov vrátane označenia aktuálneho roka
+- Zápisné obdobia s časovými obmedzeniami a filtráciou podľa programu a ročníka
+- Klonovanie predmetov medzi akademickými rokmi vrátane preview, šablón a väzby na pôvodný predmet
+- Detekcia kolízií v rozvrhu a skúškach (čas, miestnosť, učiteľ)
+- Čakacie listiny a skupiny študentov pri kapacitných obmedzeniach
+- Možnosť pridávania bodov študentom pre každý týždeň + automatická sumarizácia
+- Správa rozvrhu s timeslotmi, miestnosťami a kapacitami
+- Zápis na predmety s validáciou prerekvizít (dokončené predmety, vyžadovanie konkrétnej známky z dokončených predmetov, vyžadovaný špecifický vážený priemer)
+- Skúškové termíny s kapacitou, prihlasovaním a výsledkami
+- Zadávanie a evidencia známok s prehľadmi pre študenta aj učiteľa
+- Záverečné práce (témy, stav práce, história zmien)
+- Konzultácie (rezervácie termínov medzi študentom a učiteľom)
+- Notifikačný systém viazaný na akcie v systéme
+- Audit logovanie zmien a kritických akcií
+- Exporty dát (CSV, XLSX, PDF, iCal) pre viacero modulov
+- Dashboardy pre všetky roly
+- Finančné moduly (transakcie, štipendiá, poplatky)
+- Rozsiahla databázová štruktúra pokrývajúca väčšinu procesov AIS
+
+Slabé stránky riešenia:
+- Upload súborov (konkr. PDF záverečných prác) len ako placeholder
+- PDF generovanie riešené cez window.print()
+- Bezpečnostné slabiny:
+  - použitý SHA256 namiesto bcrypt/argon2
+  - hardcoded SECRET_KEY
+- Technický dlh:
+  - veľké router súbory
+  - duplicitná logika na niektorých miestach
+"
+iteqa,áno,"Na zber informácií, požiadaviek a formulovanie otázok som využíval najmä bezplatnú webovú verziu nástroja ChatGPT a Grok. Pri samotnom vývoji a rozsiahlejšom programovaní som pracoval vo Visual Studio Code spolu s GitHub Copilotom, konkrétne s modelom Claude Sonnet 4.5. Mal som možnosť vyskúšať aj nástroj Claude Code (nebol použitý pri tomto predmete). V porovnaní s GitHub Copilotom ponúka naozaj výrazne lepšie čítanie, prácu a pochopenie štruktúry projektu a súborov. Napriek tomu je GitHub Copilot ako bezplatná možnosť pre študentov veľmi dobrým riešením.","Celkovo hodnotím nástroje GenAI veľmi pozitívne – výrazne uľahčujú a zrýchľujú vývoj softvéru, najmä pri generovaní kódu a refaktoringu, pričom dokážu pracovať aj s terminálom, čo otvára množstvo ďalších možností. Napríklad agent dokáže spustiť kód a pri výskyte chyby na ňu automaticky zareagovať bez potreby manuálneho vypisovania erroru, vie prezerať a upravovať databázy, vkladať údaje a riešiť požiadavky.
+Pri niektorých väčších zmenách, ako je rozdelenie jedného veľkého súboru alebo úprava viacerých súborov, bolo potrebné prompt mierne upraviť a znova zadať, aby agent presne pochopil a vykonal očakávanú úlohu.
+Napriek tomu je stále lepšie vykonávať úlohy po menších krokoch, dôsledne kontrolovať výsledky a programátor musí stále rozumieť kódu. GenAI je výborným pomocníkom, ale nenahrádza jeho prácu a rozhodnutia. Na základe mojej skúsenosti dokáže však ušetriť naozaj množstvo času oproti manuálnej práci.",6,Vynikajúci,Veľmi dobrý,Priemerný,Priemerný,Priemerný,"Silné stránky:
+- Funkcionalita: Projekt pokrýva všetky základné potreby univerzity vrátane multi-role podpory, messaging systému, dokument managementu, knižničného systému a support ticketov.
+- Bezpečnosť: Použitie bcrypt hashovania hesiel, session management, RBAC dekorátory a logovanie prihlásení.
+- Deployment a frontend: Docker Compose, healthchecks, env premenné, volume persistence; frontend s jemne responzívnym dizajnom a jednotným UI.
+- Databáza: Normalizovaná schéma, indexy, podpora špeciálnych znakov, správne väzby, funkčnosť a komunikácia medzi rôznymi tabuľkami.
+
+Slabé stránky:
+- Bezpečnosť: Hardcoded secret key, chýbajúca CSRF ochrana, otvorené CORS.
+- Chybové spracovanie: Nedostatočná validácia vstupov, generické error messages, chýbajúci logging a error tracking.
+- Výkon a škálovateľnosť: N+1 queries, chýbajúci caching, connection pooling a pagination.
+- Testovanie a dokumentácia: Žiadne unit/integration/E2E testy, chýbajúce docstrings, type hints a API dokumentácia veľmi krátka iba v README.
+- Kvalita kódu: Duplicitný a dlhý kód, magic numbers, inconsistent naming.
+- Databáza a frontend: Žiadne migrácie, transactions, soft delete, zálohovanie; frontend bez build process, testov a state managementu.
+- Monitoring a deployment: Žiadny monitoring, health endpoint, performance monitoring, SSL/TLS."
+izinb,áno,Claude Opus 4.5,Celkovo to bolo veľmi zaujímavé a pri práci som bol veľmi spokojný ,5,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,Slabá stránka môjho projektu je škálovanie a bezpečnosť a slina stránka komplexnosť 
+jazbq,áno,Gemini 3 Pro + GitHub Copilot,"Super, in right arms with enough programming experience and logical and critical thinking AI agents as well as chat integrated into IDE works like a clock to complete any task or request it is suitable for.",8,Vynikajúci,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Veľmi dobrý,"Silné stránky:
+
+Komplexnosť funkcionality: Systém pokrýva celý životný cyklus študenta - od zápisu predmetov, cez skúšky a hodnotenia, až po záverečné práce a financie.
+Architektúra a kvalita kódu: Moderný ""full-stack"" prístup (Django REST Framework + React) s dôrazom na čistý kód a modularitu. Backend je pokrytý viac ako 100 automatizovanými testami.
+Bezpečnosť a práva: Robustné riadenie prístupu (RBAC) zabezpečuje, že študenti, učitelia a administrátori majú prístup len k relevantným dátam.
+Používateľský zážitok: Prehľadné a responzívne rozhranie vytvorené pomocou Tailwind CSS.
+
+Slabé stránky:
+
+Real-time funkcie: Správy fungujú na princípe ""polling"" (pravidelné dopytovanie), implementácia WebSockets by zlepšila odozvu chatu.
+Lokalizácia: Texty sú momentálne pevne definované v kóde (hardcoded), čo sťažuje pridanie ďalších jazykových mutácií v budúcnosti.
+Nasadenie: Inštalácia vy
+žaduje technickú znalosť Dockeru, chýba jednoduchý inštalátor pre bežného používateľa."
+jeczt,áno,"CloudeSonet 4.5, Figam Ai a ChatGPT 5 - 5.1 Browser","Pri väčšom projekte ako tento sa začal strácať, písal duplicitné kódy a DB čo spôsobovalo integračné problémy.",5,Vynikajúci,Vynikajúci,Veľmi dobrý,Podpriemerný,Priemerný,"Vzhľadom na strávený čas je tam dosť veľa funkcionalít, avšak najmä kódu je tam zbytočne veľa a je často duplicitný."
+jmqyh,nie,,,,,,,,,
+jnmnx,áno,Claude Sonnet 4.5 (agent),"Skvely pomocnik, nie vsak vzdy je presny, treba vela veci kontrolovat...",1,Priemerný,Priemerný,Vynikajúci,Vynikajúci,Priemerný,"Silnou strankou je celkovy dizajn celej aplikacie, ktory je jednotny a primerany takemuto systemu.
+Slabou strankou je bezpecnost, kedze takto nasadena aplikacia by dlho bez vonkajsieho zasahu nevydrzala."
+joymj,áno,"GitHub Copilot (automaticky si vyberalo model), ChatGPT","AI nástroje boli podľa mňa celkom vhodné pre generovanie požiadaviek a plánu vývoja, no implementácia bola ťažká. AI malo hlavne problém s verziami knižníc, často si mýlilo príkazy, používalo deprecated príkazy a potom bol problém to zladiť s inými knižnicami, atď. Pri troubleshootingu takýchto problémov mi skôr pomohol Google a StackOverflow než AI.
+
+AI bolo najviac užitočné keď už systém bol stabilný, a rozširoval som len existujúcu funkcionalitu.",8,Veľmi dobrý,Priemerný,Podpriemerný,Priemerný,Priemerný,"+ Veľa featur (základné featury ako rozvrh, predmety, skúšky, ale aj štipendiá, ubytovanie, poplatky, atď.)
++ Typy predmetov zápočet+skúška a klasifikovaný zápočet sa hodnotia rozdielne
++ Niektoré featury idú do hĺbky (napr. typy predmetov, záverečné práce majú aj oponenta)
+
+- UI je funkčné, ale nevyzerá moderne. Tabuľky vyzerajú zle.
+- UI nie je responzívne
+- Pri vytváraní rozvrhov sa nesledujú kolízie"
+jsiyj,áno,"ChatGPT, Gemini a Claud Sonnet 4.5","Veľmi sľubne, GenAI dokáže zjednodušiť mnohé zložité situácie pri správnom používaní. ",6,Veľmi dobrý,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,"Silné stránky:
+Moderný dizajn s tmavým režimom, jednoduché nasadenie cez Docker a plne funkčné rozhrania pre študenta aj učiteľa.
+Slabé stránky:
+Absencia automatizovaných testov, zložitejšia architektúra (kombinácia dvoch backendov) a chýbajúce pokročilé bezpečnostné prvky pre možné nasadenie do prevádzky."
+jtmig,áno,"Až po 10. týždeň som využíval free verziu webového chatu ChatGPT 5.0, od 10. týždňa som prešiel na IDE agenta od GitHub Copilot, konkrétne model GPT-Codex-5.1","Webový chat nebola vhodná voľba, IDE agent priniesol zlepšenie v tom, že už som nemusel nahrávať jednotlivé súbory pre udržanie kontextu. IDE agent nehalucinoval neexistujúci kód. Osobne nemám záujem sa v budúcnosti venovať UI a UX, preto som uvítal jednoduchosť a rýchlosť vytvorenia vizuálne príjemného prototypu frontendu. S čím som už spokojný nebol bol fakt, že s rastúcim množstvom kódu som mu prestával rozumieť. Tomu nepomohlo ani to, že po sebe GenAI kód často prepisuje. Ak by som kód písal sám a GenAI využil len na rýchle vygenerovanie generických funkcií, vedel by som sa v kóde orientovať a opravovanie chýb by bolo rýchlejšie. Oprava chýb s GenAI niekedy zabrala aj 3 alebo 4 prompty. Celkovo hodnotím GenAI ako dobrý nástroj na vytváranie prototypov, generovanie všetkého kódu je veľmi zlá voľba. Generovanie kódu je vhodné len pre generický kód ako napríklad ""Ako otvorím a načítam súbor"".",4,Priemerný,Priemerný,Priemerný,Podpriemerný,Podpriemerný,"+ Príjemný, moderný UI
+- V niektorých miestach nekonzistentný UI
++ Role užívateľov Admin, Študijné oddelenie, Učiteľ, Študent; každá s vlastným prispôsobeným prostredím 
+- Chýbajúca funkcionalita pre záverečné práce, ubytovanie
++ Citlivé údaje zahashovane v databáze, neukladané do localStorage ale v cookies, obmedzenie na počet pokusov o prihlásenie ako ochrana proti brute force útokom"
+kcetx,áno,"copilot, chatGPT, gemini",je to velmi napomocne,2,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Priemerný,jednoduchost a intuitivnost
+klvvd,áno,"Claude Sonnet 4.5, Claude Opus 4.5","Je to veľmi dobrý nástroj. No treba ho vedieť používať. Keď ako programátor vymyslím algoritmus a dám ho naprogramovať genAI, tak je to veľmi dobrý urýchľovák práce. No keď sa niekto ani nezamýšľa nad riešením a použije genAI, to už nie je veľmi dobré podľa mňa. Vo všeobecnosti to považujem ako veľmi dobrý nástroj na zefektívnenie vývoja SW",2,Vynikajúci,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Veľmi dobrý,"Slabé stránky - repsponzivita, mocknuté dáta
+Silné stránky - bezpečnosť, 3 UI (učiteľ, študent, admin), profesionálna architektúra, moderný UI/UX"
+kopry,nie,,,,,,,,,
+koxgm,áno,Claude Sonnet 4.5,"Super, je to efektívne. ",2,Veľmi dobrý,Priemerný,Veľmi dobrý,Vynikajúci,Veľmi dobrý,"Silné stránky:
+- Komplexný systém dochádzky
+-Notifikačný systém s real-time aktualizáciami
+-Role-based prístup
+-Responzívny dizajn s Tailwind CSS
+-Next.js 15 App Router
+Slabé stránky:
+-SQLite databáza
+-Chýba error handling a validácia na mnohých miestach
+-Žiadne heslo recovery
+-Notifikačný dropdown má fixnú šírku
+-Chýba : Filtrovanie/vyhľadávanie v histórii dochádzky
+-Chýba : Export dochádzky do CSV/PDF"
+krkrw,áno,Cursor (LLM-based IDE),Ako celkovo hodnotíte nástroje GenAI a ich využitie pri vývoji softvéru?,6,Priemerný,Priemerný,Podpriemerný,Veľmi dobrý,Podpriemerný,"Silné:
+Riešenie má jasnú architektúru (frontend, backend, databáza oddelené).
+Použité sú moderné technológie
+Projekt je kontajnerizovaný pomocou Dockeru, čo zjednodušuje spustenie a testovanie.
+Implementovaná je základná funkcionalita pre študenta, učiteľa a administrátora.
+Slabé:
+Projekt zatiaľ nepokrýva všetky možné okrajové prípady a validácie.
+Realizovaná bola len základná koncepcia.
+"
+kuimx,áno,"ChatGPT, GitHub Copilot Agent","Veľmi pozitívne, hlave používanie AI Agenta, ktorý mohol vykonávať priamo zmeny v projekte.",2,Veľmi dobrý,Priemerný,Veľmi dobrý,Podpriemerný,Priemerný,"Medzi slabé stránky svojho projektu by som zaradil nie veľmi systematické rozdelenie kódu, čo sa týka delenia funkcionality na jednotlivé moduly (napríklad samostatný modul pre autentifikáciu používateľa).
+Ďalej by som povedal, že za slabú stránku považujem to, že niektoré časti systému stále zobrazujú len MOCK dáta alebo nemajú implementovanú funkcionalitu.
+
+Medzi silné stránky by som zaradil prepojenie funkcionalít v systéme v rámci jednotlivých rolí.
+Napríklad vytváranie a dohadovanie konzultácie medzi učiteľom a študentom. Alebo vytváranie tried (v podstate rozvrhové jednotky na ktoré sa študenti následne môžu prihlásiť a zobrazia sa im v rozvrhu)."
+kzrop,áno,Deepseek,"Nastroje hodnotím pozitívne ale ich používanie pre vývoj celej aplikácie, hlavne keď človek nepracoval s danými frameworkami je dosť zložité.",4,Podpriemerný,Priemerný,Priemerný,Podpriemerný,Veľmi zlý,Silnou strankou by som opísal UI a jeho rezponzivitu. Slabou strankou množstvo funkcionality a neimplementacia zabezpečenie v mojom riešení.
+lhyck,áno,"Codex, gpt","2/10 , nie je vhodné ",4,Veľmi zlý,Podpriemerný,Veľmi zlý,Priemerný,Veľmi zlý,"Silné: niečo funguje 
+
+Slabé: ostatné "
+lkoid,áno,GPT-5 az GPT-5.1,"Aj ked boli momenty ked som bol absolutne frustrovany ale myslim ze to bolo sposobene skor mnou a tym ze som mu daval prilis strucne instrukcie trebars ""oprav to"", obcas to naozaj dokazal ale ked je problem hlbsi a nema ziaden kontext k tomu tak proste vykonaval nahodne zmeny v kode ktore malo kedy davali zmysel. Ale celkovo ak si davate pozor tak vsetko funguje v poriadku.",10,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Podpriemerný,"Silne stranky:
+
+Siroke pokrytie funkcii/rolí - student (zapis v 3 krokoch, realisticka tvorba rozvrhu, skusky, ubytovanie, profil, banky), ucitel (dochadzka, znamky, skusky), admin (manazment pouzivatelov ktory zahrna aj moznost menit ich role a pristupove prava, tvorba rozvrhov, audit), studijne/ubytovacie (registracne okna, rozhodnutia, oznamy), katedrovy admin (ucitelia/studenti +  moznost vytvarat ankety s builderom a CSV exportom). 
+RBAC a audit - akcie sa loguju, role su oddelene, registracne okna sa semestrovo uplatnuju a UI ich fail-safe respektuje.
+UX drobnosti -  docasne hesla, live refresh stavov okien/bannerov, ankety s rozlicnymi s moznostou exportu do csv, update profilovych udajov.
+Technicky zaklad - NestJS + Prisma + React/Vite, prehladna struktura.
+Slabe stranky / rizika:
+Bezpecnost  - seedy hesla dev-only, chyba realny email/2FA/reset, rate limiting a session hardening minimalne.
+SQLite zdielana s hostom, nevhodne pre viac userov bez resetu; ziadna izolacia seedov.
+Automatizovane testy - chybaju, spolieha sa na manualne scenare
+UX konzistentnost -  niekde mozu byt rozdielne spacing/kontrast, hlavne v dark mode.
+Notifikacie - password reset/oznamy len v UI (bez mailov/SMS)..
+Chybajuca sprava miestnosti."
+lodby,nie,,,,,,,,,
+lqxfx,áno,GitHub Copilot(Cloud Sonnet 4),"Nástroje GenAI sa veľmi dobre osvedčili najmä v počiatočných fázach tvorby riešenia, ako bol návrh základnej myšlienky, plánu vývoja a prvého prototypu. V týchto etapách bol proces plynulý a výsledky boli spravidla presné a použiteľné.
+S rastúcou zložitosťou úloh sa však postupne objavovali aj určité ťažkosti. Pri komplexnejších problémoch sa stávalo, že nástroje GenAI opakovane zlyhávali, často kvôli pomerne jednoduchým chybám. Situáciu bolo možné zlepšiť veľmi konkrétnym a detailným popisom problému, no aj napriek tomu si niektoré chyby vyžadovali viacero opakovaných iterácií, kým sa podarilo dospieť k správnemu riešeniu.
+Napriek týmto obmedzeniam nástroje GenAI napokon splnili požadované úlohy a dokázali implementovať aj dodatočnú funkcionalitu. Celkovo hodnotím ich použitie pozitívne, keďže výsledky zodpovedali zadaniu a umožnili úspešné dokončenie projektu, aj keď si proces vyžadoval trpezlivosť a priebežnú kontrolu.",5,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Priemerný,"Slabou stránkou projektu je jeho štruktúra. Projekt je vytvorený pomocou viacerých samostatných HTML stránok, čo znižuje prehľadnosť kódu a sťažuje jeho údržbu a rozširovanie. Takáto architektúra komplikuje vnášanie zmien a zvyšuje riziko chýb pri ďalšom vývoji. Efektívnejšou stratégiou by bolo využitie jednej stránky s dynamickým načítavaním obsahu alebo použitie moderných frameworkov, čo by zlepšilo čitateľnosť kódu a uľahčilo jeho údržbu v budúcnosti.
+Silnou stránkou projektu je podľa môjho názoru jeho funkčná časť. Projekt úspešne realizuje takmer všetky hlavné funkcie systému MAIS, čo plne zodpovedá požiadavkám zadania. Vďaka tomu, napriek štrukturálnym nedostatkom, projekt plní svoje kľúčové ciele a ukazuje svoju praktickú využiteľnosť. Funkcionalita umožňuje používateľovi efektívne interagovať so systémom a implementované možnosti zabezpečujú plnohodnotné vykonávanie učebných a praktických úloh, pre ktoré bol projekt vytvorený.
+Celkovo možno povedať, že projekt má silné funkčné jadro, ktoré kompenzuje niektoré technické a štrukturálne nedostatky. Pri ďalšom rozvoji projektu by zlepšenie štruktúry kódu a využitie modernejších prístupov k organizácii webových aplikácií mohlo výrazne zvýšiť jeho kvalitu a pohodlie pri údržbe."
+lsssv,áno,"sonnet 4,5, GPT 5 mini","je to dobra pomoc v niektorych smeroch no niekedy zavadzajuce, je nudne to vediet ako to pouzivat aby to bolo prospesne",6,Vynikajúci,Vynikajúci,Priemerný,Priemerný,Priemerný,"funkcionalita impelemntovana aj do sirky aj do hlbky, myslim ze som dbal aj na praktickost pouzita systemu aj v praxi, intuitivna navigacia"
+luuqi,áno,ChatGPT-CODEX,"Nástroje GenAI sú síce užitočné, ale stále ich vnímam skôr ako pomocný doplnok než spoľahlivý nástroj na reálny vývoj. Často generujú riešenia, ktoré vyzerajú správne, ale pri podrobnejšom pohľade obsahujú chyby alebo nie sú technicky úplne vhodné. To znamená, že vývojár musí stráviť čas kontrolou a opravovaním výsledkov, čo niekedy znižuje úsporu času, ktorú by tieto nástroje mali priniesť.",10,Podpriemerný,Priemerný,Priemerný,Priemerný,Podpriemerný,"Pri vývoji som sa skôr sústredila na to, aby aj menší počet funkcií fungoval spoľahlivo a korektne, namiesto toho, aby som pokryla veľké množstvo modulov len povrchne. V systéme teda chýbajú niektoré časti typické pre komplexné riešenia, ako je napríklad ubytovanie, zápis na akademický rok, platby a podobné administratívne funkcie. Zámerom však bolo, aby to, čo v aplikácii je implementované, fungovalo stabilne a bez problémov.
+
+Silný dôraz som kládla na spracovanie dizajnu a používateľského rozhrania. UI som sa snažila prepracovať do detailov, aby bolo prehľadné, farebné a vizuálne príťažlivé. Myslím si, že podstatné časti systému sú spracované dobre  a všetky hlavné funkcie, ako je zápis predmetov, práca s rozvrhom, zobrazenie rozvrhu, dashboard, záverečná práca a ďalšie kľúčové prvky, fungujú správne a nie sú v nich ponechané žiadne nefunkčné tlačidlá alebo informácie, ktoré by neboli prepojené s backendom.
+
+Kód je prehľadný a snažila som sa o logické rozdelenie častí aplikácie. Z hľadiska bezpečnosti som implementovala len základné opatrenia, pretože časové možnosti boli obmedzené a nebolo možné dopracovať všetky bezpečnostné prvky tak, ako som pôvodne plánovala."
+lvxdh,áno,ChatGPT: GPT-5.1,"GenAI je podľa mňa veľmi užitočný pomocník počas vývoji, ale momentálne podľa mňa nie je dostatočne pokročilý na to, aby zvládol celý vývoj sám.",4,Podpriemerný,Priemerný,Veľmi dobrý,Veľmi zlý,Veľmi zlý,"silné:
+- moderný UI/UX
+- jednoduché a zrozumiteľné používanie
+- rozdelenie rolí študent/učiteľ
+- kľúčové funkcionality ais: prihlásenie, predmety, zápis, rozvrh, dokumenty, profil
+- reálny backend
+
+slabé:
+- nedostatočná bezpečnosť
+- nedostatočná validácia
+- slabá optimalizácia"
+mavje,áno,webový Deepseek,"GenAI sú užitočné nástroje, hlavne na debugovanie a vytváranie základnej funkcionality, avšak pri komplexnejších úlohách sa s ním pracuje čím ďalej tým horšie.",4,Vynikajúci,Veľmi dobrý,Priemerný,Priemerný,Podpriemerný,"Moje riešenie obsahuje celú základnú funkcionalitu, ale minimálne pre človeka je veľmi ťažko rozšíriteľné, hlavne čo sa týka frontendu, backend by sa aj dalo, ale ten frontend by sa musel prerobiť určite. Navigácia hlavne pri študentovi je veľmi rozsiahla. Tiež tam chýbajú nejaké funkcionality ako napríklad komunikácia medzi študentmi alebo veci ako schvaľovanie predmetov. Ale myslím si, že je to pomerne prehľadný systém a ľahko použiteľný. Bezpečnosť je riešená len na úrovni hashovania hesiel."
+mfsvk,áno,Cursor,"Je to velmi uzitocny nastroj ktory dost skracuje cas pri tvoreni stranok 
+Akurat ak chceme implementovat nejake konkretnejsie veci alebo mame nejaku presnejsiu mienku tak ju musime celmi ale velmi dobre opisat niekedy mu az konkretne napisat co chceme spravit 
+Napriek tomu aj tak sa stane ze nie vzdy dostaneme to co chceme, stale potrebujeme do kodu zasiahnut ak chceme konkretne zmeny",2,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Priemerný,Podpriemerný,"Myslim si ze riesenie je intuitivne 
+Je tam pekne spraveny dizajn 
+Funkcionality som spravil tie zakladne viac menej ktore pre akokeby prototyp maisu by mohli postacovat 
+Akurat som nepridal Admina który by mohol pridavat dalsich pouzivatelov ako student a profesor 
+Taktiez som neimplementoval autentifikaciu ale authorizacia tam je cize student dokaze robit iba svoje veci a profesor svoje
+Cela stranka je responzivna snazil som sa davat pozor na kazdy detail "
+miltg,áno,Claude Sonnet 4.5,na vytvorenie projektu boli nastroje velmi dobre ale ked doslo ku opravovaniu chyb a pridavaniu novych funkcionalit tak casto robili a opakovali chyby,2,Priemerný,Priemerný,Podpriemerný,Priemerný,Priemerný,"vytvorena funkcionalita je dobre prepracovana ale chybaju niektore Quality of life ale aj potrebne funkcionality ako zaverecne prace alebo zobrazenie rozvrhu pre studenta, pouzivatelske rozhranie je pouzitelne ale nie je nijak jedinecne a niektore terminy z administratorskej strany mozu byt matuce"
+mkxup,áno,"Grok 4 Fast neskôr Grok 4.1 Fast, občas IDE Cursor a jeho agentové nástroje","Celkovo ich hodnotím ako skôr pozitivné aj keď vo veľkej miere závisí o akú konkrétnu časť vývoja sa jedná. Napríklad návrh a implementácia rozhrania nie sú veľmi vhodné na implementáciu pre AI, ale implementovanie iných funkcionalít skôr zameraných napríklad na backend dokáže veľmi zefektívniť, aj keď ako developer pri takomto rozsiahlom používaní AI strácam prehľad o fungovaní aplikácie. Celkovo je to ale užitočný nástroj na vytvorenie prvého prototypu aplikácie, ale s rastom aplikácie sa stáva menej použiteľným. ","2,5",Priemerný,Priemerný,Podpriemerný,Veľmi dobrý,Podpriemerný,"Slabé:
+Nepodarilo sa vytvoriť lepšiu autentifikáciu s použitím tokenov
+Zabezpečenie je určite nedostačujúce pre reálne podmienky
+Rozhranie má viacero nedostatkov, napríklad s čitateľnosťou textu na tmavom pozadí alebo neprehľadné zobrazenia niektorých informácií
+Nedomyslená funkcionalita týkajúca sa GDPR
+Nezmyselná stupnica známkovania
+
+Silné:
+Vytváranie a zverejnovanie skúšok
+Prehľadný admin dashboard
+Logovanie všetkých eventov pre admina
+Prehľadný rozvrh
+Vizuálna spätná väzba pre používateľa
+"
+mmqgv,áno,"Figma Make, GitHub Copilot (Claude Opus 4.5)","GenAI nástroje, ako Figma Make a Claude Opus, sú skvelé na vizuálne úlohy, ako je návrh UI. Figma Make rýchlo vytvára esteticky príjemné návrhy, ak sú jasné pokyny, ale pri väčších zmenách v kóde môžu nastávať problémy. Ak ide o malé úpravy, zvládnu to bez problémov, no pri väčších, komplexnejších zmenách sa môžu vyskytnúť chyby, ako nesprávne implementovanie funkcií.
+Pri veľmi veľkých zmenách môže nástroj začať ""halucinovať"" a robiť veci, ktoré neboli požadované, čím sa problém ešte zhorší.
+Pri práci s backendom sú GenAI nástroje efektívnejšie, keď vytvárajú niečo nové od začiatku. Pri veľkých zmenách v existujúcom kóde môžu vzniknúť problémy, ale ak sú požiadavky jasné a podrobné, nástroj dokáže rýchlo vygenerovať správnu štruktúru a funkčnosť.
+Celkovo sú tieto nástroje veľmi užitočné pri vizuálnych úpravách a menších zmenách, ale pri veľkých zmenách v kóde môžu naraziť na limity a občas začať generovať nežiaduce výsledky.",5,Priemerný,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Priemerný,"Silné stránky:
+UI/UX Dizajn
+Architektúra a Dizajn Systému
+Funkcionalita
+
+Slabé stránky:
+Bezpečnosť
+Neúplná Implementácia Frontendu
+Synchronizácia dát"
+mmujz,áno,claude sonnet 4.5,"Efektivne, no treba to manualne kontrolovat a neverit vsetkemu co napisu ",5,Priemerný,Priemerný,Priemerný,Priemerný,Priemerný,"Silne su intuitivnost, konzistentnost a jednoduchost UI za poziadaviek vsetkych potrebnych implementacii a slabou moze byt menej funkcionalit a mozno o nieco slabsia bezpecnost"
+mnocs,áno,"Claude Sonnet 4.5, GPT-5, GPT-5.1 mini","Stale je nutne ovladat poznatkami software developera, hlavne co som zazil, tak to ze nutil AI nastroje dodrziavat patterny a struktury kodu a suborov. ",6,Veľmi dobrý,Priemerný,Priemerný,Veľmi dobrý,Priemerný,"Viac casu odvenoval bezbecnosti podla permission-based development, na FE su permissions a guardy, na BE su permissions. Kod je modularizovany, co dava moznost na dialsy jednoduchy rozsirenie systemu, pripadne rozdielenie do micro-service architecture. Pouzitije GraphQl a permission-driven pomozu aj v znovupouzitelnosti komponentov. Je dobre implementovana responzivnost po celej aplikacii vdaka Figma Make. Postavene flow uz mozu byt pouzite v realnom svete.  Zo slabej strany, bolo by vhodne v niektorych miestoch vylepsit vyzualnu odozvu po casti frontendu."
+moipd,áno,Najprv som začal len s ChatGPT a GROK-om vo webovom rozhraní. Pre prototyp som použil Figma AI. Neskôr som pri vývoji som používal Copilota so študentskou licenciou.,"Celkovo ho hodnotím pomerne dobre. Podľa mňa GenAI pomáha pri vývoji softvéru, avšak netreba sa spoliehať iba naň. Viackrát sa ukázalo, že keď človek nerozumie problému, nepomôže ani GenAI. Môj názor je taký, že GenAI má pri vývoji pomáhať a nie robiť prácu namiesto mňa. ",3,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,"Silné stránky:
+- Implementové je viac funkcionalít. Všetko prepojené cez backend a s databázou. 
+- Ui je moderný a intuitívny
+- architektúra kódu je na dobrom úrovni, zdrojový kód je čitateľný
+
+Slabé stránky:
+- niektoré stránky ešte majú mock data
+- napriek tomu, že heslá sú hashované, ostatné dáta sú viditeľné v databáze, takže na bezpečnosti treba popracovať
+
+"
+mthwc,áno,"Claude Sonnet 4.5, GPT-5.1-Codex",Nástroje hodnotím celkovo neutrálne. Pri detailoch a riešení chýb bolo potrebné viac iterácií a kontroly. Návrh aplikácie prebiehal vporiadku. GenAI niekedy zasahoval aj tam kde nemal aj keď sa explicitne povedalo ktorej časti sa task týka (pri využívaní agenta).,7,Priemerný,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Priemerný,"Silné stránky riešenia
+ - Rýchla implementácia funkcionalít
+ - Detailne spracované funkcie a ich logika
+ - Dobré prepojenie jednotlivých častí aplikácie
+ - Funkčný základ pripravený na ďalšie rozširovanie
+
+Slabé stránky riešenia
+ - Potreba viacerých iterácií pri riešení chýb
+ - Časovo náročnejšie dolaďovanie detailov
+ - Zložitejšie úpravy pri väčších zmenách v už existujúcom kóde"
+ncsof,áno,Claude Sonnet 4.5 a extension Claude Code for VS Code. ,"Tak ja osobne sa snažím nespoliehať sa na využitie AI, nakoľko sa zvykne ľahko zamotať a poskytnúť nekorektné informácie. Keď ho používam, tak štýlom takým, že mu poviem nech neprogramuje za mňa, ale nech ma pri programovaní navedie k riešeniu s cieľom naučiť ma pracovať s tým, s čím pracujem. Všeobecne nevnímam pozitívne, že AI sa v dnešnej dobre využíva až príliš, a to ako v reálnom živote, tak aj pri vývoji softvéru. Tieto nástroje ešte majú množstvo nedokonalostí a pri komplexnejších úlohách (niekedy aj pri jednoduchších) sa zvykne zamotať, resp. halucinovať. Rozhodne nejde o dokonalý nástroj a malo byť v schopnostiach jeho používateľa korektne posudzovať výstup, ktorý poskytne, aby sa zamedzilo šíreniu dezinformácií.",5,Veľmi dobrý,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,"Medzi silné stránky by som určite zaradil množstvo a robustnosť vytvorených funkcionalít, ale aj jednoduchosť na spustenie, keďže mi to beží na Dockeri, teda stačia 4 príkazy a systém beží.
+K slabším stránkam by som spomenul určite používateľské rozhranie, ktoré nie je úplne prepracované. Medzi mínusy taktiež patrí, že tých funkcionalít moje zadanie nemá až tak veľa, napríklad vôbec som neriešil rozsiahle moduly, ako Záverečné práce alebo Ubytovanie."
+ndtpx,áno,"ChatGPT 5 
+GitHub Copilot (Claude Sonnet , GPT modely)","GenAI nástroje pri vývoji softvéru hodnotím celkovo pozitívne, lebo vedia výrazne urýchliť prácu. Zároveň však platí, že sú „dobrý sluha, ale zlý pán“ – často spravia v projekte chaos, píšu zbytočne dlhé metódy a niekedy aj duplicitný kód, lebo si nevšimnú, že niečo už existuje a stačilo by len nadviazať.
+
+Pri zložitejších funkcionalitách tiež nie je vždy jednoduché dostať sa hneď k správnemu riešeniu a výsledok treba kontrolovať a ideálne ho upratať človekom.
+
+V mojom prípade bola situácia špecifická aj tým, že som si zvolila technológie (presnejšie AI ich zvolila, ako najlepšie možné pre projekt), s ktorými som predtým nepracovala. To bola nevýhoda, lebo som nemala prirodzene prehľad o štruktúre a logike kódu. Zároveň však vzhľadom na podstatu predmetu som sa ani nesnažila ísť do úplne detailného porozumenia zdrojového kódu, keďže cieľom bolo, aby programovanie hlavne zabezpečila umelá inteligencia.",15,Priemerný,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Podpriemerný,"✅ SILNÉ STRÁNKY
+1. Komplexná administratívna infraštruktúra
+
+Plne implementovaná hierarchická štruktúra: Fakulty → Odbory → Programy → Predmety 
+Správa používateľov s 5 rolovým systémom (admin, officer, teacher, student, applicant)
++ schvaľovanie registrácií.
+
+2. Detailne spracovaný prihláškový proces (hlavný focus)
+
+Uchádzač môže podať viacero prihlášok na rôzne programy
+Študijné oddelenie môže prijať viacero prihlášok študenta na rôzne programy
+Business logika: študent môže akceptovať len 1 schválenú prihlášku (ostatné sa automaticky zamietnu)
+Kontrola kapacity - systém nedovolí prekročiť kapacitu študijného programu (ak je zadaná)
+Expirácia prihlášok - automatické zamietnutie po určitom čase
+Email notifikácie o zmenách stavu prihlášky
+Overenie identity študenta - účet študenta sa zmení na aktívny 
+Z roly Applicant na rolu Student so študentským profilom a štúdijným plánom na celé obdobie trvania programu.
+
+3. Pokročilá správa študentov pre študijné oddelenie
+
+Možnosť meniť ročník a semester každého študenta individuálne aj hromadne
+Komplexné filtrovanie študentov (program, ročník, fakulta, stav profilu ...)
+Prehľad všetkých prihlášok a ich stavov + vytváranie študijných plánov pre programy s kreditovou kontrolou na celé obdobie
+
+4. Moderný technology stack
+
+Next.js 15 (App Router), React 19, TypeScript
+Prisma ORM s PostgreSQL
+Session-based autentifikácia s middleware ochranou
+Tailwind CSS + Radix UI komponenty
+
+5. Developer experience
+
+Seed skripty pre testovanie
+Jasná databázová schéma s migráciami
+Dokumentácia pre všetky role
+Mailpit integrácia pre email testing
+
+⚠️ SLABÉ STRÁNKY
+1. Chýbajúce core študentské funkcionality (najväčší nedostatok)
+
+❌ Zápis na predmety - študent si nemôže zapisovať predmety (len mockdata)
+❌ Skúšky - nie je evidencia skúšok, termínov, hodnotenia
+❌ Rozvrh hodín - chýba vizualizácia a výber rozvrhu
+❌ Hodnotenie - známky, kredity, priemer nie sú implementované
+❌ Teacher funkcionalita - zatiaľ neimplementovaná
+Dôvod: Prioritou bola kompletná implementácia prihláškového procesu a administratívnej časti pre admina a štúdijne oddelenie, ktorá je základom systému. Chcela som ísť čo najviac systematicky od základu .
+
+Riešenie má silný základ s detailne implementovanými administratívnymi procesmi. Prihláškový proces je spracovaný nad rámec základu s pokročilou business logikou.
+
+Hlavný nedostatok je neúplná implementácia študentských funkcionalít (zápis, skúšky, rozvrh), čo by bola ďalšia fáza vývoja. Systém je pripravený z pohľadu správy používateľov a prihlášok.
+
+Prístup: Radšej detailná implementácia kritických častí (prihlášky, správa) než povrchná implementácia všetkého."
+nerpn,áno,GPT 5 Thinking vo webovom rozhraní (potom ku koncu aj copilot agent mode v IDE),Par krat sa mi stalo že model zo dňa na deň “zabudol” čo sme už implementovali a preto boli niektoré jeho kody ktoré poslytol nezmysluplné,4,Priemerný,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,"Silne - bezpečnost, funkcionalita
+Slabe - UI/UX"
+ngfbr,áno,Program Cursor s modelom  ChatGPT,"Program Cursor s modelom ChatGPT veľmi dobre zvládal pridávanie nových funkcií, ak boli dobre popísané v prompte.",4,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Priemerný,Veľmi zlý,"Silné stránky projektu: takmer úplná funkcionalita systému v porovnaní s MAIS, veľmi dobre spracované implementované funkcie a RBAC rozdelenie (administrátor, učiteľ, študent).
+Slabé stránky: nedostatočne prepracovaný vizuálny dizajn, z bezpečnostných mechanizmov je prítomné  len hashovanie hesiel."
+nljbj,áno,ChatGPT,"AI nástroj je vhodný pri začiatkoch projektu, kde vie vytvoriť všeobecný plán pre vývoj softvéru. Vie si poradiť aj s komplexnejšími úlohami, avšak musí mať správny a detailný prompt aby ich vedel implementovať. Častokrát, ale pri dlhších konverzáciách zabudol, ako vytvoril predchádzajúce funkcionality. Celkovo by som ho odporučil ako pomocníka pri vývoji, ale určite by som ho nenechal urobiť celý softvér.",2,Veľmi dobrý,Priemerný,Podpriemerný,Veľmi dobrý,Priemerný,"Silnými stránkami boli hlavne funkcionality a moduly pre základný a jednoduchý AIS. Kvalita kódu bola tiež veľmi dobrá, organizovaná štruktúrovaná a modulárna.
+
+Slabými stránkami by som považoval určite UI dizajn, bol príliš jednoduchý.
+
+"
+nqfor,áno,"chatGPT web chat
+chatGPT codex v IDE
+Cursor","Boli super na zacatie projektu, rychlo vytvorili velke mnozstvo funkcionalit, ale nerobili presne to, na com sme sa dohodli, nahodne pridaval a uberal z poziadaviek a robili pri tom vela chyb, v ktorych sa potom obcas motaly ako v kruhu. S pracou s databazou u mna nemal problem, co sa tyka backendu, ten tiez zvladal vcelku dobre ale boli tam problemi. Najvacsie problemi boli s frontendom a snahou utriedit informacie do logickych celkou. Pri tom neraz zmenil viac ako som chcel a pokazil aj predtym funkcne veci.",8,Priemerný,Priemerný,Podpriemerný,Podpriemerný,Podpriemerný,"Silné stránky:
+
+Študent a učiteľ majú pokrytú hlavnú agendu: kurzy, zápisy, skúšky, zadávanie hodnotenia – na výučbu a hodnotenie to stačí.
+Študijné a admin vedia opravovať chyby a spravovať základné dáta.
+Jednoduchý dizajn, dá sa rýchlo rozbehnúť; základná bezpečnosť (CORS, rate limiting loginu, politika hesiel).
+Migrácie a demo dáta sú pripravené, takže testovanie je pohodlné.
+
+Slabé stránky:
+
+Leadership je len pasívny prehľad, neprináša riadiace funkcie.
+Frontend je ťažko zrozumiteľný: neorganizovaný, má duplicity, chýba jasný routing a modularizácia.
+Chýbajú testy (backend aj frontend), spoľahlivosť nie je overená.
+Prístupové pravidlá (RBAC, identita z JWT) nie sú dotiahnuté.
+Mimo výučby/hodnotenia systém nepokrýva ďalšie oblasti štúdia (financovanie, dokumenty, internáty, notifikácie, semestrálne riadenie, rozvrhy, kreditné limity, auto-promotion z čakárne)."
+nuqqr,áno,"ChatGPT, OpenAI Codex, Figma AI","Počiatočná fáza projektu bola náročná. Pri generovaní mal chat problém správne odhadnúť veľkosť projektu a bolo dosť ťažké dostať konzistentne uspokojivé výstupy. Niekedy vygeneroval málo a keď som sa snažil byť konkrétnejší, tak naopak prišlo neúmerne veľa strán textu.
+
+Dosť problematické bolo aj generovanie doménového modelu a diagramov. Viackrát mali slabú alebo nelogickú štruktúru a nedávali úplne zmysel z pohľadu reálneho fungovania systému.
+
+Pri návrhu frontendového prototypu zvládol nástroj funkcionalitu relatívne v poriadku, ale samotný prototyp bol skôr priemerný a vizuálne nič extra. Preto som využil Figma AI, ktorá to zvládla výrazne lepšie a s výsledným UI som bol spočiatku spokojný. Neskôr sa však ukázalo, že Figma AI nie je veľmi originálna, keďže podobné dizajny mali aj ostatní a takmer identický návrh som videl aj u kolegu, ktorému som robil review.
+
+Náročné bolo aj používanie klasického webového chatu, na ktorý som bol doteraz zvyknutý. Pri projekte takejto veľkosti nebolo reálne zostať v jednej konverzácii a neustále vysvetľovanie kontextu alebo presúvanie veľkého množstva výstupov bolo dosť nepraktické. V tomto bode sa ako veľké plus ukázalo využitie agentic AI, konkrétne Codexu, ktorý bol pri tomto projekte prakticky nevyhnutný. Oproti klasickému chatu išlo o výrazne lepší prístup a agent zvládal jednotlivé tasky pomerne solídne, aj keď sa občas objavili menšie chyby.
+
+Celkovo je teda vidieť, že z pohľadu technickejších činností, ako je písanie kódu alebo logické porozumenie systému, sú tieto nástroje veľmi vhodné a efektívne, aj keď majú stále svoje limity, čo sa ukázalo napríklad pri návrhu doménového modelu. Na druhej strane sú citeľne slabšie pri kreatívnejších úlohách, najmä pri tvorbe UI, kde výsledky pôsobia genericky.",5,Veľmi dobrý,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,"Medzi silné stránky by som zaradil najmä detailnosť systému a dôraz na funkčnosť. Nesnažil som sa pridávať nové funkcionality, ale skôr pracovať s tými, ktoré už boli navrhnuté v UI prototype. Vďaka tomu sa mi podarilo sfunkčniť veľkú väčšinu komponentov, čo zabezpečuje, že systém je z prevažnej časti reálne použiteľný.
+
+Ďalšou silnou stránkou je realistickosť procesov. Jednotlivé procesy som postupne upravoval tak, aby viac pripomínali reálne scenáre z akademického prostredia, napríklad prihlasovanie na predmet, ktoré nie je okamžité, ale vyžaduje schválenie. Takýmto prístupom je zabezpečená komunikácia medzi jednotlivými rolami a akcie vykonané jednou rolou sa prejavia aj u ostatných používateľov. Roly sú týmto spôsobom logicky oddelené a ich právomoci sú vo väčšine prípadov jasne definované.
+
+Za silnú stránku systému možno považovať aj samotné UI. Hoci dizajn nie je výrazne originálny, je funkčný a konzistentný. Minimalistický a čistý vzhľad pôsobí prehľadne a rozhranie si naprieč obrazovkami zachováva jednotné rozloženie, čo pozitívne vplýva na používateľský zážitok a celkovú použiteľnosť systému.
+
+Medzi slabé stránky riešenia patrí absencia roly študijného referenta. Viaceré procesy sú v aktuálnom návrhu riešené prostredníctvom administrátora alebo učiteľov, hoci by z pohľadu reálneho fungovania systému patrili práve tejto role. Táto absencia znižuje mieru realistickosti niektorých administratívnych procesov.
+
+Ďalšou slabou stránkou je bezpečnosť systému. Bezpečnostným aspektom som sa nestihol venovať, okrem základných mechanizmov, ako je prihlasovanie, čo môže v reálnom nasadení predstavovať potenciálne riziká. Z tohto dôvodu považujem bezpečnosť za jednu z nedoriešených oblastí systému.
+
+Za slabinu možno považovať aj obmedzenú podporu notifikácií, ktoré nie sú implementované pri všetkých procesoch, kde by boli opodstatnené, ale iba pri niektorých. V neposlednom rade je slabšou stránkou aj responzivita rozhrania. Hoci je systém vo veľkej miere responzívny, nachádzajú sa v ňom aj menšie nedostatky, ktoré by si vyžadovali ďalšie úpravy."
+nxcwy,áno,"Od Anthropic (Claude), Sonnet 4.5 a Opus 4","Pozitívne, ušetrí čas pri kódení. Podstatnou časťou je tvorba plánu a testovanie, ostatné kroky dokážeme pomocou generatívnych LLM.",5,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,Podpriemerný,"Silné:
+- plán a požiadavky boli super spracované a obšírne
+- dizajn je jednodchý a moderný
+- pridávanie používateľov
+- pridávanie predmetov
+- prihlasovanie
+
+Slabé:
+- stabilita
+- odhlasovanie, trhanie session
+- prehľad kódu
+"
+nybmb,áno,"GitHub Copilot, Webovy ChatGPT:
+Modely: Rôzne verzie GPT-5, Claude Sonnet 4.5","Celkovo GenAI skutočne urýchľuje proces vývoja softvéru. Výborne si poradí s úlohami, ktoré mu zadáte, ale len pod tým predpokladom, že presne viete, čo chcete ako výsledok. Pri každej implementácii tej či onej funkcie si musíte jasne predstaviť, ako by to malo vyzerať a fungovať, premyslieť čo najviac prípadov použitia a hraničných prípadov. Ak mu zostavíte prompt so všetkými týmito detailmi, výsledok bude s najväčšou pravdepodobnosťou uspokojivý. V mojom prípade som si nevedel veľmi predstaviť, ako vytvoriť správnu architektúru backendu, a preto som musel to, čo vytvoril GenAI, neskôr výrazne prepracovať, aby správne fungoval frontend, čo ma počas vývoja veľmi vyčerpávalo.
+",12,Veľmi dobrý,Veľmi dobrý,Vynikajúci,Priemerný,Priemerný,"Silné stránky: Projekt má široký rozsah funkcionality a pôsobí ako ucelený systém. UI je veľmi kvalitné a prezentovateľné. Backend používa rozumné základy (JWT, roly, EF Core, seedovanie) a v bezpečnosti je plusom korektné hashovanie hesiel.
+
+Slabé stránky: Kód je miestami nevyčistený/nekonzistentný (mix lokálnych fallback mechanizmov a API, občasné technické chyby v JSX/CSS, veľké bundle-y, a riešenie skôr „demo-first“ než „prod-ready“). Bezpečnosť a nasadenie sú nastavené benevolentne (CORS, validácia tokenov, správa refresh tokenov), takže na produkčné použitie by bolo potrebné dopracovať hardening, lepšiu konfiguráciu prostredí a minimálne základné automatizované testy alebo smoke-test skript."
+oitgh,áno,"ClaudeAI, Sonet 4.5","Na rozbehnutie projektu veľmi dobré, pri implementovaní feature a neskorších funkcionalít je problémom kontext, nevie, čo už všetko je implementované a aký je kód",2,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"Veľmi veľká funkcionalita, jednak pre študenta, ako aj pre učiteľa a admina, zapracovaná databáza, prihlasovanie na predmety a skúšky, udeľovanie známok a podobne.
+Slabá bezpečnosť a nedoriešené funkcionality, začínal som sa strácať, čo som už implementoval a čo nie je dotiahnuté do konca"
+okqet,áno,"V GitHub Copilot som vo vacsine casu pouzival Claude Sonnet 4.5. Prisiel mi najpraktickejsi, pytal sa len minimum doplnujucich udajov, bolo s nim jednoduche pracovat, oproti napr GPT 5 alebo Gemini","Myslim si ze na ucely prototypovania to je fajn, vie to demonstrovat ako zakladnu funkcionalitu, vysvetlit veci ktore nie su programatorovi jasne, alebo nacrtnut zakladnu schemu ako postupovat. Co sa ale tyka konkretnej vyvojovej stranky, myslim si ze ak ma programator jasnu viziu ako ma vyzerat softver a co ma robit, je velmi tazke aby sa GenAI presne trafilo do tejto predstavy. Je velmi obtiazne opisat konkretne a velmi specificky do promptu ako si to programator predstavuje. Moja skusenost je, ze to vie pekne veci navrhnut a potom musi programator prechadzat implementaciu, kontrolovat to a zaradom upravovat veci ktore sa mu nepacia.",3,Vynikajúci,Veľmi dobrý,Vynikajúci,Priemerný,Podpriemerný,"Silne stranky - kvalitne oddelenie ucitelskej a studentskej casti, pri studentskej casti kvalitne spracovany proces zapisu predmetov - zobrazenie v rozvrhu, hodnotenie a prihlasenia na skusku. Moznost pozerat si historicke data so studentovych predchadzajucich semestrov. Kvalitne prepojenie UI s backendom. Vacsina funkcionalit funguje so skutocnym prepojenim s backendom, takmer ziadne data nie su mock. V ucitelskej casti kvalitne implementovane hodnotenie studentov a vytvaranie teminov skusok. Plusy su dalej prehladna architektura a vyzorove privetive UI.
+
+Slabe stranky - bezpecnost mohla byt kvalitnejsie implementovana, takmer ziadne dalsie zabezpecenie mimo hashovanych prihlasovacich udajov., niektore vlastnosti obsahuju bugy, ako napr. zle pocitadlo studentov pri prihlaseni a nasledne odhlaseni z kurzu. V ucitelskom ucte je nevyrieseny bug s ucitelskym rozvrhom a jeho predmetmi."
+ouaal,áno,Github copilot,Myslím si. že zatiaľ GenAI nie je schopný vytvoriť úplne funkčný softvér. Komunikácia bola náročná a robil príliš veľa chýb a zároveň odignoroval niektoré naše požiadavky.,5,Priemerný,Priemerný,Podpriemerný,Priemerný,Priemerný,"Silné:
+role-based model
+veľa funkcionalít - hlavne v admin rozhraní
+konzistentnosť
+
+Slabé
+dizajn - v niektoré časti sú nečitateľné(biele písmo na bielom podklade ...)
+rozvrh - funkcionalita nie je na 100 percent doladená - prednášky z daného predmetu sa môžu prekrývať s cvičeniami"
+ougan,áno,CHAT GPT 5.1 mini a 5.1 full a aj claude sonnet 4.5,Je to veľmi dobrý pomocník ale je nebezpečne ho nechať vymýšlať veci. Jednoducho musi mať presne inštrukcie čo ma robiť.,15,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,Priemerný,"Silnou stránkou bude jednoznačne rozsiahlosť riešenia. Ponúka veľa funkcionalít, aj keď sa v nich nachádzajú menšie nedostatky. Zároveň by som povedal, že používateľské rozhranie je jednou zo silnejších stránok. Najslabšou stránkou je podľa mňa kvalita kódu a obmedzená rozšíriteľnosť, respektíve upraviteľnosť tohto riešenia do budúcna."
+oxitr,áno,"Cursor, ClaudeAI","Dobry pomocnik, ale zly veduci. Preto je to fajn pomoct si s niecim, nechat si nieco dovysvetlit, ale pouzivat to na full vibe coding je v produkcnom prostredi zatial samovrazda.",3,Veľmi dobrý,Priemerný,Vynikajúci,Veľmi dobrý,Vynikajúci,"Implementacia Keycloaka ako IAM je velmi dobra volba z hladiska bezpecnosti, spolu s JWT. UI je velmi pekne, ked som videl ostatne, pri svojom by som ani nepovedal ze bolo generovane. Zaroven pri tvorbe LLM myslelo aj na potrebu viacerych roli, ktore moze robit rozne veci. Preto bolo vytvorene rozhranie pre ucitele aj ziaka, kde vidia ine veci. Zaroven sa mi paci, ze sam od seba vytvoril .sh skript pre instalaciu a spustenie celeho projektu. Co sa tyka samotnych funkcionalit, povedal by som ze na to, ze ich nie je malo tak su funkcne. Medzi slabsie stranky sa zaraduje napr. ze aplikacia nie je kontajnerizovana a nie som si isty, ako by sa skalovala, co pri systemoch tohto typu je podla mna podstatna vec."
+oyayb,áno,"GitHub Copilot Claude, Grok, Chat GPT","Určite majú budúcnosť, ale treba ich prísne regulovať a dohliadať na ne, pretože veľmi ľahko a rýchlo dokážu skĺznuť k nesprávnym riešeniam, chybnému kódu s nebezpečnými bezpečnostnými medzerami a veľkým rizikám. Skôr by som ich bral ako modernú Wikipédiu, rýchly prísun informácií a jednoduchých implementácií kódu, ktorému rozumiem. Inak by som radšej vyvíjal kód sám (samozrejme s jemnou pomocou AI), ale nikdy by som jej nedal úplnú moc.",8,Priemerný,Priemerný,Priemerný,Priemerný,Podpriemerný,"Silné stránky
+Široký záber funkcionalít a nápadov, pokrýva veľa prípadov použitia a rolí. Dizajn je fajn, konzistentné farby, čitateľná typografia, prehľadné rozloženie. Viaceré modernizačné zásahy UI/UX úpravy, horizontálne skrolovanie, posúvajú aplikáciu bližšie k produkčnej kvalite.
+
+Slabé stránky
+Funkcionality nie sú dotiahnuté do hĺbky, niektoré procesy zostali len načrtnuté a chýba robustné overenie či error handling. Použité umelé dáta zostali v kóde a znižujú dôveryhodnosť výstupov. Pri prerábke frontendu sa narušili časti backendu, niektoré funkcionality prestali fungovať a testovaním sa nepodarilo odhaliť všetky regresie.
+"
+pcwlh,áno,"Sonnet 4.5 a haiku, gpt codex","Je to dobra pomocka ked vie clovek zasiahnut do toho alebo ked napromptujeme dobre pretoze to robi caste chyby, minus toho ze ich data su niekde stopnute a nepoznaju nove dokumentacie a zmeny v knizniciach bez MCP servera",4,Priemerný,Priemerný,Veľmi dobrý,Priemerný,Podpriemerný,"Dala by sa lepsie urobit bezpecnost, nepaci sa mi jak to bolo zrobene
+UI bolo prekrasne, profesionalne
+Fungovali funkcie aj u studenta, admina aj ucitela
+
+"
+pfnme,áno,"ChatGPT, konkretne GPT 5","Su fajn pre upravovanie kódu a návrh UI, ale na vytvorenie celej logiky projektu nie sú úplne spoľahlivé",3,Priemerný,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Priemerný,"Má len nutné zabezpečenie a rozvrh nie je dokonalý, ale ikrem toho je bez bugov, a všeobecne nemá problémy ohľadom funkcionality. Je modulárny, komunikácia medzi FE a BE je bezchybná, obsahuje všetky nezbitné funkcie pre učiteľa aj študenta, používateľské rozhranie je moderné a ľahké na oči, v aplikácii sa celkovo ľahko orientuje."
+pihxt,áno,github copilot,sú to veľmi dobré nástroje na urýchlenie práce,2,Priemerný,Veľmi dobrý,Vynikajúci,Priemerný,Priemerný,"Silné stránky: komplexný a realistický model univerzitného systému, široký rozsah funkcionalít pre rôzne roly, prehľadné a vizuálne kvalitné UI, modulárny a čitateľný kód s auditovaním kľúčových akcií.
+Slabé stránky: bezpečnostné detaily nie sú dotiahnuté (default superadmin heslo, otvorená registrácia, chýba centrálna validácia vstupov a rate limiting), miestami sa opakuje infraštruktúrny kód (napr. práca s Prisma klientom) a chýba systematickejšie ošetrenie chýb a okrajových stavov."
+ptvwh,áno,"Claude.ai
+Claude Sonnet 4.5
+Github copilot
+","V konečnom dôsledku to hodnotím veľmi pozitívne,pretože sa podarilo vytvoriť funkčný systém podobný MAISU, avšak určite to nemôže nahradiť dlhodobý vývin aplikácie. ",3,Veľmi dobrý,Priemerný,Veľmi dobrý,Podpriemerný,Priemerný,"Pekný dizajn, prehľadnosť, dobrá funkcionalita
+nedostatok : zdrojový kód je neprehľadný, bezpečnosť by mohla byť lepšia"
+qfhte,áno,"ChatGPT, Claude, GitHub Copilot","Podľa môjho zistenia, je ChatGPT vhodný na konzultovanie architektúry, komponentov, požiadaviek na systém, ale nie je vhodný na prototypovanie a návrh dizajnu. Claude sa mi potvrdil ako lepší dizajnér a programátor. GitHub Copilot bol najlepší na implementovanie a doplňovanie požadovaných funkcií, nakoľko videl celý systém ako celok, videl kontext a už existujúci kód a vedel oveľa lepšie implementovať zmeny v kóde. ",6,Vynikajúci,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Priemerný,"Ako silné stránky hodnotím množstvo funkcionalít, ktoré boli implementované, pričom všetky implemenotvané funkcie boli plne funkčné. Ďalším z pozitívnych faktorov je moderný dizajn AIS. 
+Ako slabé stránky hodnotím zlú kvalitu kódu, keďže celý frontend bol v jednom súbore Dashboard.jsx, ktorý má viac ako 10000 riadkov"
+qqvrv,nie,,,,,,,,,
+qsjiy,áno,v0,Pouzivaju sa dobre a vedia pomoct ale bez znalosti danych technologii je to nebezpecne pretoze robia vela chyb.,3,Podpriemerný,Priemerný,Veľmi dobrý,Priemerný,Priemerný,Podarilo sa mi implementovat bezpecne prihlasovanie s overovacimi emailami co je podla mna silna stranka ale na druhej strane niektore funkcionality neboli dostatocne a stravil som vela casu opravovanim tychto funkcionalit a bol som pri nich zaseknuty a AI ich nevedela opravit tak ako som chcel.
+rlijm,áno,"Github Copilot  (Agent - GPT-5 mini), Grok, Figma AI","Niekedy agent pri implementacii funkcionalit, zmien kódu alebo zorientovaní sa v projekte potreboval trochu viacej promptov, no nakoniec bol schopný implementovať požadované funkcionality.",18,Veľmi dobrý,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"Silné:
+- Dizajn a responzivita
+- Implementované funkcionality
+- Role (Admin, Študent, Učitel)
+
+Slabé:
+- Štruktúra projektu nie je až tak prehľadná
+- Mohlo byť implementovaných viac funkcionalít"
+rqrgu,áno,chatgpt5,"Nemyslím si, že je spoľahlivý, často klame, nedodržiava dohodnuté patterny a používa databázu cudzích riešení, čo mi nepríde morálne",30,Veľmi dobrý,Vynikajúci,Vynikajúci,Priemerný,Priemerný,"Páčilo sa mi, že som zahrnula všetko, čo som chcela, včetne rozhrania pre učiteľa a študijné
+ako slabú stránku beriem to, že sa na funkcionalite nepodarilo urobiť všetko, nakoľko nebol dostatok času na taký veľký systém "
+sgzez,áno,"ChatGPT (5 (Thinking)); 
+Codex (VSC Extension - gpt-5-codex, GPT-5 mini, GPT-5.1-Codex-Max);
+GitHub Copilot (Claude Sonnet 3.5)","Z počiatku GenAI pri vytváraní dokumentov a návrhu systému nebolo veľmi užitočné a trúfol by som si povedať, že bolo zbytočné. Tvorba týchto dokumentov bola náročná, GenAI výstupy neboli vždy konzistentné, takže som často na jeden problém (napr. využitie programovacích jazykov) dostával rôzne odpovede, a požiadavku o tvorbu prototypu systému na základe týchto pripravených dokumentácií nebolo GenAI schopné úplne dodržať. So samotným vývojom som spokojnejší (obzvlášť po prechode na Agenta), keďže GenAI po jedinom prompte poskytlo silný základ pre systém ktorého tvorba by mne osobne trvala možno aj dni. Následnú prácu na rozširovaní systému by som nazval ""Golden Age"" vývoja - v tejto časti bolo GenAI najviac efektívne a spolupráca bola najmenej (aj keď stále bola) frustrujúca. Myslím, že za čas, ktorý bol vývoju venovaný sa toho stihlo minimálne z hľadiska schopností a funkcionalít systému podstatne viac, ako by sa toho stihlo s tým istým časom bez využitia týchto nástrojov. S čím však malo GenAI najväčší problém bol UX/UI dizajn, kde niekedy skoro až desiatky požiadaviek (ktorých spracovanie niekedy trvá až 10 minút aj u jednoduchých úloh) o zmenu farby komponentu nemali požadovaný výstup. Obavy/Negatívne dojmy mám hlavne z bezpečnosti a kvality kódu.",9,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Podpriemerný,Podpriemerný,"Silné - Veľkosť projektu z hľadiska schopností systému, funkčnosť/interaktivita s množstvom funkcionalít naprieč celým systémom.
+Slabé - UI dizajn, kvalita a bezpečnosť kódu. "
+snpws,nie,,,,,,,,,
+sqmza,áno,"GitHub Copilot (Claude Sonnet 4.5), ChatGPT 5 integrovaný vo VS Code, webová verzia ChatGPT","Veľmi pozitívne, bol som prekvapený, ako rozsiahlo dokážu integrovať, vyvíjať a spracovávať požiadavky.",8,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Priemerný,Podpriemerný,"Ako silnú stránku vnímam rozsiahlosť riešenia. Každý týždeň som sa snažil implementovať aspoň dve funkcionality čo najlepšie, ako sa dalo.
+Slabou stránkou je určite dizajn stránky, ktorý je jednoduchý, čiernobiely a vyžadoval by ešte veľa práce na doladení."
+sudcy,nie,,,,,,,,,
+syunn,áno,cursor,"Šetrí to čas, ale chce to veľmi veľkú kontrolu. ",1,Veľmi dobrý,Priemerný,Priemerný,Podpriemerný,Veľmi zlý,"slabé stránky: bezpečnosť (zameriavala som sa skôr na funkcionalitu)
+silné stránky: dotiahnutie hlavnej funkcionality "
+tmlcf,áno,"ChatGPT, Codex","Umelá inteligencia a prístup VibeCoding predstavujú užitočné nástroje v procese vývoja softvéru. Umožňujú rýchlo a pomerne jednoducho vytvoriť prototyp riešenia, je však dôležité zdôrazniť, že ide predovšetkým o prototyp, nie o plnohodnotný a finálny produkt.
+
+Získať kvalitné a spoľahlivé riešenie bez znalosti základných princípov vývoja softvéru je prakticky nemožné. Vývojár musí rozumieť architektúre aplikácie, použitým technológiám a byť schopný kriticky posúdiť kvalitu vygenerovaného riešenia.
+
+Rovnako je nevyhnutné presne a podrobne formulovať požiadavky na výsledok. Len v takom prípade dokáže umelá inteligencia poskytnúť relevantný výstup. Aj vtedy je však potrebné výsledné riešenie dôkladne overiť a ďalej upraviť. Počas semestra som sa stretol s výraznými ťažkosťami, ktoré vyplývali z nedostatku skúseností, avšak postupne sa mi ich podarilo prekonať štúdiom veľkého množstva nových informácií z oblasti vývoja softvéru. Predtým som sa venoval najmä systémovému programovaniu, čo si vyžadovalo dodatočné osvojovanie znalostí v oblasti aplikačného a webového vývoja.
+
+Osobitnú pozornosť je potrebné venovať bezpečnosti — bezpečnosť projektu by mal riešiť predovšetkým samotný vývojár a nemala by byť plne zverená umelej inteligencii, keďže tá nemusí vždy zohľadňovať všetky bezpečnostné riziká a osvedčené postupy.
+
+Celkovo možno povedať, že umelá inteligencia je výborným nástrojom na riešenie rutinných a menej zložitých úloh, zrýchlenie vývoja a podporu tvorby nápadov. Zodpovednosť za architektúru, kvalitu kódu a konečný výsledok však musí niesť programátor.",15,Veľmi dobrý,Veľmi dobrý,Podpriemerný,Veľmi dobrý,Podpriemerný,"Silné stránky projektu:
+- Implementovaný je takmer celý funkčný rozsah požadovaný v zadaní (účty, kurzy, rozvrh, hodnotenie, transcript, PDF export).
+- Plnohodnotná administrátorská funkcionalita, ktorá tvorí jadro systému.
+- Použitý moderný technologický stack (Django/DRF, JWT, Celery, Postgres, Vue 3, TypeScript, Docker).
+- Projekt je modulárne rozdelený a jednoducho spustiteľný pomocou Docker Compose.
+- Backend kód je prehľadný a konzistentne štruktúrovaný.
+- Jednotný a zrozumiteľný používateľský tok a rozhranie.
+
+Slabé stránky projektu:
+- Bezpečnostné mechanizmy (RBAC, permissions) nie sú plne centralizované.
+- Chýba dostatočné unit a integračné testovanie.
+- Frontend je funkčný, ale vizuálne jednoduchý.
+- Projekt pôsobí skôr ako funkčný prototyp a vyžaduje ďalšie úpravy."
+tnxjv,áno,"Cursor, Claude","Pri ""slepom"" generovaní kódu celého systému s komplexitou AISu hodnotím veľmi frustrujúco a skôr negatívne. Použitie genAI pri pomocných úlohách vytvárania kódu hodnotím kladne. GenAI je z mojho pohľadu momentálne použiteľné len pri jednoduchých taskoch.",2,Podpriemerný,Podpriemerný,Veľmi dobrý,Priemerný,Priemerný,"Silné:
+- v celku prívetivé používateľské rozhranie
+- použitie známych tegnológií v rámci vyvoja
+- v celku čistý kód
+- unit testy
+
+Slabé:
+- jednotivé funkcionality boli imlementované veľmi povrchne
+- niektore funkcionality boli takmer nepoužiteľné a zbytočné
+- otázne použitie v produkcii v kontexte škálovania"
+ttnpe,nie,,,,,,,,,
+twoqv,áno,Cursor,"Celkovo, čo sa týka vytvárania MVP alebo nejakého dema, je to super nástroj. No na reálne vytvorenie plnohodnotného systému, ktorý by bol rozšíriteľný a naozaj spoľahlivý a prepracovaný bez toho, aby samotný developer nebol už reálny senior s rokmi skúseností a znalostí, je podľa mňa potrebné ešte veľa zlepšovania samotných nástrojov.",2,Podpriemerný,Podpriemerný,Priemerný,Priemerný,Priemerný,"Medzi slabé stránky hodnotím celkovo spôsob prevedenia. Samotné riešenie pôsobí dosť nekompletne. Respektíve chýba tam veľa nedomyslených častí týkajúcich sa fungovania systému. Možno silnou stránkou vnímam rýchlosť, že relatívne v čistom čase by to bolo dosť solídne demo. Ešte takou zaujímavou časťou je prevedenie manazovania rozvrhovych jednotiek, ktoré pôsobí na mňa zaujímavo. Ale čo sa týka riešenia, tak z môjho pohľadu tam nie je extra veľa silných stránok. Celkovo z pohľadu funkcionality a celkového prevedenia pôsobí riešenie dosť priemerne až podpriemerne. Taktiež niektoré časti systému pôsobia nekompletne a prázdne. Zabezpečenie riešenia tiež nie je nejako extra bezpečné alebo nemá širokú škálu bezpečnostných prvkov, ktoré by robili z riešenia sofistikované a bezpečné."
+udmsz,áno,"Počas prvých 8 týždňov som používal webovú verziu ChatGPT, potom som používal GitHub Copilot.","Webová verzia si dobre poradí na začiatku projektu, no používateľ musí aspoň trochu rozumieť programovaniu, aby dokázal nachádzať problémy a upozorňovať na ne AI. Na dokončenie programu však AI zostáva len nástrojom a hlavnú prácu musí urobiť programátor. Pre AI integrovanú do vývojového prostredia to však nie je problém – s dostatočným množstvom času môže vytvoriť celý systém.",5,Priemerný,Priemerný,Vynikajúci,Veľmi dobrý,Vynikajúci,"Môj systém má dobre premyslený dizajn: podporuje zmenu jazykov, zmenu vzhľadu stránky a úpravu písiem. Taktiež je implementovaná väčšina funkcií potrebných pre web, ako napríklad vytváranie študentov, učiteľov, predmetov, rozvrhu, hodnotenia študentov a vytváranie skúšok.
+Funkcionalita pre ubytovanie ešte nie je dokončená a takisto nie je implementovaná práca s bakalárskymi prácami. Navigačná lišta nie je úplne responzívna, no dá sa to jednoducho opraviť. Nie je vyriešená komunikácia medzi používateľmi. Administrátor pridáva manuálne študentov.
+"
+uecvn,áno,ChatGPT,"Myslím si, že zatiaľ sú nástroje GenAI vhodné pre ľudí čo sa vyznajú do svojej oblasti a potrebujú urýchliť svoju prácu (napr. generovanie boilerplate kódu). Vedia čo konkrétne od aplikácie/programu očakávajú a vedia ako má kód vyzerať. Určite sú zlým nástrojom v rukách neskúsených programátorov a taktiež si myslím, že ich používanie počas štúdia alebo učenia sa niečoho nového iba zhoršuje tento proces. Vygenerovaný kód je síce funkčný, ale z hľadiska architektúry alebo kvality môže byť zlý a to vedie k ďalším problémom neskôr vo vývoji. Pre mňa je pri každom projekte prvoradé mať najprv nejaké vedomosti o konkrétnej doméne, architektúre, technológiách a ich obmedzeniach a až tak začať niečo programovať. Z toho dôvodu nepoužívam GenAI nástroje vo veľkej miere, ale iba keď presne viem čo potrebujem.",3,Priemerný,Priemerný,Priemerný,Priemerný,Priemerný,"Silné stránky: kód je modularizovaný do jednotlivých podstránok, jednoduchosť technológií (HTML, CSS, PHP), celý kód sa aj reálne vykonáva (žiadne pozostatky staršieho kódu), čitateľnosť
+
+Slabé stránky: obmedzená funkcionalita"
+ufvaq,áno,Claude Sonnet 4.5 a ChatGPT 5 mini,"Myslím si, že tieto nástroje dokážu výrazne pomôcť pri procese tvorby a vývoja SW a hlavne ho veľmi uľahčiť a zrýchliť. Samozrejme je k ním potrebný dozor a kontrola toho čo vytvoria a ako vytvoria, ale môžem povedať, že to podľa mňa odomyká nové možnosti najmä kvôli tomu ako rýchlo sa s tým dá vytvoriť niečo hodnotné a použiteľné alebo aj ako rýchlo sa s tým dajú vytvárať prototypy. Taktiež je to super pri tvorbe UI kde častokrát GenAI vytvorí veľmi pekné a prehľadné UI po základnom opise alebo ak človek nemá presnú predstavu tak opíše svoju víziu a to čo GenAI vytvorí je častokrát skoro presne to čo chcem. Za mňa po tomto predmete, kde som mal možnosť si viac otestovať promptovnie a použitie GenAI na vývoj SW, mám k tomu pozitívny prístup a začal som to využívať aj na iných projektoch.",4,Priemerný,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,"Moje riešenie obsahuje tri hlavné roly a to admin, teacher a student. Pre každého z nich je vytvorené personalizované UI so sekciami vhodnými pre daného používateľa. Medzi silné stránky môjho riešenia by som zahrnul samotné UI a síce jeho podľa mňa moderný a jednoduchý dizajn, hĺbku implementovaných funkcionalít ako správa predmetov (vytváranie, priradzovanie učiteľov a garantov, správa admin / garantom, vytváranie a správa paraleliek a rozvrhových jednotiek, správa paraleliek učiteľom a zapisovanie známok, tvorba skúškových termínov a zápis záverečného hodnotenia garantom predmetu), záverečné práce (vypisovanie prác učiteľom, prihlasovanie sa na témy študentmi a schvaľovanie / odmietanie žiadostí študentov učiteľom), prehľad známok u študenta a tiež aj v paralelách u učiteľa, a celková funkčnosť implementovaných funkcionalít kde som sa snažil aby implementované funkcionality boli funkčné namiesto toho aby ich bolo prehnane veľa ale nefunkčných. Slabými stránkami je nie až tak veľké množstvo implementovaných funkcionalít, zobrazenie na mobile, ktoré nie je doladené pri niektorých sekciách a chýbajúci skript na naplnenie DB nejakými dátami aby bolo možné lepšie ukázať a otestovať jednotlivé funkcionality bez potreby zdĺhavého vytvárania všetkých dát od nuly."
+uuxdj,áno,"na browsery gpt5 free
+ako agenta vo vs code copilot:, claude sonnet 4.0, gpt 4o, gpt 4 mini, claude opus 4.5 ","Vie to dobre pomôcť, ak vývojár vie čo robí a môže dobre korigovať agenta. Je potrebne 
+dobre naplanovat ako sa bude softver vytvarat. Musi sa to dobre deokumentovat a definovat co sa ide 
+vytvarat. 
+Ak nie, časom sa stane projekt neudrzatelny, a samotne rozsirovanie a opraavy su velmi narocne.
+
+Hlavne vyuzitie - rychle boilerplate, struktura dokumentacia, struktura projekta, 
+hladane chyb a testovanie.
+
+Ak sa GenAI  pouziva ako asistent a developer rozumie tomu co vytvara, tak je to dobry nastroj ako asistent. 
+Ak je GenAI pouzity clovekom ktory sa do toho nerozumie, uroby rychlo kod, ktory potom moze hodit do kosa.",8,Veľmi dobrý,Vynikajúci,Priemerný,Veľmi dobrý,Priemerný,"Silne: detailne a silne rozpracovanie problemu, system sa podoba realnemu, vela roly a komplexne procesy pri tvorbe predmetov, skusok...
+Slabe: projekt sa stal prilis narocny, nestihlo sa vsetko pretestovat pretoze je vela scenarov, mozno by pomohli aj testy ktore by agent dokazal vyskusat po vytvoreni funkcionality. "
+uysha,áno,Claude code - Sonnet 4.5,"Nástroje GenAI vnímam ako obrovského pomocníka, ktorý dokáže proces vývoja neuveriteľne zrýchliť. Veľkým pozitívom je, že sa človek môže sústrediť na logiku toho, čo má program robiť, bez nutnosti ovládať každú skulinku v syntaxe, a taktiež to šetrí množstvo času pri triviálnych veciach, ako je napríklad vymýšľanie názvov premenných. Na druhej strane to však zvádza k ""intelektuálnej lenivosti"". Často je jednoduchšie napísať prompt a čakať ako v lotérii, či to AI opraví, než sa skutočne zamyslieť nad problémom. Tým sa vytráca hlbšie pochopenie kódu, preto je podľa mňa kľúčové používať AI s mierou a stále si zachovať prehľad o tom, čo vlastne píšeme.",3,Veľmi dobrý,Priemerný,Vynikajúci,Priemerný,Priemerný,"Za najväčšiu prednosť môjho riešenia považujem detailné možnosti customizácie a vizuálne atraktívny dizajn, ktorý sa mi podarilo spracovať na vysokej úrovni. Naopak, slabšou stránkou je menšia hĺbka niektorých implementovaných funkcií. Pri detailnejšom zameraní na špecifické časti systému sa tak stále môžu objaviť drobné chyby a nedostatky, ktorým sa nepodarilo úplne vyhnúť."
+uzfms,áno,"chatGPT, openAI CODEX agent, github Copilot","- praktická pomôcka (šetrí to čas)
+- niekedy človek nerozumie generovanému obsahu
+- občasné generovanie vlastných veci, nie to čo bolo zadané",6,Podpriemerný,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"SILNÉ: - UI, UX
+SLABÉ: - riešenie na ""hrubo"" -> veľa funkcionalít nie všetky fungujú správne
+- AI mi často krát generovalo veci, ktore fungovali ale nie detailne. 
+- prvých 8 týždňov som pracoval iba s GPT chat. Všetko som kopiroval a dopytoval sa iba v jednej konverzácií. Následne mi konverzáciu uzavrelo a prešiel som COdex a github Copilot agentov v IDE VScode. Následne pomocou agentov som implementované veci, ktore neboli funkčne previedol do funkčnej podoby. Pri implementovaní zložitejších vecí mali problem aj agenti, preto niektoré veci nefungujú tak ako majú. Napr. finálne zapisovanie hodnotenia, agenti neboli schopní implementovať do úplne správnej a funkčnej podoby."
+vjpfo,áno,chatgpt a potom clode sonet v github copilote,"Dobre, pre projekt ktorý sme robili to dokázalo nakoniec urobiť všetko aj keď to niekedy trvalo než sa dostal k spravnemu výsledku",6,Podpriemerný,Veľmi dobrý,Priemerný,Priemerný,Priemerný,"Slabé: Chýbajú tam ešte veci aby to bolo použiteľné ako mais, hlavne administratíva. Silné: kontrola vkladaných udajov, funkčnost predmetov pre viacerých učitelov"
+vnpmw,áno,GitHub Copilot - Claude Sonnet 4.5,"Som spokojný s využitím GenAI nástrojov pri vývoji softvéru, najmä s GitHub Copilot. Plánovanie a návrh architektúry sú veľmi kvalitné, implementácia kódu je na dobrej úrovni a Copilot väčšinu chýb v generovanom kóde dokáže sám identifikovať a opraviť. Slabšia stránka je práca s terminálom - nástroj nemá kontext o aktuálnom stave systému, čo vedie k návrhom nesprávnych príkazov. Celkovo však hodnotím nástroje GenAI ako veľmi užitočné a výrazne urýchľujúce vývojový proces.",3,Veľmi dobrý,Priemerný,Priemerný,Veľmi dobrý,Priemerný,"Silné stránky riešenia:
+
+- Kompletný full-stack systém s dobre oddelenými vrstvami (FastAPI backend, Vue.js frontend, PostgreSQL databáza)
+- Komplexná funkcionalita pokrývajúca hlavné oblasti akademického systému (kurzy, rozvrhy, zápisy, známkovanie, zadania, súbory)
+- Moderný technologický stack (Python 3.13, FastAPI, Vue 3, TypeScript, Vuetify, Docker)
+- Silná autentifikácia a autorizácia s BCrypt hashovaním hesiel, role-based access control (admin, učiteľ, študent)
+- Dobre navrhnutá databázová schéma s programami, ročníkmi, semestrami a prepracovanými reláciami medzi entitami
+- Študentom-riadený systém rozvrhu s výberom konkrétnych hodín a validáciou kolízií medzi predmetmi
+- Systém zadaní s upload súborov pre učiteľov (inštrukcné materiály) a študentov (odovzdávanie prác)
+- Automatické výpočty známok a celkového bodového hodnotenia študentov
+- Rozsiahle admin rozhranie pre správu všetkých kurzov, zadaní, používateľov a zápisov
+- Docker containerizácia pre jednoduchý deployment a reprokovateľné prostredie
+- Kvalitná dokumentácia (README, DEVELOPMENT.md) s kompletným návodom na setup a testovanie
+
+Slabé stránky riešenia:
+
+- Chýbajúce pokročilé funkcie - žiadne notifikácie, emailové upozornenia, exporty do PDF/Excel, pokročilé filtrovanie
+- Minimálne testovanie - chýbajú automatizované testy (unit, integration), len základný manuálny test workflow
+- Jednoduchý file upload - len základné formáty, chýba preview súborov, drag & drop, bulk upload
+- Žiadne real-time funkce - žiadne WebSocket pripojenia, live updates, chat
+- Žiadna správa semestrov - semester-end funkcia nie je implementovana
+- Chýbajúce advanced admin funkcie - žiadne reporting, štatistiky, audit logy, bulk operácie
+- Základná validácia - mohla by byť prísnejšia (formáty emailov, rozsahy hodnôt, biznis pravidlá)
+- Jednoduchý error handling - väčšina error hlášok je generická, chýba detailnejší user feedback
+- Žiadna internationalizácia - aplikácia len v angličtine, hardcoded texty namiesto i18n systému"
+wfxmw,áno,GPT-5 ako Agent,"Určite sa neoplatí využívať agentov, pri používaní AI sa pýtam ale všetko si robím sám. Ak by som používal agenta na všetko tak by som ničomu nerozumel, a technicky by ma to už ani nezaujímalo.",3,Priemerný,Priemerný,Podpriemerný,Priemerný,Podpriemerný,"+ Aplikácia je použiteľná.
++ Jednoduché používateľské rozhranie.
++ Spĺňa základné funkcie (Známky, predmety, prihlasovanie na predmety/skúšky, hodnotenie študentaa/dochádzka, rozvrh)
+
+
+- Niektoré sekcie ako skúšky, materiály, hlásenia... sú menej prepracované
+- Pomerne nezaujímavé rozhranie"
+whxji,áno,"ChatGPT (Plus) s modelom gpt-5 a gpt-5.1, GitHub Copilot (Pro) vo VS Code s modelmi Claude Sonnet 4.5 a neskôr Opus 4.5 ","Nástroje GenAI hodnotím veľmi pozitívne a vidím ich využitie v budúcnosti, že nám programátorom budú uľahčovať prácu pri vývoji softwéru. Všetko ale stojí na tom správnom prompte, ktorý je týmto nástrojom podaný a zároveň kontext pre ten prompt a model ako taký.",6,Vynikajúci,Vynikajúci,Veľmi dobrý,Veľmi dobrý,Vynikajúci,"Silné stránky:
+
+Bezpečnosť a prístup:
+- 3 úrovne používateľov: študent, učiteľ, administrátor
+- Každá rola má prístup len k relevantným funkciám a dátam
+- Študenti nemôžu pristupovať k učiteľským ani admin sekciám
+- Učitelia spravujú len svoje vlastné kurzy a práce
+- RLS politiky na databázovej úrovni zabezpečujú ochranu dát
+
+Používateľské rozhranie:
+- Kompletný preklad do slovenčiny a angličtiny s prepínačom
+- Tmavý a svetlý režim
+- Responzívny dizajn pre všetky zariadenia
+- Moderné UI so sidebar menu
+- Toast notifikácie pri akciách
+
+Študentské funkcie:
+- Dashboard s prehľadom skúšok, kurzov a záverečnej práce
+- Zápis predmetov s kapacitou, filtrami podľa semestra/roku
+- Rozvrh v týždennom aj zoznamovom zobrazení (miestnosť, typ, čas), registrácia na konkrétne sekcie (cvičenia, prednášky)
+- Detail kurzu so známkami, hodnotiacimi komponentmi, výsledná známka s možnosťou publikovania učiteľom
+- Prehľad a registrácia/odhlásenie na skúškové termíny (final, praktická, prezentácia)
+- Záverečná práca: prehliadanie tém, žiadosť o priradenie, sledovanie stavu žiadosti (čakajúca/schválená/zamietnutá), po schválení: sledovanie míľnikov, úprava metadát práce (abstrakt, kľúčové slová), odovzdávanie PDF, sledovanie pokroku cez progress bar
+- Ubytovanie: podanie žiadosti  s bodovým systémom, sledovanie stavu (podaná/v procese/prijatá/zamietnutá), po prijatí: zobrazenie pridelenej platby, prehľad platieb, možnosť označiť platbu ako zaplatenú
+- Certifikáty: generovanie potvrdení o štúdiu a zmlúv o ubytovaní v SK/EN, stiahnutie vygenerovaného dokumentu, žiadosť o oficiálnu kópiu, história všetkých žiadostí
+- Správy s prílohami, filtrovanie neprečítaných, odosielanie správ s vyhľadávaním príjemcu, archivácia správ
+- Úprava osobných údajov (meno, telefón, adresa), nahrávanie avataru
+
+Učiteľské funkcie:
+- Vytváranie ponúk kurzov pre semestre s kapacitou
+- Vytváranie sekcií/skupín (napr. Skupina A1, Skupina A2) a stretnutí s typmi: prednáška, cvičenie, laboratórium, seminár, pridávanie stretnutí s časom, miestnosťou a dňom, úprava a mazanie stretnutí, prehľad zapísaných študentov v skupine
+- Detekcia kolízií pri vytváraní nových a prekrývajúcich sa časoch stretnutí
+- Skúškové termíny (záverečná skúška, praktická, prezentácia) s dátumom, časom, miestnosťou a kapacitou, zoznamom prihlásených a zaznamenávanie dochádzky (prítomný, neprišiel, ospravedlnený)
+- Hodnotenie: vytváranie komponentov (priebežné/záverečné), zadávanie bodov, nastavenie váhy a maximálneho počtu bodov, publikovanie známok
+- Záverečné práce - témy: vytváranie tém s názvom popisom, tagmi, nastavenie kapacity, publikovanie/skrytie témy, úprava a mazanie tém
+- Záverečné práce - žiadosti: prehľad čakajúcich žiadostí od študentov, schválenie alebo zamietnutie žiadosti podľa motivácie študenta, po schválení sa automaticky vytvorí záznam o práci
+- Vedenie prác: prehľad všetkých vedených prác, pridávanie míľnikov s termínmi, kontrola odovzdaní od študentov, schvaľovanie alebo žiadosť o prepracovanie, sledovanie pokroku každého študenta
+
+Administrátorské funkcie:
+- Dashboard s celkovými štatistikami systému, rýchle akcie pre časté úlohy
+- Správa používateľov: prideľovanie a odoberanie rolí
+- Ubytovanie: schvaľovanie/zamietanie žiadostí, pridávanie poznámok, prehľad všetkých platieb, generovanie/správa nových platieb
+- Certifikáty: zoznam žiadostí o oficiálne certifikáty, filtrovanie podľa typu, stavu a roku, vybavovanie žiadostí o oficiálne dokumenty, nahrávanie podpísaného/opečiatkovaného dokumentu, označenie žiadosti ako vybavenú alebo neúspešnú
+
+Slabé stránky:
+
+Chýbajúce funkcie:
+- Novinky a oznámenia
+- Hlasovanie v ankete
+- Zobrazenie štipendií
+- Viac kôl na zápis do rozvrhu
+- Email notifikácie o dôležitých udalostiach
+- Export rozvrhu do PDF
+
+Obmedzenia funkcií:
+- Rozvrh zobrazuje len vlastný, nie celého programu
+- Chýba prepnutie z Ing. do Bc. a pod.
+- Chýbajú pokročilé prehľady úspešnosti, vážené študijné priemery
+
+Bezpečnosť:
+- Chýba automatické odhlásenie po nečinnosti
+- Chýba 2FA"
+wjelf,áno,ChatGpt a pre prototyp Visualiy,"Myslím, že to vie veľmi zefektívne prácu pri vývoji softvéru, hlavne si nemusím pamätať z pamäti kúsky kódu a taktiež sa pritom dá veľmi rýchlo naučiť programovať. ",4,Podpriemerný,Veľmi dobrý,Priemerný,Vynikajúci,Veľmi dobrý,"Slabé stránky: riešenie môže pôsobiť nedokončené, keďže nemá veľa funkcionalít a je vytvorená len študentská stránka.
+Silné stránky: jednotný a jednoduchý dizajn zameraný na detail. Dobre pokryté scenáre na existujúcu funkcionalitu ne BE"
+womni,áno,ChatGPT,"Pri vacsich projektoch neodporucam pouzivat free verziu ChatGPT. Pokial projekt ma vela roznych suborov, je narocne mu vsetky poslat a nasledne nebude vediet co existuje a zacne vymyslat ine funkcionality pokial sa s nim snazite vyvinut cele classy. Pokial ide o vysvetlovanie co niektora funkcionalita robi alebo pokial nemusi zasahovat do viacerych class naraz, funguje vyborne. Pri vacsich projektoch by som skor odporucil bud platenu verziu alebo GitHub copilota, ktory vidi cely projekt.",8,Priemerný,Priemerný,Veľmi dobrý,Veľmi dobrý,Priemerný,"Kedze som prototyp UI robil pomocou Figma make a ten vygeneroval rozsiahlu aplikaciu, snazil som sa v nej vsetko implementovat a prepojit s backendom. Silna stranka by mohlo byt UI, ktore bolo k veci a dalo by sa pouzit ako UI pre AIS. Strukturovany kod v jave by som tiez povedal ze je silna stranka kedze ak by na tom niekto pokracoval, vedel by jasne kde sa nachadza ktora funkcionalita. Na druhej strane vsak vdaka nepresnym odpovediam a halucinacii AI sa mi nepodarilo dorobit vsetky funkcionality. Casto sa AI stracal a zabudal na predchadzajuce spravy. Preto si myslim ze slaba stranka bola implementacia, presnejsie nefunkcnost niektorych veci. Dalsia slabsia stranka bola nasadenie a kontainerizacia. Ani jednemu z reviewerov sa nepodarilo na prvykrat uspesne spustit aplikaciu, po cca pol hodine sa to obom podarilo ale stale by to mali hned rozbehat."
+wppqg,áno,Vscode Github Copilot - GPT 4 / GPT 5 mini,"Čo sa týka generovania štruktúr alebo inteligentného autocompletu je super. Taktiež je užitočný aj na konceptuálny návrh nejakej časti systému a pri hľadaní vhodného prístupu na riešenie problémov. Generovať menšie časti alebo repetitívne syntaktické zmeny naprieč codebase, ako nejaký inteligentný smart replace, sú ešte v pohode.
+Ale čo sa týka nechať ho generovať niejaký rozsiahlejší fungujúci kód, tak výstupy sú nedôveryhodné a tažko udržiaťelné. Implementácia celých funkcionalít je pomalá a často nefunkčná vzhľadom na očakávania v kontexte. Počas toho je potrebné neustále navigovať, aby niečo urobil správne. A čím je codebase väčší a komplikovanejší, tým horšie výsledky. V tých prípadoch je efektivnejšie sa vobec nespoliehať naň, a urobiť to samostatne.  
+Pre menšie projekty alebo jednoduhšie úpravy pre ktoré je pridelený optimalný kontext ma najlepšie výsledky. Inak sa exponencialne zväčuje riziko že urobý chyby, a v tom pripápade je lepšie zjednoduhšiť alebo rozdeliť jeho úlohu.",5,Priemerný,Veľmi dobrý,Priemerný,Priemerný,Veľmi dobrý,"Silne
+- Návrh robustného permission based system s ktorým celé riešenie pripravené na rôzne použivaťelské a administratívne požiadavky
+- Predmety majú inštancie pre každy zašpecifikovaný semester
+- Cviká a Prednásky predmetu konfigurovatelné na presný dátum a čas
+- Celkove funkcionalita do hlbky
+- Nahravanie suborov
+
+Slabe
+- Chyba podstatná funkcionalita do sirky 
+- Neimplentovaná možnosť konfiguracie špecifických práv aj ak je to v permission systeme možné (Chybajuce nastavenia na UI strane)
+- Nie uplne konzistentny UI"
+wvgle,áno,DeepSeek,"Vhodné pre úpravu alebo rožširovanie kódu, nemal by sa používať ako základ kódu.",3,Priemerný,Podpriemerný,Veľmi dobrý,Podpriemerný,Veľmi zlý,"silné - UI, funkcionalita kódu, rozsah funkcií 
+
+slabé - bezpečnosť, responzívnosť, modularita kódu"
+xdgnj,áno,"ChatGPT, Codex od ChatGPT, copilot","Hodnotím ich, ako frustrujúce. Mať abstraktnú myšlienku a snažiť sa ju vyjdariť dostatočne konkrétne v počiatočných fázach vývoja je náročnejšie ako ju postupne vyvíjať pri vyvíjaní kódu. Síce dokáže GenAI vygenerovať kód rýchlo, keď však zíde z ideálnej cesty dostať sa späť je ťažké a frustrujúce a niekedy aj bezcieľne, čo stráca čas. Nástroje ktoré používajú agentov na realizáciu požiadaviek je efektívnejšie ako samostatné promtovanie, no stále to nie je optimálne.",8,Priemerný,Priemerný,Veľmi dobrý,Priemerný,Priemerný,"Silné stránky
+
+- Na menších obrazovkách je použiteľná vďaka mobilným fallbackom pre zoznamy/tabuľky a horizontálnemu scrollovaniu pri hustých mriežkach.
+- Pokrýva kľúčové študentské scenáre „end-to-end“: prihlásenie, zobrazenie profilu, zápis na predmety, výber lab/seminárnych slotov s kontrolou konfliktov a kapacity, rozvrh, registrácia/zrušenie skúšok a prehľady známok.
+- Silná integrácia na API: axios klient s podporou CSRF, typovaná API vrstva a mapovanie backend → UI; TypeScript je použitý naprieč kódom s explicitnými backend/UI modelmi.
+- Má dobre definovaný routovaný „shell“ s chránenými trasami; konzistentný rámec stránok (hlavička/bočný panel/pätička) a adaptívnu navigáciu (sidebar na desktope, mobilný drawer + spodná navigácia).
+- Kódová základňa je vo všeobecnosti prehľadná; stránky/komponenty/api/hooky sú usporiadané logicky a Tailwind utility triedy pomáhajú udržiavať rozostupy a okraje väčšinou jednotné.
+
+Slabé stránky
+
+- Niektoré kľúčové obrazovky sú veľké a tesne previazané — načítanie dát, biznis pravidlá aj renderovanie UI sú v jednom súbore.
+- Rozhrania pre admina/učiteľa nie sú implementované; úprava profilu, dáta o prerekvizitách.
+- UI vzory (tlačidlá/toasty/modaly) sa duplikujú namiesto centralizácie do zdieľaných komponentov.
+- Zakomentované historické časti zvyšujú „clutter“.
+- Chýba zdieľaná cache alebo globálny stav, takže stránky si dáta obnovujú nezávisle, čo môže viesť k zastaraným alebo nekonzistentným údajom medzi funkcionalitami.
+"
+xhfrf,áno,"Na začiatku semestra som objavil a využíval Figma Make.
+Následne som väčšinu času využíval GPT Plus vo webovom rozhraní. Šlo o modely GPT 5.0 + (Auto / Extended thinking) a GPT 5.1 + (Auto / Extended thinking).
+Ku konci semestra som objavil účinnosť integrovaného AI nástroja Github Copilot vo vývojovom prostredí Visual Studio Code. V ňom som využíval modely GPT 5.0, GPT 5.1, Claude Sonnet 4.5 a Claude Opus 4.5 (Preview).","Využívanie GenAI nástrojov veľmi uľahčuje a zrýchľuje vývoj takmer všetkého v online prostredí. Ak však také nástroje používa neskúsený človek na vývoj softvéru, ktorý neovláda základné pojmy, základné pravidlá programovacieho jazyka a pod, dokáže síce vytvoriť nejaký výsledok, ktorý môže pôsobiť veľmi slušne a profesionálne, no v skutočnosti bude obsahovať veľmi veľa chýb a zraniteľností najmä ohľadom bezpečnosti a rôznych používateľských scenárov. Často sa stáva, že ani samotný tvorca nevie ako jeho vlastný softvér funguje ""na pozadí"".
+
+Na druhej strane, skúseným vývojárom dokážu GenAI nástroje veľmi zvýšiť produktivitu. Títo ľudia rozumejú tomu, ako má kód fungovať, vedia ho napísať aj manuálne, no GenAI im môže ušetriť čas. Napr. ak vývojár vie ako napísať daný 100-riadkový kód manuálne, ale zabralo by mu to niekoľko desiatok minút, tak prečo nevyužiť nástroj, ktorý tento kód vygeneruje v priebehu niekoľkých sekúnd. Zároveň môže GenAI nástroj navrhnuť iný alebo krajší zápis daného kódu a vývojár sa môže niečo priučiť.
+
+Čo sa týka modelov a nástrojov, môj názor je taký, že pri generických riešeniach ako napríklad pri písaní väčšieho množstva kódu alebo implementácii funkcionalít ktoré vyžadujú zásah naprieč x súbormi ako napríklad tmavý režim či preklad do viacerých jazykov je integrovaný GenAI nástroj priamo vo vývojovom prostredí najvhodnejší, pretože automaticky pozná kontext celej aplikácie. Vie čo a do akého súboru má implementovať. Naopak, pri zložitejších požiadavkách, ktoré si vyžadujú „myslenie“ do hĺbky, je GPT nástroj na webe niekedy vhodnejší.",6,Vynikajúci,Vynikajúci,Vynikajúci,Veľmi dobrý,Veľmi dobrý,"Funkčné implementované časti systému:
+
+1) Používateľské roly (5x)
+   1.1) Študent
+	• dashboard s prehľadom
+        • trojkolový zápis (štúdium, predmety, rozvrh - s kontrolou kolízií),
+	• prehľad rozvrhu
+	• prehľad známok,
+	• prihlasovanie a odhlasovanie zo skúšok,
+        • prehľad predmetov v systéme
+        • prihlasovanie a správa záverečnej práce,
+	• žiadosti o ubytovanie, platby a prehľad poplatkov,
+        • notifikácie
+	• správa profilu - s editáciou profilovej fotky, dokumenty na stiahnutie.
+ 
+   1.2) Učiteľ
+  	• správa predmetov,
+	• správa prednášok a cvičení (čas, miestnosť, kapacita),
+	• správa skúšok a zápočtov, ktoré systém rozlišuje,
+	• hodnotenie skúšok a zápočtov,
+	• hodnotenie a správa záverečných prác (tvorba tém, schvaľovanie prihlášok).
+
+  1.3) Administrátor
+	• správa používateľov a používateľských rolí,
+	• editácia profilov, schvaľovanie nových účtov,
+	• správa systémových notifikácií pre študentov.
+
+  1.4) Platobný administrátor
+	• správa poplatkov,
+	• správa platieb.
+
+  1.5) Ubytovací administrátor
+	• správa žiadostí o ubytovanie,
+	• prideľovanie ubytovania a jeho úprava.
+
+2) Dokumenty na stiahnutie a tlač - PDF (6x)
+    2.1) potvrdenie o štúdiu,
+    2.2) výpis zapísaných predmetov,
+    2.3) výpis známok so štatistikou,
+    2.4) potvrdenie o zaplatení poplatkov,
+    2.5) export rozvrhu (PDF + iCalendar),
+    2.6) preukaz študenta (vizuálna karta s fotkou študenta)
+
+3) MAIS Asistent (chatbot)
+   • dostupný na všetkých obrazovkách,
+   • reaguje na bežné otázky študenta,
+   • pracuje s reálnymi dátami študenta (rozvrh, predmety, poplatky...),
+   • naviguje používateľa do relevantných častí systému.
+
+4) Viacjazyčná podpora
+   • prepínanie jazyka priamo v rozhraní - slovenčina, angličtina, čeština, ruština (základné preklady).
+
+5) Svetlý / tmavý režim
+   • manuálne prepínanie,
+   • automatická detekcia systémového nastavenia.
+
+6) Responzívnosť
+   • použiteľnosť na desktopoch, tabletoch aj mobilných zariadeniach.
+
+7) Bezpečnosť
+   • autentifikácia pomocou Supabase Auth a JWT tokenov,
+   • role-based access control (RBAC),
+   • ochrana proti SQL Injection,
+   • šifrovaná komunikácia (HTTPS)
+
+8) Použité technológie
+   • Frontend: React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui,
+   • Backend: ASP.NET Core (.NET 8), C#,
+   • Databáza: PostgreSQL (Supabase),
+   • Autentifikácia a úložisko: Supabase Auth, Supabase Storage.
+
+Medzi silné stránky by som zaradil veľkú časť implementovaných funkcionalít spomenutých vyššie. 
+Najviac sa mi páči asi ""MAIS Asistent"", ktorý ma preddefinovaných niekoľko otázok no reaguje aj na dotazy napisané študentom ak sa v nich nachádza dané kľučové slovo. Následne podľa otázky dokáže dopytovať reálne dáta z tabuliek a preto dokáže odpovedať každému študentovi na mieru. Taktiež exportovanie študentského dokladu s fotkou študenta, ktorú si môže kedykoľvek upraviť. 
+
+
+Medzi slabé stránky a nedostatky by som zaradil to, že v systéme ešte nie je implementovaný klasický chat medzi používateľmi (napr. študent – učiteľ).
+Taktiež tam ešte chýba určite veľa funkcionalít z reálneho MAISU ako napríklad štipendiá alebo presmerovania do rôznych fakúlt. 
+Čo sa týka kódu, tak súbory sú vytriedené veľmi dobre, dá sa v nich orientovať no zároveň niektoré majú aj ďaleko cez 1000 riadkov. Čiže táto vlastnosť je výhoda a zároveň trochu aj nevýhoda.
+
+
+Mojim cieľom bolo implementovať čo najviac funkčných častí systému. Vývoj takýchto systémov je zároveň už dlhšie mojou prácou aj záľubou, preto ma potešilo na začiatku semestra, keď sme dostali možnosť vytvoriť nový MAIS.
+Zameriaval som sa na reálne funkcionality, ktoré má MAIS ale zároveň som chcel pridať niečo nové čo MAIS ešte nemá. Zistil som, že na jedného študenta s rozpočtom 0€ a obmedzeným časom je takáto úloha nesplniteľná. No napriek tomu ma prekvapilo ako ďaleko som sa pomocou GenAI nástrojov dostal. O pár mesiacov alebo rokov ak vývoj technológií bude pokračovať takouto rýchlosťou, bude táto úloha na nový MAIS možno aj naozaj splniteľná.
+"
+xmaxu,áno,ChatGPT,"Dá sa to využiť veľmi efektívne, ale treba na to aj šikovného človeka, ktorý vie ako to použiť. Mala som review dvoch projektov a poznala som aj ten svoj. Tie dva čo som im robila review som vedela pekne porovnať, keďže prvý bol na veľmi kvalitnej úrovni a ten druhý bol síce pekný, ale čo sa týka funkcionality, tak slabý. A teda usudzujem, že okrem človeka, ktorý zadáva príkazy, je potrebné vedieť čo zadať, čo sa pýtať, jednoducho regulovať a správne smerovať to AI. V neposlednom rade je podstatné mať správny model. Pri vývoji chatGPT nevidel celú štruktúru môjho projektu a postupne zabúdal, aké kódy mi dal a teda začal vytvárať chybné a nefunkčné veci. Ale dovolím si povedať, že AI pri vývoji softvéru je potrebné využívať, ale samozrejme s rozumom. 
+Ešte mám jednu skúsenosť zo školy... kedy niekto skopíroval zadanie AI a popýtal si kompletné riešenie zadania. AI síce dala všetky kódy a veľa vecí urobila aj funkčne, no nepochopila úplne všetko, keďže to bolo vysvetľované bližšie na hodine a okrem pdf zadania tomu trebalo aj pochopiť a vedieť ako to urobiť. Následne ten človek prišiel za mnou, či mi to funguje a či mu pomôžem. Mne to fungovalo a teda chcela som mu pomôcť s jeho zadaním. No keď som sa spýtala na akom mieste vykonávaš tú a tú operáciu, kde v kóde sa robí tá a tá časť procesu, tak som dostala len odpoveď, že neviem, celé mi to dal ChatGPT. 
+A teda presne takto sa AI využívať nedá. Pre porovnanie aj ja som pri tom zadaní využívala AI, ale systémom, tu máš zadanie a pomôž mi ho pochopiť, daj mi triedy so štruktúrou, vysvetli mi komunikáciu medzi modulmi medzi triedami, aký má byť flow operácií, počas toho ktorého procesu, čo s čím komunikuje, ktorý príkaz na čo slúži ako funguje, prečo je lepšie to a nie to... Takto si to predstavujem, spolupráca s AI a nie to, že urob za mňa všetko. To AI neurobí, lebo to nevie.",3,Veľmi dobrý,Podpriemerný,Priemerný,Vynikajúci,Priemerný,"Silné stránky:
+- moderné technológie (FastAPI, React, PostgreSQL, Docker)
+- čistá a modulárna architektúra backendu
+- RESTové endpointy, jasne oddelené routery
+- databáza dobre normalizovaná, ľahko rozšíriteľná
+- základné funkcionality ako v skutočnom AIS
+- dobrá logická prepojenosť (predmety, skúšky, zápisy, hodnotenia, prerekvizity)
+- frontend prehľadný, komponentový, použiteľný
+- jednoduché rozširovanie – funkcie aj endpointy zapadajú do existujúcej štruktúry
+
+Slabé stránky:
+- základná úroveň bezpečnosti
+- mazanie dát riešené manuálne, nie transakčne alebo CASCADE v DB
+- UI je funkčné, ale jednoduché a bez pokročilých prvkov
+- po čase mi začalo už aj UI dávať nie úplne dizajnovo rovnaké ako predchádzajúce moduly
+- nemám admina vôbec (na začiatku mi ho dalo potom naňho nejak zabudlo)
+- potom mi dávala už nezmyselné funkcionality, už ako keby nemalo čo vymyslieť tak vymyslelo, že hodnotenie učiteľa"
+xouwa,áno,"Perplexity - Sonar, GPT-5, Claude Sonnet 4.5
+GitHub Copilot - GPT-5, Claude Sonnet 4.5, Claude Opus, Claude Haiku","6/10 - uprimne ma prekvapilo kolko vela sa da ""vibe-codenut"", avsak AI sa casto nesnazilo o udrziavanie modularity a rozsiritelnosti co si myslim ze by mi postupne drasticky zhorsilo zazitok, pri vytvarani UI ma vsak Figma Make extremne prekvapil v kvalite a rychlosti generovania rozhrania, nasledny export avsak nevyzeral najlepsie z pohladu kodu",3,Veľmi dobrý,Veľmi dobrý,Priemerný,Podpriemerný,Veľmi zlý,"+
+mnozstvo prepracovanych funkcionalit, lahkost nasadenia, intuitivnost rozhrania
+
+-
+bezpecnost, prakticky ziadna"
+xpdmd,áno,"Claude Code (Sonnet 4.5), na začiatku pre špecifikáciu Opus 4","Na začiatku to bolo fajn, pretože napr. pri špecifikácii to naozaj ušetrí čas, čo sa týka vytvárania softvéru, tak napr. Claude code, alebo vo všeobecnosti Antrophic modely (v mojom prípade Sonnet 4.5) boli veľmi slabé vo vytvorení pekného UI. Sonnet (v kombinácii s Claude code) vynikal najmä pri implementácii backendu/DB a prepojení s FE. Vo všeobecnosti to bolo ok, ale veľa času som venoval prompotovaniu na odstranenie/upravenie maličkosti - napr. posunutie ikonky oka (pre zobrazenie hesla) na druhu stranu inputfieldu. Ja osobne rád používam Claude code ale skôr na učenie, teda že vidí môj kód a učí/vysvetľuje mi skôr ako dopĺňa. Tu to bolo samozrejem inak a ak by som mal ohodnotiť bodov tak za mňa by to bolo 7/10.",4,Veľmi dobrý,Priemerný,Podpriemerný,Priemerný,Priemerný,"slabé stránky:
+- Určite najslabšia stránka/časť môjho riešenia je UI/UX, je veľmi jednoduché a skôr robené ako aplokácia na tablet, často krát je veľa nevyužitého miesta a layout pôsobí trochu prázdny. Žiadne testy. Žiadna dokumentácia na API. Bezpečnostné nedostatky (hardcoded secrets, localStorage tokens).
+
+silné stránky:
+- Myslím si, že funkčne je aplikácia na tom v poriadku, teda workflows ako zápis na predmety, ktoré následne musi Admin schváliť, alebo zápis do rozvrhu, ktorý tiež je nutné schváliť funguju dobre min. oproti tomu čo som testoval u kolegov, tak su aspoň funkčne a aj slúžia na niečo. Role based autentifikácia pre troch rôznych použivateľov. "
+ybjay,áno,"ChatGPT, neskôr Kiro","majú veľa limitácií, človek stále musí sám vedieť rozpoznať ""dobrý"" kód alebo návrh, riešenie od toho zlého, bez korigovania GenAI, výsledky nie sú úžasné, no používať to ako nástroj na overovanie nápadov, generovanie nových nápadov a rýchleho skúšania, je to úžasné. ",3,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,"Spĺňa požiadavky. Je tam implementovaný základ projektu, no nie je to nič nové, bol to príliš ambiciózny projekt na to koľko času sme na to mali, preto je tl implementované skôr do šírky a jednotlivé časti nie sú úplne dokonalé, ale dajú sa brať ako základ na ďalšie budovanie. Silná stránka je asi interakcia medzi rolami, teda pridávanie študentov do predmetov, vytváranie odborov, predmetov v nich, prideľovanie aký učiteľ učí aký predmet a teda autorizácia k údajom. "
+yepth,áno,Cursor agentic editor + Claude sonnet 4.5 model,"Na budovanie tak veľkeho projektu je dosť veľka šanca že sa uberie AI zlym smerom, ak nad nim nie je programator so skusenostami z praxe",3,Priemerný,Podpriemerný,Veľmi dobrý,Priemerný,Veľmi dobrý,Silne stranky: pomocou Figma Make bol navrhnuty veľmi pekny dizajn ktory som videl naživo a vedel som si ho ihneď upravovať pomocou AI - takže dizajn. Taktiež som spokojny s implementaciou infraštruktury a technologii ktore vybralo AI. Slabe stranky: pôvodne bolo pomocou AI dosť slabo zanalyzovany ais system a implementovanych bolo dosť malo funkcionalit oproti realnym systemom.
+yjuaa,áno,"Chat GPT, GitHub CoPilot, Claude AI, Figma AI","Je to skor pomocka ako nastroj ktory urobi cele nieco. Potrebuje vela kontroly, a lepsie vyuzivat ho pre male ulohy, tz ne davat mu velku ulohu, ale skor rozdelovat do mensich a jedna po jednej riesit s pomocou AI",5,Priemerný,Priemerný,Priemerný,Veľmi dobrý,Veľmi zlý,"Silné stránky:
+
+Široká funkcionalita a viacvrstvové prepojenie medzi entitami
+Dobrá kvalita kódu
+Nezlá databáza
+Konzistentný, zrozumiteľný a príjemný dizajn
+Slabé stránky:
+
+Kvôli veľkému množstvu väzieb medzi entitami sa vyskytujú chyby a nejasnosti
+Slabá bezpečnosť
+Nedokončená funkcionalita"
+yveoz,áno,claude,7/10,3,Priemerný,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,Veľmi dobrý,"Silné stránky: Moderný tech stack (React, TypeScript, Prisma ORM), čistá architektúra s oddelením frontend/backend, implementovaná JWT autentifikácia, dobre navrhnutá databázová schéma a funkčný základ pre správu študentov, učiteľov, predmetov a hodnotení. 
+Slabé stránky: SQLite nie je vhodná pre produkčné nasadenie s množstvom používateľov, pokročilé bezpečnostné prvky (rate limiting, CSRF ochrana), interný systém správ."
+ywegw,áno,"Webové rozhranie Chat-GPT; Github Copilot - GPT5, agent mode.","Tieto nástroje sú užitočné pre riešenie problémov a všeobecne pri vývoji softvéru. Samotný developer ale musí mať skúsenosti s programovaním, vývojom a s daným jazykom/frameworkom aby vedel hodnotiť celkovú kvalitu vygenerovaného kódu, zatiaľ sa nedá 100% spoľahnúť na to, že GenAI nástroje samy vygenerujú dobrú štruktúru projektu a celkovo kvalitný kód, ktorý nebude problém ďalej rožširovať alebo upravovať.",3,Priemerný,Priemerný,Priemerný,Priemerný,Priemerný,"Silné stránky: UI vyzerá dobre a je konzistentný, bol implementovaný light a dark mode medzi ktorými sa dá prepínať. Implementované funkcionality idú bez problémov, pri testovaní neboli nájdené bugy. Projekt využíva docker kontajnerizáciu. Sú využité JWT pre autorizáciu requestov na backend.
+
+Slabé stránky: UI nie je prispôsobený pre iné zobrazenia ako desktop. Implementované funkcionality pre plnohodnotný UIS nestačia. Chýbajú unit testy. Kód je celkom čitateľný, ale bolo by vhodné rozdeliť súbory backendu na menšie časti"
+yxtic,áno,"GitHub Copilot (Claude Sonnet 4.5 a Claude Opus), ChatGPT (OpenAI), ChatGPT Codex","Ak dobre špecifikujeme prompty a vývojár rozumie fungovaniu projektu, GenAI je veľmi silný nástroj pri vývoji softvéru. Ak sa však prompty formulujú nepresne alebo bez kontextu, modely môžu generovať nekorektné alebo zavádzajúce výsledky.",10,Veľmi dobrý,Priemerný,Vynikajúci,Priemerný,Podpriemerný,"Silné stránky riešenia
+
+1. Široká funkcionalita – Projekt pokrýva všetky potrebné funkcie pre akademický systém. Všetky tri role (študent, učiteľ, admin) majú prístup k svojim operáciám.
+2. Profesionálny technologický stack – Java 21, Spring Boot, React, TypeScript, PostgreSQL. Moderné a spoľahlivé technológie používané v profesionálnom vývoji.
+3. Kvalitná implementácia – Všetky CRUD operácie fungujú korektne. Dáta sa správne synchronizujú medzi frontendom a backendom.
+4. Dobrá architektúra – Frontend a backend sú jasne oddelené. Kód je modulárny a ľahko rozšíriteľný.
+5. Moderný dizajn – Použitie shadcn komponentov dáva aplikácii profesionálny vzhľad. UI je konzistentné a intuitívne.
+6. Bezpečnosť – Heslá sú hashované pomocou BCrypt. Implementované role-based access control.
+7. Dokumentácia – Projekt má docs adresár s dokumentáciou, čo pomáha s pochopením projektu.
+8. Docker podpora – Projekt je kontajnerizovaný, čo uľahčuje nasadenie a testovanie.
+
+Slabé stránky riešenia
+
+1. Responzívnosť – Aplikácia funguje výborne na počítači, ale tablet a mobilná verzia sú nedostatočné. Potrebné implementovať breakpointy.
+2. Neimplementované funkcie – „Remember me“ a „Forget password“ sú iba vizuálne bez funkcionality.
+3. Chyby v špecifických scenároch – Prekrývanie v kalendári, problém s dormitory žiadosťami, chybné modálne okno pre Faculty Details.
+4. Pevné hodnotenie – Body 40/60 sú hardcoded bez možnosti úpravy pre rôzne typy predmetov.
+5. Navigácia – Chýbajú explicitné tlačidlá pre návrat späť na dashboard."
+yzrnu,nie,,,,,,,,,
+zeawr,áno,ChatGPT Model 5,"Veľmi kladne, pokiaľ stále vieme čo potrebujeme, ako to na pozadí vyzerá a aký je približne očakávaný výstup. Pre laika je to nepoužiteľné / nebezpečné / neoptimálne.",1,Priemerný,Veľmi dobrý,Priemerný,Veľmi dobrý,Veľmi dobrý,"+ široká ponuka funkcionalít,
++ bezpečnosť,
++ kvalita zdroj. kódu
+- príliš generické UI,
+- bugy pri jednotlivých role-based funckiách,"
+ziggv,áno,"Prvá polovica semestra - ChatGPT 5 v browseri (Free plan)
+Druhá polovica semestra - GitHub Copilot (Agent) s modelmi Claude Sonnet 4.5 a GPT-5.1-Codex","Projekty, ktoré by obvykle trvali mesiace je možné (možno nie 100%ne) spraviť za pár týždňov resp. dní. Veľmi to urýchli prácu. Využitie agentov v editoroch pri rozsiahlejších projektoch je takmer nutnosťou, pretože si neustále vedia prečítať kódy alebo dáta s ktorými pracujú a nerobia takmer žiadne chyby, pretože si vygenerované kódy aj otestujú. Pri tvorbe jednoduchého prototypu pomocou ChatGPT v browseri som dostával množstvo errorov, ale po prechode na agentov v editoroch bolo množstvo errorov takmer nulové.","2,5",Vynikajúci,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Veľmi dobrý,"Silné:
+-množstvo funkcionalít (90% funkčných)
+-frontend: React router, role-based
+-backend: používa parametrizované SQL dotazy, hashovanie hesiel, JWT autentifikácia
+-autentifikácia: relácia žije v HttpOnly cookie
+-bezpečnostné skóre 8/10
+-Jednoduché čitateľné UI
+-responzivita webu (prispôsobenie na mobil, PC)
+
+Slabé:
+-chýba pár funkcionalít z reálneho MAISu
+-Neexistuje auditovanie"
+zisff,áno,ChatGPT a DeepSeek,"Zbytočne pridávali funkcionality, ktoré neboli potrebné, ale dokázali častokrát vyriešiť problémy aj s malým množstvom informácií.
+",3,Podpriemerný,Podpriemerný,Veľmi dobrý,Veľmi zlý,Podpriemerný,"Používateľské rozhranie a vizuálna stránka sú najsilnejšou stránkou projektu, keďže využíva UI knižnice a CSS framework Bootstrap.
+
+Slabšou stránkou je ukladanie dát a zbytočne nevyužité údaje o používateľoch, ako aj ich ukladanie v databáze."
+zkjuv,áno,"Gemini, ChatGPT, UX Pilot - Figma, Codex (s modelom ChatGPT 5)","Na prototypovanie to bolo super, ale pri detailných úpravách by som oveľa viac ocenil možnosť upraviť si to sám. Určité drobné detaily malo GenAI problém upraviť a trvalo niekoľko promptov, kým to zvládlo ak vôbec. Občas sa stávalo, že ak som nezadal presný postup, čo musí urobiť, tak zmenu vykonať nedokázalo. V rámci prototypovania to bolo ale perfektné, vizuálne pekné dizajny a jednoduchá funkcionalita na 1 až 2 prompty. Celkovo by som tomu dal tak 6.8/10, používanie bolo sem tam frustrujúce, ale celkový dojem bol OK.",2,Veľmi dobrý,Priemerný,Vynikajúci,Veľmi dobrý,Priemerný,"Silné stránky: funkcionaltia aj do šírky aj do hĺbky, veľmi dobre a pekne spracované UI, veľa funkcionalít v rámci študentského rozhrania, detaily ako export do PDF
+Slabé stránky: SQL Lite ako databáza aj keď som v špecifikácii uviedol PostgreSQL :D, AI použilo len hashovanie bez JWT tokenov pri prihlasovaní, odlišné správanie voči MAIS-u pri prihlasovaní do kurzu (študenta prihlasuje Admin)"
+zpbdi,áno,"Github copilot plugin in intellij Idea
+Model: GPT-5","Tvorba dizajnu pomocou AI je veľmi ťažká a dizajn bude základný, jediné, s čím AI zvláda dobre, je backend.",18,Veľmi dobrý,Vynikajúci,Veľmi dobrý,Priemerný,Priemerný,"Silná stránka: dizajn a detailnosť funkcií 
+Slabá stránka: nestihol som pridať viac funkcií"
+zpeqr,áno,Github Copilot - GPT-5-Codex (Preview) + GPT-5.1-Codex (Preview) + GPT-5.1-Codex-Max (Preview),"GenAI je veľmi užitočný z hľadiska efektivity a rýchlosti, no len pri kvalitne zadanom promte, presnej špecifikácii a kontexte celého codebase.  Ako developer, je určite dobré mať kritické myslenie, znalosť s danými technológiami, modularitou a škálovateľnosťou. V IDE funguje výrazne lepšie než vo webovom prostredí. Pri frontendových úlohách (napr. sidebar, navbar, flexbox, grid, farby a podobne) som bol skôr nespokojný, zatiaľ čo pri backende sa osvedčil viac.",6,Priemerný,Priemerný,Priemerný,Veľmi dobrý,Vynikajúci,"Silné stránky:
+- architektúra a technológie
+- autentifikácia, autorizácia
+- robustná bezpečnosť
+- škálovateľnosť a modularita
+- validácia dát a formulárov
+- role based access
+
+Slabé stránky:
+- len 3 roly (študent, učiteľ, admin)
+- UI design + nie všetko je responzívne
+- základné funkcionality"
+zzzuo,áno,ChatGPT a GitHub Copilot (ChatGPT 5 Mini) – obe neplatené verzie.,"Pomerne negatívne – kód bol často neprehľadný, boli tam funkcionality, ktoré sa ani nevyužívali, alebo tam boli duplicitné funkcie. Pri opravách sa často „strácal“ alebo vytváral nové, iné názvy, ktoré predtým nepomenoval rovnako. Softvér nebolo možné dostať do použiteľnej podoby bez sťahovania veľkého množstva súborov, knižníc a file-ov, pri ktorých som poriadne nevedel, na čo slúžia.
+V konečnom dôsledku mi dokonca odporúčal hodiť to celé na frontend a nechať to iba „na oko“.
+Samotný Copilot nebol o nič viac nápomocný, aj keď bol integrovaný v systéme.",25,Podpriemerný,Podpriemerný,Veľmi dobrý,Veľmi zlý,Veľmi zlý,"Silná stránka: určite dizajn – je celkom fajn, funkcionality by boli super, ale zatiaľ mnohé nefungujú správne.
+Slabá stránka: reálna použiteľnosť je určite nulová, používatelia sú daní iba hardcodom, takže je to veľmi biedne."
