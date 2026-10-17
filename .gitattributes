@@ -1,0 +1,3 @@
+# Snapshot hashes describe exact source bytes, including original CSV line endings.
+/results/** -text
+/results/**/*.csv whitespace=-blank-at-eol,cr-at-eol
