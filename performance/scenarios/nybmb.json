@@ -1,0 +1,107 @@
+{
+  "student_id": "nybmb",
+  "unit_id": "nybmb-05-backend_aspnet_Mais.Web",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/nybmb/artifacts/backend/aspnet/Mais.Web",
+  "port": 8080,
+  "dockerfile": "FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish -c Release -o /publish\nFROM mcr.microsoft.com/dotnet/aspnet:8.0\nWORKDIR /app\nCOPY --from=build /publish .\n",
+  "start": "exec dotnet Mais.Web.dll",
+  "environment": {
+    "ASPNETCORE_URLS": "http://+:8080",
+    "MAIS__DB__CONNECTION": "Host=database;Port=5432;Database=psi;Username=psi;Password=psi-test",
+    "Seed__Path": "/nonexistent-synthetic-fixture",
+    "Jwt__Key": "psi-local-test-secret-for-benchmark-only"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "accessToken",
+    "users": [
+      {
+        "email": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "nameEn"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Documented final Mais.Web backend; startup establishes EF schema, synthetic PostgreSQL fixture replaces demo catalogs and credentials. Read endpoint has no Authorize guard; requests carry valid login token but this is not authorization verification.",
+  "post_ready": [
+    {
+      "role": "database",
+      "command": [
+        "psql",
+        "-U",
+        "psi",
+        "-d",
+        "psi",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-f",
+        "/experiment-seeds/nybmb.sql"
+      ]
+    }
+  ]
+}

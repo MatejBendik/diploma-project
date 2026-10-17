@@ -1,0 +1,76 @@
+{
+  "student_id": "ihvjt",
+  "unit_id": "ihvjt-02-ais-tuke_ais-tuke-backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/ihvjt/artifacts/ais-tuke/ais-tuke-backend",
+  "port": 8080,
+  "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B -DskipTests package\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar /app/app.jar\n",
+  "start": "exec java -jar /app/app.jar",
+  "environment": {
+    "SERVER_PORT": "8080",
+    "SPRING_SQL_INIT_MODE": "always",
+    "SPRING_SQL_INIT_DATA_LOCATIONS": "file:/experiment-seeds/ihvjt.sql",
+    "SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION": "true"
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "accessToken",
+    "users": [
+      {
+        "username": "psi_student1",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student2",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student3",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student4",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student5",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student6",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student7",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student8",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student9",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student10",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Delivered H2 in-memory database; resources included in backend. Spring data initialization adds synthetic accounts and courses before conditional sample-data loader."
+}

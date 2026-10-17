@@ -1,0 +1,104 @@
+{
+  "student_id": "fmalk",
+  "unit_id": "fmalk-02-backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/fmalk/artifacts/backend",
+  "port": 8080,
+  "dockerfile": "FROM node:22-bookworm\nWORKDIR /app\nCOPY . .\nRUN npm ci --include=dev\n",
+  "start": "exec node server.js",
+  "environment": {
+    "PORT": "8080",
+    "JWT_SECRET": "psi-local-test-secret-for-benchmark-only",
+    "DB_HOST": "database",
+    "DB_PORT": "5432",
+    "DB_USER": "psi",
+    "DB_PASSWORD": "psi-test",
+    "DB_NAME": "psi",
+    "NODE_ENV": "development"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "data.token",
+    "users": [
+      {
+        "login": "psi_student1",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student2",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student3",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student4",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student5",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student6",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student7",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student8",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student9",
+        "password": "PSI-test-2026"
+      },
+      {
+        "login": "psi_student10",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/subjects?available=true",
+    "status": 200,
+    "array_path": "data",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Backend not previously HTTP validated: selected from sibling frontend candidate. Uses delivered Sequelize models and associations. Production mode suppresses built-in demo seed, explicit synthetic fixture used. API limits remain unchanged. Development configuration invokes delivered schema update and demo seed; fixture replaces demo users and subjects after startup.",
+  "post_ready": [
+    {
+      "role": "backend",
+      "command": [
+        "node",
+        "/experiment-seeds/fmalk.cjs"
+      ]
+    }
+  ]
+}

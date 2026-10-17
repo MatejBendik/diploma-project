@@ -1,0 +1,85 @@
+{
+  "student_id": "aejxc",
+  "unit_id": "aejxc-01-root",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/aejxc/artifacts/backend/AISTuke.Api",
+  "port": 8080,
+  "dockerfile": "FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build\nWORKDIR /src\nCOPY . .\nRUN dotnet publish -c Release -o /publish\nFROM mcr.microsoft.com/dotnet/aspnet:8.0\nRUN apt-get update && apt-get install -y --no-install-recommends sqlite3 && rm -rf /var/lib/apt/lists/*\nWORKDIR /app\nCOPY --from=build /publish .\n",
+  "start": "exec dotnet AISTuke.Api.dll",
+  "environment": {
+    "ASPNETCORE_URLS": "http://+:8080",
+    "ConnectionStrings__DefaultConnection": "Data Source=/tmp/psi.db",
+    "Jwt__Key": "psi-local-test-secret-for-benchmark-only"
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {
+        "email": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Delivered SQLite schema initialized by application in fresh /tmp file. Synthetic SQL fixture replaces users and courses; SQLite resources included in backend.",
+  "post_ready": [
+    {
+      "role": "backend",
+      "command": [
+        "sh",
+        "-c",
+        "sqlite3 /tmp/psi.db < /experiment-seeds/aejxc.sql"
+      ]
+    }
+  ]
+}

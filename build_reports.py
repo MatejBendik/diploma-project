@@ -359,7 +359,7 @@ def build_readme_analysis(
             f"- This pipeline analyzes the full discovered anonymized cohort: {len(student_ids)} student folders.",
             "- Student folders are included when their directory name matches the anonymized five-letter ID format.",
             "- The analysis code is rooted in `analysis/`; source data are expected one directory above it.",
-            "- Bilingual exports are written to `analysis/outputs/en/` and `analysis/outputs/sk/`.",
+            "- Bilingual exports are written to `<output>/en/` and `<output>/sk/`.",
             "",
             "## Inputs",
             "- `anonymized_repos/<student_id>/artifacts/` for repository and project structure evidence.",
@@ -399,7 +399,7 @@ def build_readme_analysis(
             "```bash",
             "python3 -m analysis.run_pipeline",
             "```",
-            "- Generated outputs are written to `analysis/outputs/en/` and `analysis/outputs/sk/`.",
+            "- Generated outputs are written to `<output>/en/` and `<output>/sk/`.",
         ]
     else:
         lines = [
@@ -409,7 +409,7 @@ def build_readme_analysis(
             f"- Tento pipeline analyzuje celú objavenú anonymizovanú kohortu: {len(student_ids)} študentských priečinkov.",
             "- Študentské priečinky sú zahrnuté vtedy, keď názov priečinka zodpovedá anonymizovanému päťpísmenovému ID.",
             "- Analyticky kod ma koren v `analysis/`; zdrojove data sa ocakavaju o jeden priecinok vyssie.",
-            "- Dvojjazycne exporty sa zapisuju do `analysis/outputs/en/` a `analysis/outputs/sk/`.",
+            "- Dvojjazycne exporty sa zapisuju do `<output>/en/` a `<output>/sk/`.",
             "",
             "## Vstupy",
             "- `anonymized_repos/<student_id>/artifacts/` ako dokaz o repozitari a strukture projektu.",
@@ -449,6 +449,6 @@ def build_readme_analysis(
             "```bash",
             "python3 -m analysis.run_pipeline",
             "```",
-            "- Vygenerovane vystupy sa zapisuju do `analysis/outputs/en/` a `analysis/outputs/sk/`.",
+            "- Vygenerovane vystupy sa zapisuju do `<output>/en/` a `<output>/sk/`.",
         ]
     return "\n".join(lines).strip() + "\n"

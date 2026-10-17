@@ -1,0 +1,90 @@
+{
+  "student_id": "hmdbd",
+  "unit_id": "hmdbd-02-backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/hmdbd/artifacts/backend",
+  "port": 8080,
+  "dockerfile": "FROM node:22-bookworm\nWORKDIR /app\nCOPY . .\nRUN npm ci --include=dev && npx prisma generate\n",
+  "start": "npx prisma db push --skip-generate && node /experiment-seeds/hmdbd.cjs && exec node src/server.js",
+  "environment": {
+    "PORT": "8080",
+    "JWT_SECRET": "psi-local-test-secret-for-benchmark-only",
+    "DATABASE_URL": "postgresql://psi:psi-test@database:5432/psi"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {
+        "email": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Prisma db push prepares schema from the delivered model; fresh disposable PostgreSQL per repetition; 10 students, 50 courses, one auxiliary teacher."
+}

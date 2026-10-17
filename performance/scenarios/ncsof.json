@@ -1,0 +1,90 @@
+{
+  "student_id": "ncsof",
+  "unit_id": "ncsof-02-ais-tuke_backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/ncsof/artifacts/ais-tuke/backend",
+  "port": 8080,
+  "dockerfile": "FROM node:22-bookworm\nWORKDIR /app\nCOPY . .\nRUN npm install --include=dev && npx prisma generate && npm run build\n",
+  "start": "npx prisma db push --skip-generate && node /experiment-seeds/ncsof.cjs && exec node dist/index.js",
+  "environment": {
+    "PORT": "8080",
+    "JWT_SECRET": "psi-local-test-secret-for-benchmark-only",
+    "DATABASE_URL": "postgresql://psi:psi-test@database:5432/psi"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {
+        "email": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Synthetic fixture only; fresh state every repetition. Native Node 22. Delivered rate limit remains enabled. No usable lockfile: npm install resolves dependencies once at image build; exact image ID is recorded."
+}

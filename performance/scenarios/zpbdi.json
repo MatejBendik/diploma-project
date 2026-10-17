@@ -1,0 +1,107 @@
+{
+  "student_id": "zpbdi",
+  "unit_id": "zpbdi-02-mais-asi_backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/zpbdi/artifacts/mais-asi/backend",
+  "port": 8080,
+  "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B -DskipTests package\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar /app/app.jar\n",
+  "start": "exec java -jar /app/app.jar",
+  "environment": {
+    "SERVER_PORT": "8080",
+    "SPRING_DATASOURCE_URL": "jdbc:postgresql://database:5432/psi",
+    "SPRING_DATASOURCE_USERNAME": "psi",
+    "SPRING_DATASOURCE_PASSWORD": "psi-test"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {
+        "username": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Documented Java backend of previously reachable frontend. Disposable PostgreSQL with synthetic accounts and 50 courses.",
+  "post_ready": [
+    {
+      "role": "database",
+      "command": [
+        "psql",
+        "-U",
+        "psi",
+        "-d",
+        "psi",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-f",
+        "/experiment-seeds/zpbdi.sql"
+      ]
+    }
+  ]
+}
