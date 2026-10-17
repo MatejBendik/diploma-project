@@ -1,0 +1,160 @@
+id_studenta,pocet_detegovanych_jednotiek,ekosystemy,jednotky_s_build_konfiguraciou,jednotky_s_vyskusanym_buildom,jednotky_s_uspesnym_buildom,jednotky_s_lint_konfiguraciou,jednotky_s_uspesnym_lintom,jednotky_s_test_konfiguraciou,jednotky_s_uspesnymi_testami,jednotky_s_uspesnym_runtime_smoke,celkovy_pocet_riadkov_kodu,pocet_testovacich_suborov,pocet_bezpecnostnych_nalezov,pocet_vysoko_zavaznych_nalezov,dominantne_kategorie_zlyhani,kategoria_technickeho_stavu
+aaagw,1,Python,1,0,0,0,0,1,0,0,10958,1,5,5,dependency_install_failed:2,nespustené
+aejxc,2,.NET; Node.js,2,2,0,0,0,2,1,1,20546,2,4,4,typescript_or_type_error:2; missing_module:2; vulnerabilities_found:2; command_failed:1,build zlyhal
+agjdy,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+ahujk,3,Docker Compose; Java / Maven; Node.js,2,2,1,1,1,2,0,1,31252,96,7,7,typescript_or_type_error:4; jdk_incompatible:2; test_failures:2; vulnerabilities_found:2,čiastočne buildovateľné
+apzpq,2,.NET; Node.js,2,2,1,1,0,0,0,1,5653,0,0,0,lint_errors:2; vulnerabilities_found:2; command_failed:1,čiastočne buildovateľné
+awjso,2,Node.js,2,2,1,2,0,0,0,1,6538,0,1,1,lint_errors:4; vulnerabilities_found:4; typescript_or_type_error:2; runtime_start_failed:2,čiastočne buildovateľné
+bfmth,2,Node.js; Python,2,2,1,0,0,0,0,1,5920,0,1,1,command_failed:2; runtime_start_failed:2; vulnerabilities_found:2,čiastočne buildovateľné
+bjblc,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+blvvf,2,Docker Compose; Node.js,1,1,1,1,0,0,0,1,19591,32,8,8,typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+bmppf,3,.NET; Node.js,3,3,0,0,0,0,0,1,29064,0,12,12,command_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,build zlyhal
+bseru,3,Docker Compose; Node.js,2,2,2,2,0,1,1,1,25981,4,16,16,typescript_or_type_error:4; vulnerabilities_found:4; runtime_start_failed:2,čiastočne buildovateľné
+ceval,3,Docker Compose; Java / Maven; Node.js,2,1,1,1,0,1,1,0,51989,0,19,17,external_service_required:2; dependency_install_failed:2,čiastočne buildovateľné
+cevll,3,Docker Compose; Node.js; Python,2,2,1,1,0,1,0,1,22256,2,2,2,command_failed:2; test_failures:2; runtime_start_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+cgcqo,2,Node.js; Python,2,2,2,1,0,1,0,1,15310,6,1,1,test_failures:2; lint_errors:2; vulnerabilities_found:2,čiastočne buildovateľné
+cgelk,5,.NET; Node.js,4,1,1,1,0,4,0,1,247901,0,21,20,dependency_install_failed:3; typescript_or_type_error:2; no_tests_found:2; vulnerabilities_found:2,čiastočne buildovateľné
+cjgva,3,Docker Compose; Node.js; Python,2,2,0,1,0,2,1,1,18998,4,12,10,command_failed:2; test_failures:2; runtime_start_failed:2; missing_module:2; typescript_or_type_error:2,build zlyhal
+ckbfi,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+ckbyz,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+clfnk,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+clovn,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+cmkmy,1,Node.js,1,1,1,0,0,0,0,1,18251,0,4,4,vulnerabilities_found:2,čiastočne buildovateľné
+csgyn,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+cuqve,3,Docker Compose; Java / Maven; Node.js,2,2,2,1,0,1,1,1,34199,0,2,2,external_service_required:3; lint_errors:2; vulnerabilities_found:2,čiastočne buildovateľné
+dchho,3,Docker Compose; Java / Maven; Node.js,2,2,1,0,0,2,1,1,63442,6,16,16,external_service_required:2; typescript_or_type_error:2; missing_module:2; vulnerabilities_found:2,čiastočne buildovateľné
+dlpzo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+dmjmv,1,Python,1,1,1,0,0,1,0,0,5511,3,0,0,test_failures:2,build prešiel bez vysoko závažných bezpečnostných nálezov
+dmtkz,3,Docker Compose; Node.js,2,2,2,1,0,1,1,2,45790,4,49,49,vulnerabilities_found:4; typescript_or_type_error:2; runtime_start_failed:1,čiastočne buildovateľné
+enskr,2,Node.js,1,1,1,1,0,0,0,1,4944,0,3,2,vulnerabilities_found:4; lint_errors:2; runtime_start_failed:2,čiastočne buildovateľné
+erhwi,2,Node.js,2,1,1,0,0,2,0,0,24338,1,25,25,test_failures:2; external_service_required:2; vulnerabilities_found:2; dependency_install_failed:2,čiastočne buildovateľné
+evjii,3,Node.js,3,3,1,2,0,1,0,2,28162,4,14,14,vulnerabilities_found:6; lint_errors:4; runtime_start_failed:3; command_failed:2; no_tests_found:2,čiastočne buildovateľné
+eyqio,3,Docker Compose; Node.js,2,2,0,0,0,0,0,1,23026,0,4,4,vulnerabilities_found:4; missing_module:2; runtime_start_failed:2; command_failed:2,build zlyhal
+fcmjm,2,Node.js; Python,1,1,0,0,0,1,0,0,21441,10,0,0,command_failed:2; test_failures:2; runtime_start_failed:2,build zlyhal
+fmalk,2,Node.js,1,1,0,0,0,2,0,1,14662,0,32,31,no_tests_found:4; vulnerabilities_found:4; command_failed:2; external_service_required:2,build zlyhal
+fqmux,1,Node.js,1,1,1,0,0,0,0,1,10018,3,20,20,vulnerabilities_found:2,čiastočne buildovateľné
+fvomf,2,Node.js; Python,2,2,1,1,0,1,0,1,29296,1,0,0,command_failed:2; test_failures:2; runtime_start_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+fxlou,3,Node.js,0,0,0,0,0,0,0,1,5778,0,0,0,missing_module:4; vulnerabilities_found:2,iba statika alebo bez buildu
+fxuuw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+gczuo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+gjswe,3,Docker Compose; Node.js; Python,2,1,1,1,0,1,0,0,10521,5,0,0,test_failures:2; dependency_install_failed:2,čiastočne buildovateľné
+goxhb,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+gpwdw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+gvrnb,2,Node.js,1,0,0,1,0,1,0,1,16469,7,5,4,dependency_install_failed:2,nespustené
+gxuli,3,Docker Compose; Node.js,1,1,1,0,0,1,0,1,23786,0,7,5,vulnerabilities_found:4; test_failures:2; external_service_required:2,čiastočne buildovateľné
+gzqal,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+hbmhy,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+hddsp,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+hgjkg,4,Java / Maven; Node.js,4,4,4,0,0,1,1,3,124716,0,8,8,vulnerabilities_found:6; compile_or_syntax_error:1; external_service_required:1,čiastočne buildovateľné
+hjcjh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+hllit,2,Node.js,2,2,1,0,0,0,0,1,20387,0,1,1,vulnerabilities_found:4; typescript_or_type_error:2; runtime_start_failed:2,čiastočne buildovateľné
+hmdbd,3,Docker Compose; Node.js,1,1,1,1,0,0,0,2,24392,0,14,14,vulnerabilities_found:4; lint_errors:2,čiastočne buildovateľné
+hneqp,2,Node.js,1,0,0,1,0,0,0,0,18220,0,3,3,dependency_resolution:2; missing_module:2; vulnerabilities_found:2,nespustené
+hqdnm,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+htugu,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+hxfug,1,Node.js,1,1,1,0,0,0,0,1,2093,0,0,0,vulnerabilities_found:2,build prešiel bez vysoko závažných bezpečnostných nálezov
+icuan,2,Node.js; Python,2,2,2,0,0,1,0,1,41946,32,9,9,test_failures:2; vulnerabilities_found:2,čiastočne buildovateľné
+ihvjt,3,Docker Compose; Java / Maven; Node.js,2,2,2,0,0,1,1,1,12958,0,2,2,external_service_required:2; vulnerabilities_found:2; compile_or_syntax_error:1,čiastočne buildovateľné
+ihxhi,3,Docker Compose; Node.js,2,2,1,1,0,0,0,2,30070,0,38,38,vulnerabilities_found:4; missing_module:2; typescript_or_type_error:2,čiastočne buildovateľné
+iktds,1,Node.js,0,0,0,0,0,0,0,0,15969,0,10,10,,iba statika alebo bez buildu
+imwio,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+iortv,2,Node.js,1,1,0,0,0,1,0,2,2982,1,8,8,vulnerabilities_found:4; command_failed:2; missing_module:2,build zlyhal
+ipekm,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+iteqa,1,Python,1,1,1,0,0,0,0,0,29857,0,8,8,,čiastočne buildovateľné
+izinb,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+jazbq,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+jeczt,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+jmqyh,2,Node.js; Python,2,2,2,0,0,0,0,1,22243,0,0,0,vulnerabilities_found:2,build prešiel bez vysoko závažných bezpečnostných nálezov
+jnmnx,1,Node.js,1,1,1,1,0,0,0,1,12873,0,9,9,lint_errors:2; vulnerabilities_found:2,čiastočne buildovateľné
+joymj,3,Docker Compose; Java / Maven; Node.js,2,2,2,1,0,1,0,1,21960,2,4,4,typescript_or_type_error:2; lint_errors:2; vulnerabilities_found:2; compile_or_syntax_error:1; external_service_required:1,čiastočne buildovateľné
+jsiyj,4,Docker Compose; Java / Maven; Node.js,3,3,3,1,0,1,1,2,46540,0,14,14,vulnerabilities_found:4; typescript_or_type_error:2; external_service_required:2,čiastočne buildovateľné
+jtmig,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+kcetx,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+klvvd,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+kopry,1,Node.js,1,1,1,0,0,0,0,1,2764,0,1,1,vulnerabilities_found:2,čiastočne buildovateľné
+koxgm,1,Node.js,1,0,0,1,0,0,0,0,5205,0,11,11,dependency_install_failed:1; typescript_or_type_error:1,nespustené
+krkrw,4,Docker Compose; Node.js,3,3,3,2,1,1,0,2,20644,0,25,25,vulnerabilities_found:6; lint_errors:2; no_tests_found:2; missing_module:2,čiastočne buildovateľné
+kuimx,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+kzrop,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+lhyck,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+lkoid,2,Node.js,2,0,0,1,0,0,0,0,17009,6,8,5,timeout:2; dependency_install_failed:1; typescript_or_type_error:1,nespustené
+lodby,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+lqxfx,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+lsssv,3,Docker Compose; Node.js,2,1,1,2,0,1,0,0,66654,4,23,23,typescript_or_type_error:5; missing_module:2; vulnerabilities_found:2; dependency_install_failed:1,čiastočne buildovateľné
+luuqi,3,Docker Compose; Java / Maven; Node.js,2,2,1,0,0,1,0,1,27324,0,12,12,command_failed:4; vulnerabilities_found:2,čiastočne buildovateľné
+lvxdh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+mavje,1,Java / Maven,1,1,1,0,0,1,0,0,11497,1,1,1,external_service_required:3; compile_or_syntax_error:1,čiastočne buildovateľné
+mfsvk,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+miltg,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+mkxup,3,Docker Compose; Java / Maven; Node.js,2,2,2,1,0,1,1,1,23484,4,12,10,external_service_required:2; typescript_or_type_error:2; vulnerabilities_found:2; compile_or_syntax_error:1,čiastočne buildovateľné
+mmqgv,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+mmujz,3,Docker Compose; Node.js; Python,2,2,1,1,0,1,0,1,74342,12,22,22,command_failed:2; test_failures:2; runtime_start_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+mnocs,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+moipd,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+mthwc,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+ncsof,3,Docker Compose; Node.js,2,2,1,0,0,0,0,2,39080,0,29,29,vulnerabilities_found:4; typescript_or_type_error:2,čiastočne buildovateľné
+ndtpx,1,Node.js,1,1,0,1,1,0,0,0,45377,0,1,1,typescript_or_type_error:2; runtime_start_failed:2; vulnerabilities_found:2,build zlyhal
+nerpn,2,Node.js,2,2,1,1,0,0,0,1,19781,0,0,0,typescript_or_type_error:4; vulnerabilities_found:4; runtime_start_failed:2,čiastočne buildovateľné
+ngfbr,1,Node.js,1,1,0,1,0,0,0,1,4277,0,5,5,typescript_or_type_error:4; vulnerabilities_found:2,build zlyhal
+nljbj,3,Docker Compose; Java / Maven; Node.js,2,2,2,1,1,1,0,1,10996,2,4,4,typescript_or_type_error:2; compile_or_syntax_error:1; external_service_required:1; dependency_install_failed:1; vulnerabilities_found:1,čiastočne buildovateľné
+nqfor,2,Java / Maven; Node.js,2,2,1,0,0,1,0,1,14538,1,1,1,external_service_required:4; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+nuqqr,2,Java / Maven; Node.js,2,2,2,0,0,2,1,1,25810,0,3,3,external_service_required:2; no_tests_found:2; vulnerabilities_found:2; compile_or_syntax_error:1,čiastočne buildovateľné
+nxcwy,2,Node.js,2,2,0,1,0,1,0,2,13920,0,6,6,typescript_or_type_error:4; vulnerabilities_found:4; missing_module:2; no_tests_found:2,build zlyhal
+nybmb,5,.NET; Node.js,4,2,0,0,0,0,0,1,13002,0,11,9,command_failed:3; dependency_install_failed:2; vulnerabilities_found:2,build zlyhal
+oitgh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+okqet,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+ouaal,3,Node.js,1,1,0,0,0,1,0,0,75659,2,56,54,vulnerabilities_found:6; command_failed:2; no_tests_found:2; runtime_start_failed:2; external_service_required:2,build zlyhal
+ougan,5,Docker Compose; Java / Maven; Node.js; neznáme,2,2,1,1,0,1,0,1,105976,2,2,2,vulnerabilities_found:4; typescript_or_type_error:4; external_service_required:3; compile_or_syntax_error:1,čiastočne buildovateľné
+oxitr,4,Docker Compose; Node.js; Python,3,3,1,1,1,0,0,2,22987,0,0,0,typescript_or_type_error:4; vulnerabilities_found:4,čiastočne buildovateľné
+oyayb,1,Python,1,1,1,0,0,1,0,0,13406,0,21,21,test_failures:2,čiastočne buildovateľné
+pcwlh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+pfnme,3,Docker Compose; Node.js; Python,2,2,2,0,0,0,0,1,23270,0,2,2,vulnerabilities_found:2,čiastočne buildovateľné
+pihxt,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+ptvwh,2,Node.js,1,0,0,1,0,1,0,1,13106,3,19,18,test_failures:2; vulnerabilities_found:2; dependency_install_failed:2,nespustené
+qfhte,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+qqvrv,3,Docker Compose; Java / Maven; Node.js,2,2,1,1,1,1,0,1,13732,14,4,4,external_service_required:4; vulnerabilities_found:2,čiastočne buildovateľné
+qsjiy,1,Node.js,1,0,0,1,0,0,0,0,8487,0,1,1,dependency_install_failed:1; typescript_or_type_error:1,nespustené
+rlijm,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+rqrgu,2,Java / Maven; Node.js,2,2,0,1,0,1,0,1,10763,1,4,4,typescript_or_type_error:4; jdk_incompatible:3; vulnerabilities_found:2; compile_or_syntax_error:1,build zlyhal
+sgzez,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+snpws,2,Docker Compose; Node.js,1,1,1,1,0,0,0,1,2622,0,0,0,lint_errors:2; vulnerabilities_found:2,build prešiel bez vysoko závažných bezpečnostných nálezov
+sqmza,1,Node.js,1,1,1,0,0,0,0,1,20897,1,3,3,vulnerabilities_found:2,čiastočne buildovateľné
+sudcy,1,Node.js,1,1,0,0,0,0,0,1,927,0,0,0,typescript_or_type_error:2; vulnerabilities_found:2,build zlyhal
+syunn,3,Docker Compose; Node.js; Python,2,2,0,0,0,2,0,0,55204,4,2,2,command_failed:4; runtime_start_failed:4; no_tests_found:2; vulnerabilities_found:2; test_failures:2,build zlyhal
+tmlcf,3,Docker Compose; Node.js; Python,2,2,1,0,0,1,0,1,20530,12,3,2,test_failures:2; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+tnxjv,3,Docker Compose; Java / Maven; Node.js,2,1,1,0,0,1,1,0,28030,12,10,10,external_service_required:2; dependency_install_failed:2,čiastočne buildovateľné
+ttnpe,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+twoqv,3,Docker Compose; Node.js,2,2,1,0,0,2,0,2,68648,28,43,41,test_failures:4; vulnerabilities_found:4; typescript_or_type_error:2,čiastočne buildovateľné
+udmsz,1,Node.js,1,1,1,0,0,0,0,1,13167,0,1,1,vulnerabilities_found:2,čiastočne buildovateľné
+uecvn,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+ufvaq,3,Docker Compose; Java / Maven; Node.js,2,2,2,1,0,1,1,1,48652,0,5,5,external_service_required:2; lint_errors:2; vulnerabilities_found:2,čiastočne buildovateľné
+uuxdj,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+uysha,2,Node.js,2,2,0,0,0,2,0,2,31592,1,12,11,typescript_or_type_error:4; vulnerabilities_found:4; test_failures:2; missing_module:2,build zlyhal
+uzfms,2,Node.js; Python,2,0,0,0,0,2,0,0,7263,7,1,0,dependency_install_failed:4,nespustené
+vjpfo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+vnpmw,3,Docker Compose; Node.js; Python,2,2,2,1,0,2,0,1,18174,12,6,6,test_failures:4; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+wfxmw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+whxji,2,Node.js,2,1,1,1,0,0,0,1,40035,1,5,5,vulnerabilities_found:2; dependency_install_failed:1; typescript_or_type_error:1,čiastočne buildovateľné
+wjelf,2,Node.js,2,2,1,1,0,1,0,2,5225,6,3,2,typescript_or_type_error:4; vulnerabilities_found:4; test_failures:2; external_service_required:1,čiastočne buildovateľné
+womni,3,Java / Maven; Node.js,2,2,0,0,0,1,0,1,24917,2,2,2,command_failed:6; vulnerabilities_found:4,build zlyhal
+wppqg,1,Node.js,1,1,1,0,0,0,0,0,10770,11,2,2,runtime_start_failed:2; vulnerabilities_found:2,čiastočne buildovateľné
+wvgle,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+xdgnj,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+xhfrf,2,.NET; Node.js,2,2,1,0,0,0,0,1,29643,0,3,3,vulnerabilities_found:2; command_failed:1,čiastočne buildovateľné
+xmaxu,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+xouwa,2,Node.js; Python,2,2,2,0,0,1,0,1,15311,1,1,1,test_failures:2; vulnerabilities_found:2,čiastočne buildovateľné
+xpdmd,3,Docker Compose; Node.js; neznáme,1,0,0,0,0,0,0,0,36158,2,7,5,dependency_install_failed:2,nespustené
+ybjay,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+yepth,2,Node.js,2,2,2,1,0,1,0,1,31399,0,33,33,vulnerabilities_found:4; runtime_start_failed:3; lint_errors:2; no_tests_found:2,čiastočne buildovateľné
+yjuaa,4,Docker Compose; Node.js,2,2,2,1,0,0,0,2,15088,0,20,20,vulnerabilities_found:6; lint_errors:2,čiastočne buildovateľné
+yveoz,2,Node.js,2,2,1,1,0,0,0,1,5110,0,1,1,vulnerabilities_found:4; typescript_or_type_error:4; missing_module:2,čiastočne buildovateľné
+ywegw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+yxtic,3,Java / Maven; Node.js,2,2,2,0,0,1,0,1,81982,3,21,21,external_service_required:3; vulnerabilities_found:2; compile_or_syntax_error:1,čiastočne buildovateľné
+yzrnu,2,Node.js; Python,2,1,0,0,0,1,0,0,5350,0,0,0,command_failed:2; runtime_start_failed:2; typescript_or_type_error:2,build zlyhal
+zeawr,2,Node.js; Python,2,2,1,0,0,1,0,1,3822,1,1,0,test_failures:2; typescript_or_type_error:2; vulnerabilities_found:2,čiastočne buildovateľné
+ziggv,2,Node.js,1,0,0,0,0,1,0,1,8024,1,13,13,dependency_resolution:2; vulnerabilities_found:2,nespustené
+zisff,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+zkjuv,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný
+zpbdi,2,Java / Maven; Node.js,2,2,1,0,0,2,1,1,10699,1,8,8,command_failed:2; typescript_or_type_error:2; vulnerabilities_found:2; compile_or_syntax_error:1; external_service_required:1,čiastočne buildovateľné
+zpeqr,1,Node.js,1,0,0,1,0,0,0,0,31709,0,9,9,dependency_install_failed:2,nespustené
+zzzuo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,projekt nedetegovaný

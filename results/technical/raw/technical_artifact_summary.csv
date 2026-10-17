@@ -1,0 +1,160 @@
+student_id,detected_unit_count,ecosystems,build_config_units,build_attempted_units,build_success_units,lint_config_units,lint_success_units,test_config_units,test_success_units,runtime_success_units,total_source_loc,test_file_count,security_finding_count,high_security_finding_count,dominant_failure_categories,technical_state_category
+aaagw,1,python,1,0,0,0,0,1,0,0,10958,1,5,5,dependency_install_failed:2,not_executed
+aejxc,2,dotnet; node,2,2,0,0,0,2,1,1,20546,2,4,4,typescript_or_type_error:2; missing_module:2; vulnerabilities_found:2; command_failed:1,build_failed
+agjdy,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+ahujk,3,docker-compose; java-maven; node,2,2,1,1,1,2,0,1,31252,96,7,7,typescript_or_type_error:4; jdk_incompatible:2; test_failures:2; vulnerabilities_found:2,partially_buildable
+apzpq,2,dotnet; node,2,2,1,1,0,0,0,1,5653,0,0,0,lint_errors:2; vulnerabilities_found:2; command_failed:1,partially_buildable
+awjso,2,node,2,2,1,2,0,0,0,1,6538,0,1,1,lint_errors:4; vulnerabilities_found:4; typescript_or_type_error:2; runtime_start_failed:2,partially_buildable
+bfmth,2,node; python,2,2,1,0,0,0,0,1,5920,0,1,1,command_failed:2; runtime_start_failed:2; vulnerabilities_found:2,partially_buildable
+bjblc,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+blvvf,2,docker-compose; node,1,1,1,1,0,0,0,1,19591,32,8,8,typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+bmppf,3,dotnet; node,3,3,0,0,0,0,0,1,29064,0,12,12,command_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,build_failed
+bseru,3,docker-compose; node,2,2,2,2,0,1,1,1,25981,4,16,16,typescript_or_type_error:4; vulnerabilities_found:4; runtime_start_failed:2,partially_buildable
+ceval,3,docker-compose; java-maven; node,2,1,1,1,0,1,1,0,51989,0,19,17,external_service_required:2; dependency_install_failed:2,partially_buildable
+cevll,3,docker-compose; node; python,2,2,1,1,0,1,0,1,22256,2,2,2,command_failed:2; test_failures:2; runtime_start_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+cgcqo,2,node; python,2,2,2,1,0,1,0,1,15310,6,1,1,test_failures:2; lint_errors:2; vulnerabilities_found:2,partially_buildable
+cgelk,5,dotnet; node,4,1,1,1,0,4,0,1,247901,0,21,20,dependency_install_failed:3; typescript_or_type_error:2; no_tests_found:2; vulnerabilities_found:2,partially_buildable
+cjgva,3,docker-compose; node; python,2,2,0,1,0,2,1,1,18998,4,12,10,command_failed:2; test_failures:2; runtime_start_failed:2; missing_module:2; typescript_or_type_error:2,build_failed
+ckbfi,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+ckbyz,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+clfnk,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+clovn,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+cmkmy,1,node,1,1,1,0,0,0,0,1,18251,0,4,4,vulnerabilities_found:2,partially_buildable
+csgyn,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+cuqve,3,docker-compose; java-maven; node,2,2,2,1,0,1,1,1,34199,0,2,2,external_service_required:3; lint_errors:2; vulnerabilities_found:2,partially_buildable
+dchho,3,docker-compose; java-maven; node,2,2,1,0,0,2,1,1,63442,6,16,16,external_service_required:2; typescript_or_type_error:2; missing_module:2; vulnerabilities_found:2,partially_buildable
+dlpzo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+dmjmv,1,python,1,1,1,0,0,1,0,0,5511,3,0,0,test_failures:2,builds_without_high_security_findings
+dmtkz,3,docker-compose; node,2,2,2,1,0,1,1,2,45790,4,49,49,vulnerabilities_found:4; typescript_or_type_error:2; runtime_start_failed:1,partially_buildable
+enskr,2,node,1,1,1,1,0,0,0,1,4944,0,3,2,vulnerabilities_found:4; lint_errors:2; runtime_start_failed:2,partially_buildable
+erhwi,2,node,2,1,1,0,0,2,0,0,24338,1,25,25,test_failures:2; external_service_required:2; vulnerabilities_found:2; dependency_install_failed:2,partially_buildable
+evjii,3,node,3,3,1,2,0,1,0,2,28162,4,14,14,vulnerabilities_found:6; lint_errors:4; runtime_start_failed:3; command_failed:2; no_tests_found:2,partially_buildable
+eyqio,3,docker-compose; node,2,2,0,0,0,0,0,1,23026,0,4,4,vulnerabilities_found:4; missing_module:2; runtime_start_failed:2; command_failed:2,build_failed
+fcmjm,2,node; python,1,1,0,0,0,1,0,0,21441,10,0,0,command_failed:2; test_failures:2; runtime_start_failed:2,build_failed
+fmalk,2,node,1,1,0,0,0,2,0,1,14662,0,32,31,no_tests_found:4; vulnerabilities_found:4; command_failed:2; external_service_required:2,build_failed
+fqmux,1,node,1,1,1,0,0,0,0,1,10018,3,20,20,vulnerabilities_found:2,partially_buildable
+fvomf,2,node; python,2,2,1,1,0,1,0,1,29296,1,0,0,command_failed:2; test_failures:2; runtime_start_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+fxlou,3,node,0,0,0,0,0,0,0,1,5778,0,0,0,missing_module:4; vulnerabilities_found:2,static_only_or_unbuildable
+fxuuw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+gczuo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+gjswe,3,docker-compose; node; python,2,1,1,1,0,1,0,0,10521,5,0,0,test_failures:2; dependency_install_failed:2,partially_buildable
+goxhb,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+gpwdw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+gvrnb,2,node,1,0,0,1,0,1,0,1,16469,7,5,4,dependency_install_failed:2,not_executed
+gxuli,3,docker-compose; node,1,1,1,0,0,1,0,1,23786,0,7,5,vulnerabilities_found:4; test_failures:2; external_service_required:2,partially_buildable
+gzqal,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+hbmhy,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+hddsp,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+hgjkg,4,java-maven; node,4,4,4,0,0,1,1,3,124716,0,8,8,vulnerabilities_found:6; compile_or_syntax_error:1; external_service_required:1,partially_buildable
+hjcjh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+hllit,2,node,2,2,1,0,0,0,0,1,20387,0,1,1,vulnerabilities_found:4; typescript_or_type_error:2; runtime_start_failed:2,partially_buildable
+hmdbd,3,docker-compose; node,1,1,1,1,0,0,0,2,24392,0,14,14,vulnerabilities_found:4; lint_errors:2,partially_buildable
+hneqp,2,node,1,0,0,1,0,0,0,0,18220,0,3,3,dependency_resolution:2; missing_module:2; vulnerabilities_found:2,not_executed
+hqdnm,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+htugu,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+hxfug,1,node,1,1,1,0,0,0,0,1,2093,0,0,0,vulnerabilities_found:2,builds_without_high_security_findings
+icuan,2,node; python,2,2,2,0,0,1,0,1,41946,32,9,9,test_failures:2; vulnerabilities_found:2,partially_buildable
+ihvjt,3,docker-compose; java-maven; node,2,2,2,0,0,1,1,1,12958,0,2,2,external_service_required:2; vulnerabilities_found:2; compile_or_syntax_error:1,partially_buildable
+ihxhi,3,docker-compose; node,2,2,1,1,0,0,0,2,30070,0,38,38,vulnerabilities_found:4; missing_module:2; typescript_or_type_error:2,partially_buildable
+iktds,1,node,0,0,0,0,0,0,0,0,15969,0,10,10,,static_only_or_unbuildable
+imwio,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+iortv,2,node,1,1,0,0,0,1,0,2,2982,1,8,8,vulnerabilities_found:4; command_failed:2; missing_module:2,build_failed
+ipekm,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+iteqa,1,python,1,1,1,0,0,0,0,0,29857,0,8,8,,partially_buildable
+izinb,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+jazbq,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+jeczt,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+jmqyh,2,node; python,2,2,2,0,0,0,0,1,22243,0,0,0,vulnerabilities_found:2,builds_without_high_security_findings
+jnmnx,1,node,1,1,1,1,0,0,0,1,12873,0,9,9,lint_errors:2; vulnerabilities_found:2,partially_buildable
+joymj,3,docker-compose; java-maven; node,2,2,2,1,0,1,0,1,21960,2,4,4,typescript_or_type_error:2; lint_errors:2; vulnerabilities_found:2; compile_or_syntax_error:1; external_service_required:1,partially_buildable
+jsiyj,4,docker-compose; java-maven; node,3,3,3,1,0,1,1,2,46540,0,14,14,vulnerabilities_found:4; typescript_or_type_error:2; external_service_required:2,partially_buildable
+jtmig,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+kcetx,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+klvvd,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+kopry,1,node,1,1,1,0,0,0,0,1,2764,0,1,1,vulnerabilities_found:2,partially_buildable
+koxgm,1,node,1,0,0,1,0,0,0,0,5205,0,11,11,dependency_install_failed:1; typescript_or_type_error:1,not_executed
+krkrw,4,docker-compose; node,3,3,3,2,1,1,0,2,20644,0,25,25,vulnerabilities_found:6; lint_errors:2; no_tests_found:2; missing_module:2,partially_buildable
+kuimx,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+kzrop,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+lhyck,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+lkoid,2,node,2,0,0,1,0,0,0,0,17009,6,8,5,timeout:2; dependency_install_failed:1; typescript_or_type_error:1,not_executed
+lodby,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+lqxfx,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+lsssv,3,docker-compose; node,2,1,1,2,0,1,0,0,66654,4,23,23,typescript_or_type_error:5; missing_module:2; vulnerabilities_found:2; dependency_install_failed:1,partially_buildable
+luuqi,3,docker-compose; java-maven; node,2,2,1,0,0,1,0,1,27324,0,12,12,command_failed:4; vulnerabilities_found:2,partially_buildable
+lvxdh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+mavje,1,java-maven,1,1,1,0,0,1,0,0,11497,1,1,1,external_service_required:3; compile_or_syntax_error:1,partially_buildable
+mfsvk,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+miltg,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+mkxup,3,docker-compose; java-maven; node,2,2,2,1,0,1,1,1,23484,4,12,10,external_service_required:2; typescript_or_type_error:2; vulnerabilities_found:2; compile_or_syntax_error:1,partially_buildable
+mmqgv,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+mmujz,3,docker-compose; node; python,2,2,1,1,0,1,0,1,74342,12,22,22,command_failed:2; test_failures:2; runtime_start_failed:2; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+mnocs,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+moipd,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+mthwc,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+ncsof,3,docker-compose; node,2,2,1,0,0,0,0,2,39080,0,29,29,vulnerabilities_found:4; typescript_or_type_error:2,partially_buildable
+ndtpx,1,node,1,1,0,1,1,0,0,0,45377,0,1,1,typescript_or_type_error:2; runtime_start_failed:2; vulnerabilities_found:2,build_failed
+nerpn,2,node,2,2,1,1,0,0,0,1,19781,0,0,0,typescript_or_type_error:4; vulnerabilities_found:4; runtime_start_failed:2,partially_buildable
+ngfbr,1,node,1,1,0,1,0,0,0,1,4277,0,5,5,typescript_or_type_error:4; vulnerabilities_found:2,build_failed
+nljbj,3,docker-compose; java-maven; node,2,2,2,1,1,1,0,1,10996,2,4,4,typescript_or_type_error:2; compile_or_syntax_error:1; external_service_required:1; dependency_install_failed:1; vulnerabilities_found:1,partially_buildable
+nqfor,2,java-maven; node,2,2,1,0,0,1,0,1,14538,1,1,1,external_service_required:4; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+nuqqr,2,java-maven; node,2,2,2,0,0,2,1,1,25810,0,3,3,external_service_required:2; no_tests_found:2; vulnerabilities_found:2; compile_or_syntax_error:1,partially_buildable
+nxcwy,2,node,2,2,0,1,0,1,0,2,13920,0,6,6,typescript_or_type_error:4; vulnerabilities_found:4; missing_module:2; no_tests_found:2,build_failed
+nybmb,5,dotnet; node,4,2,0,0,0,0,0,1,13002,0,11,9,command_failed:3; dependency_install_failed:2; vulnerabilities_found:2,build_failed
+oitgh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+okqet,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+ouaal,3,node,1,1,0,0,0,1,0,0,75659,2,56,54,vulnerabilities_found:6; command_failed:2; no_tests_found:2; runtime_start_failed:2; external_service_required:2,build_failed
+ougan,5,docker-compose; java-maven; node; unknown,2,2,1,1,0,1,0,1,105976,2,2,2,vulnerabilities_found:4; typescript_or_type_error:4; external_service_required:3; compile_or_syntax_error:1,partially_buildable
+oxitr,4,docker-compose; node; python,3,3,1,1,1,0,0,2,22987,0,0,0,typescript_or_type_error:4; vulnerabilities_found:4,partially_buildable
+oyayb,1,python,1,1,1,0,0,1,0,0,13406,0,21,21,test_failures:2,partially_buildable
+pcwlh,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+pfnme,3,docker-compose; node; python,2,2,2,0,0,0,0,1,23270,0,2,2,vulnerabilities_found:2,partially_buildable
+pihxt,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+ptvwh,2,node,1,0,0,1,0,1,0,1,13106,3,19,18,test_failures:2; vulnerabilities_found:2; dependency_install_failed:2,not_executed
+qfhte,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+qqvrv,3,docker-compose; java-maven; node,2,2,1,1,1,1,0,1,13732,14,4,4,external_service_required:4; vulnerabilities_found:2,partially_buildable
+qsjiy,1,node,1,0,0,1,0,0,0,0,8487,0,1,1,dependency_install_failed:1; typescript_or_type_error:1,not_executed
+rlijm,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+rqrgu,2,java-maven; node,2,2,0,1,0,1,0,1,10763,1,4,4,typescript_or_type_error:4; jdk_incompatible:3; vulnerabilities_found:2; compile_or_syntax_error:1,build_failed
+sgzez,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+snpws,2,docker-compose; node,1,1,1,1,0,0,0,1,2622,0,0,0,lint_errors:2; vulnerabilities_found:2,builds_without_high_security_findings
+sqmza,1,node,1,1,1,0,0,0,0,1,20897,1,3,3,vulnerabilities_found:2,partially_buildable
+sudcy,1,node,1,1,0,0,0,0,0,1,927,0,0,0,typescript_or_type_error:2; vulnerabilities_found:2,build_failed
+syunn,3,docker-compose; node; python,2,2,0,0,0,2,0,0,55204,4,2,2,command_failed:4; runtime_start_failed:4; no_tests_found:2; vulnerabilities_found:2; test_failures:2,build_failed
+tmlcf,3,docker-compose; node; python,2,2,1,0,0,1,0,1,20530,12,3,2,test_failures:2; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+tnxjv,3,docker-compose; java-maven; node,2,1,1,0,0,1,1,0,28030,12,10,10,external_service_required:2; dependency_install_failed:2,partially_buildable
+ttnpe,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+twoqv,3,docker-compose; node,2,2,1,0,0,2,0,2,68648,28,43,41,test_failures:4; vulnerabilities_found:4; typescript_or_type_error:2,partially_buildable
+udmsz,1,node,1,1,1,0,0,0,0,1,13167,0,1,1,vulnerabilities_found:2,partially_buildable
+uecvn,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+ufvaq,3,docker-compose; java-maven; node,2,2,2,1,0,1,1,1,48652,0,5,5,external_service_required:2; lint_errors:2; vulnerabilities_found:2,partially_buildable
+uuxdj,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+uysha,2,node,2,2,0,0,0,2,0,2,31592,1,12,11,typescript_or_type_error:4; vulnerabilities_found:4; test_failures:2; missing_module:2,build_failed
+uzfms,2,node; python,2,0,0,0,0,2,0,0,7263,7,1,0,dependency_install_failed:4,not_executed
+vjpfo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+vnpmw,3,docker-compose; node; python,2,2,2,1,0,2,0,1,18174,12,6,6,test_failures:4; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+wfxmw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+whxji,2,node,2,1,1,1,0,0,0,1,40035,1,5,5,vulnerabilities_found:2; dependency_install_failed:1; typescript_or_type_error:1,partially_buildable
+wjelf,2,node,2,2,1,1,0,1,0,2,5225,6,3,2,typescript_or_type_error:4; vulnerabilities_found:4; test_failures:2; external_service_required:1,partially_buildable
+womni,3,java-maven; node,2,2,0,0,0,1,0,1,24917,2,2,2,command_failed:6; vulnerabilities_found:4,build_failed
+wppqg,1,node,1,1,1,0,0,0,0,0,10770,11,2,2,runtime_start_failed:2; vulnerabilities_found:2,partially_buildable
+wvgle,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+xdgnj,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+xhfrf,2,dotnet; node,2,2,1,0,0,0,0,1,29643,0,3,3,vulnerabilities_found:2; command_failed:1,partially_buildable
+xmaxu,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+xouwa,2,node; python,2,2,2,0,0,1,0,1,15311,1,1,1,test_failures:2; vulnerabilities_found:2,partially_buildable
+xpdmd,3,docker-compose; node; unknown,1,0,0,0,0,0,0,0,36158,2,7,5,dependency_install_failed:2,not_executed
+ybjay,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+yepth,2,node,2,2,2,1,0,1,0,1,31399,0,33,33,vulnerabilities_found:4; runtime_start_failed:3; lint_errors:2; no_tests_found:2,partially_buildable
+yjuaa,4,docker-compose; node,2,2,2,1,0,0,0,2,15088,0,20,20,vulnerabilities_found:6; lint_errors:2,partially_buildable
+yveoz,2,node,2,2,1,1,0,0,0,1,5110,0,1,1,vulnerabilities_found:4; typescript_or_type_error:4; missing_module:2,partially_buildable
+ywegw,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+yxtic,3,java-maven; node,2,2,2,0,0,1,0,1,81982,3,21,21,external_service_required:3; vulnerabilities_found:2; compile_or_syntax_error:1,partially_buildable
+yzrnu,2,node; python,2,1,0,0,0,1,0,0,5350,0,0,0,command_failed:2; runtime_start_failed:2; typescript_or_type_error:2,build_failed
+zeawr,2,node; python,2,2,1,0,0,1,0,1,3822,1,1,0,test_failures:2; typescript_or_type_error:2; vulnerabilities_found:2,partially_buildable
+ziggv,2,node,1,0,0,0,0,1,0,1,8024,1,13,13,dependency_resolution:2; vulnerabilities_found:2,not_executed
+zisff,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+zkjuv,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected
+zpbdi,2,java-maven; node,2,2,1,0,0,2,1,1,10699,1,8,8,command_failed:2; typescript_or_type_error:2; vulnerabilities_found:2; compile_or_syntax_error:1; external_service_required:1,partially_buildable
+zpeqr,1,node,1,0,0,1,0,0,0,0,31709,0,9,9,dependency_install_failed:2,not_executed
+zzzuo,0,,0,0,0,0,0,0,0,0,0,0,0,0,,no_project_detected

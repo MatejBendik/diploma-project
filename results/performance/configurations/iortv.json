@@ -1,0 +1,9 @@
+{
+  "student_id": "iortv",
+  "unit_id": "iortv-02-sis-frontend-clean_backend",
+  "scenario_id": "",
+  "source": "anonymized_repos/iortv/artifacts/sis-frontend-clean/backend",
+  "assessment": "no_suitable_scenario",
+  "reason": "Reviewed src/index.js and routes: authentication, announcements, exams and grades; no course catalog or timetable read operation. Shared scenario unavailable without scope or application changes.",
+  "assessment_method": "source_and_documentation_review; no benchmark attempted"
+}

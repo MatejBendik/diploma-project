@@ -1,0 +1,77 @@
+{
+  "student_id": "mkxup",
+  "unit_id": "mkxup-02-code_ais-backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/mkxup/artifacts/code/ais-backend",
+  "port": 8080,
+  "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B -DskipTests package\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar /app/app.jar\n",
+  "start": "exec java -jar /app/app.jar",
+  "environment": {
+    "SERVER_PORT": "8080",
+    "SPRING_SQL_INIT_MODE": "always",
+    "SPRING_SQL_INIT_DATA_LOCATIONS": "file:/experiment-seeds/mkxup.sql",
+    "SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION": "true",
+    "SPRING_DATASOURCE_URL": "jdbc:h2:mem:psi;DB_CLOSE_DELAY=-1"
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {
+        "email": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "credits"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "H2 resources included in backend. 10 measured students plus one auxiliary student are required to suppress delivered automatic 200-student seeder (count > 10 gate). 50 synthetic courses. Delivered rate limiting unchanged."
+}

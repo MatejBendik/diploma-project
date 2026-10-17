@@ -1,0 +1,116 @@
+student_id,unit_id,project_root,plugin_id,alert_name,risk_code,risk_description,confidence,instance_count,cwe_id,wasc_id
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,3,693,15
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,10020,Missing Anti-clickjacking Header,2,Medium (Medium),2,3,1021,15
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,90004,Cross-Origin-Embedder-Policy Header Missing or Invalid,1,Low (Medium),2,3,693,14
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,90004,Cross-Origin-Opener-Policy Header Missing or Invalid,1,Low (Medium),2,3,693,14
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,90004,Cross-Origin-Resource-Policy Header Missing or Invalid,1,Low (Medium),2,3,693,14
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,3,693,15
+aejxc,aejxc-02-frontend,anonymized_repos/aejxc/artifacts/frontend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,1,693,15
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,4,264,14
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10020,Missing Anti-clickjacking Header,2,Medium (Medium),2,1,1021,15
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,90004,Cross-Origin-Embedder-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,90004,Cross-Origin-Opener-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,5,497,13
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10096,Timestamp Disclosure - Unix,1,Low (Low),1,1,497,13
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,5,693,15
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10027,Information Disclosure - Suspicious Comments,0,Informational (Medium),2,13,615,13
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10109,Modern Web Application,0,Informational (Medium),2,1,-1,-1
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+dchho,dchho-03-Frontend,anonymized_repos/dchho/artifacts/Frontend,10049,Storable but Non-Cacheable Content,0,Informational (Medium),2,4,524,13
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,3,693,15
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,1,693,15
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,5,264,14
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10020,Missing Anti-clickjacking Header,2,Medium (Medium),2,1,1021,15
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,90004,Cross-Origin-Embedder-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,90004,Cross-Origin-Opener-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10063,Permissions Policy Header Not Set,1,Low (Medium),2,5,693,15
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,5,497,13
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10096,Timestamp Disclosure - Unix,1,Low (Low),1,2,497,13
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,3,693,15
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10027,Information Disclosure - Suspicious Comments,0,Informational (Medium),2,15,615,13
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10109,Modern Web Application,0,Informational (Medium),2,1,-1,-1
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10049,Storable and Cacheable Content,0,Informational (Medium),2,5,524,13
+fmalk,fmalk-01-root,anonymized_repos/fmalk/artifacts,10049,Storable but Non-Cacheable Content,0,Informational (Medium),2,1,524,13
+fxlou,fxlou-01-MAIS,anonymized_repos/fxlou/artifacts/MAIS,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,2,693,15
+fxlou,fxlou-01-MAIS,anonymized_repos/fxlou/artifacts/MAIS,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,3,264,14
+fxlou,fxlou-01-MAIS,anonymized_repos/fxlou/artifacts/MAIS,10063,Permissions Policy Header Not Set,1,Low (Medium),2,2,693,15
+fxlou,fxlou-01-MAIS,anonymized_repos/fxlou/artifacts/MAIS,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+fxlou,fxlou-01-MAIS,anonymized_repos/fxlou/artifacts/MAIS,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,1,693,15
+fxlou,fxlou-01-MAIS,anonymized_repos/fxlou/artifacts/MAIS,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+gvrnb,gvrnb-02-backend,anonymized_repos/gvrnb/artifacts/backend,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,3,693,15
+gvrnb,gvrnb-02-backend,anonymized_repos/gvrnb/artifacts/backend,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,3,264,14
+gvrnb,gvrnb-02-backend,anonymized_repos/gvrnb/artifacts/backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+gvrnb,gvrnb-02-backend,anonymized_repos/gvrnb/artifacts/backend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+gvrnb,gvrnb-02-backend,anonymized_repos/gvrnb/artifacts/backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+hmdbd,hmdbd-02-backend,anonymized_repos/hmdbd/artifacts/backend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+hmdbd,hmdbd-02-backend,anonymized_repos/hmdbd/artifacts/backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+ihvjt,ihvjt-02-ais-tuke_ais-tuke-backend,anonymized_repos/ihvjt/artifacts/ais-tuke/ais-tuke-backend,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,2,693,15
+ihvjt,ihvjt-02-ais-tuke_ais-tuke-backend,anonymized_repos/ihvjt/artifacts/ais-tuke/ais-tuke-backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+ihvjt,ihvjt-02-ais-tuke_ais-tuke-backend,anonymized_repos/ihvjt/artifacts/ais-tuke/ais-tuke-backend,10049,Non-Storable Content,0,Informational (Medium),2,3,524,13
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,1,693,15
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,1,693,15
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,2,264,14
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,90004,Cross-Origin-Embedder-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,90004,Cross-Origin-Opener-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,5,497,13
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10096,Timestamp Disclosure - Unix,1,Low (Low),1,1,497,13
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,5,693,15
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10027,Information Disclosure - Suspicious Comments,0,Informational (Medium),2,12,615,13
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10109,Modern Web Application,0,Informational (Medium),2,1,-1,-1
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+iortv,iortv-01-sis-frontend-clean,anonymized_repos/iortv/artifacts/sis-frontend-clean,10049,Storable but Non-Cacheable Content,0,Informational (Medium),2,4,524,13
+iortv,iortv-02-sis-frontend-clean_backend,anonymized_repos/iortv/artifacts/sis-frontend-clean/backend,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,3,693,15
+iortv,iortv-02-sis-frontend-clean_backend,anonymized_repos/iortv/artifacts/sis-frontend-clean/backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+iortv,iortv-02-sis-frontend-clean_backend,anonymized_repos/iortv/artifacts/sis-frontend-clean/backend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+iortv,iortv-02-sis-frontend-clean_backend,anonymized_repos/iortv/artifacts/sis-frontend-clean/backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+mkxup,mkxup-02-code_ais-backend,anonymized_repos/mkxup/artifacts/code/ais-backend,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,1,693,15
+mkxup,mkxup-02-code_ais-backend,anonymized_repos/mkxup/artifacts/code/ais-backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+mkxup,mkxup-02-code_ais-backend,anonymized_repos/mkxup/artifacts/code/ais-backend,10049,Non-Storable Content,0,Informational (Medium),2,3,524,13
+ncsof,ncsof-02-ais-tuke_backend,anonymized_repos/ncsof/artifacts/ais-tuke/backend,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,3,693,15
+ncsof,ncsof-02-ais-tuke_backend,anonymized_repos/ncsof/artifacts/ais-tuke/backend,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,3,264,14
+ncsof,ncsof-02-ais-tuke_backend,anonymized_repos/ncsof/artifacts/ais-tuke/backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+ncsof,ncsof-02-ais-tuke_backend,anonymized_repos/ncsof/artifacts/ais-tuke/backend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+ncsof,ncsof-02-ais-tuke_backend,anonymized_repos/ncsof/artifacts/ais-tuke/backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+nybmb,nybmb-01-root,anonymized_repos/nybmb/artifacts,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,3,264,14
+nybmb,nybmb-01-root,anonymized_repos/nybmb/artifacts,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+nybmb,nybmb-03-backend_aspnet,anonymized_repos/nybmb/artifacts/backend/aspnet,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,3,264,14
+nybmb,nybmb-03-backend_aspnet,anonymized_repos/nybmb/artifacts/backend/aspnet,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+nybmb,nybmb-05-backend_aspnet_Mais.Web,anonymized_repos/nybmb/artifacts/backend/aspnet/Mais.Web,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,1,264,14
+nybmb,nybmb-05-backend_aspnet_Mais.Web,anonymized_repos/nybmb/artifacts/backend/aspnet/Mais.Web,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+ptvwh,ptvwh-01-projekt_backend,anonymized_repos/ptvwh/artifacts/projekt/backend,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,3,693,15
+ptvwh,ptvwh-01-projekt_backend,anonymized_repos/ptvwh/artifacts/projekt/backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+ptvwh,ptvwh-01-projekt_backend,anonymized_repos/ptvwh/artifacts/projekt/backend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+ptvwh,ptvwh-01-projekt_backend,anonymized_repos/ptvwh/artifacts/projekt/backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,1,693,15
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,10020,Missing Anti-clickjacking Header,2,Medium (Medium),2,1,1021,15
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,90004,Cross-Origin-Embedder-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,90004,Cross-Origin-Opener-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,90004,Cross-Origin-Resource-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,10063,Permissions Policy Header Not Set,1,Low (Medium),2,1,693,15
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,1,693,15
+xhfrf,xhfrf-02-Server_Mais,anonymized_repos/xhfrf/artifacts/Server/Mais,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+yjuaa,yjuaa-02-ais_backend,anonymized_repos/yjuaa/artifacts/ais/backend,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,1,264,14
+yjuaa,yjuaa-02-ais_backend,anonymized_repos/yjuaa/artifacts/ais/backend,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,3,497,13
+yjuaa,yjuaa-02-ais_backend,anonymized_repos/yjuaa/artifacts/ais/backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+ziggv,ziggv-02-mais_backend,anonymized_repos/ziggv/artifacts/mais_backend,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,3,693,15
+ziggv,ziggv-02-mais_backend,anonymized_repos/ziggv/artifacts/mais_backend,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+ziggv,ziggv-02-mais_backend,anonymized_repos/ziggv/artifacts/mais_backend,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10055,CSP: Failure to Define Directive with No Fallback,2,Medium (High),3,1,693,15
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10038,Content Security Policy (CSP) Header Not Set,2,Medium (High),3,1,693,15
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10098,Cross-Domain Misconfiguration,2,Medium (Medium),2,2,264,14
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10020,Missing Anti-clickjacking Header,2,Medium (Medium),2,1,1021,15
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,90004,Cross-Origin-Embedder-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,90004,Cross-Origin-Opener-Policy Header Missing or Invalid,1,Low (Medium),2,1,693,14
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10063,Permissions Policy Header Not Set,1,Low (Medium),2,3,693,15
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10037,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",1,Low (Medium),2,5,497,13
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10096,Timestamp Disclosure - Unix,1,Low (Low),1,3,497,13
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10021,X-Content-Type-Options Header Missing,1,Low (Medium),2,5,693,15
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10027,Information Disclosure - Suspicious Comments,0,Informational (Medium),2,16,615,13
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10109,Modern Web Application,0,Informational (Medium),2,1,-1,-1
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10049,Storable and Cacheable Content,0,Informational (Medium),2,3,524,13
+zpbdi,zpbdi-01-mais-asi,anonymized_repos/zpbdi/artifacts/mais-asi,10049,Storable but Non-Cacheable Content,0,Informational (Medium),2,4,524,13

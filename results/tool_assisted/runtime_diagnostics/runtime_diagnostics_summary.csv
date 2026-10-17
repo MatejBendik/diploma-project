@@ -1,0 +1,16 @@
+ecosystem,runtime_status,diagnostic_category,diagnostic_label,count
+dotnet,failed,database_or_persistence_startup_error,Databáza / perzistencia pri štarte,2
+dotnet,failed,missing_environment_or_secret,Chýbajúca konfigurácia alebo secret,2
+dotnet,http_reachable,runtime_http_reachable,HTTP dostupné,4
+java-maven,http_reachable,runtime_http_reachable,HTTP dostupné,2
+java-maven,launch_process_missing,missing_default_launch_process,Chýba predvolený launch proces,2
+java-maven,process_alive_http_unreachable,probe_port_mismatch,Sonda minula reálny port,1
+java-maven,process_alive_http_unreachable,process_alive_http_unknown,"Proces beží, HTTP príčina nejasná",13
+node,failed,database_or_persistence_startup_error,Databáza / perzistencia pri štarte,5
+node,failed,module_import_error,Chýbajúci modul / import,5
+node,failed,other,Iné / nerozpoznané,9
+node,http_reachable,runtime_http_reachable,HTTP dostupné,13
+node,launch_process_missing,missing_default_launch_process,Chýba predvolený launch proces,39
+node,process_alive_http_unreachable,probe_port_mismatch,Sonda minula reálny port,1
+node,process_alive_http_unreachable,process_alive_http_unknown,"Proces beží, HTTP príčina nejasná",3
+python,failed,graceful_exit_without_server,Proces skončil úspešne bez servera,19

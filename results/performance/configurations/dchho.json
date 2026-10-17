@@ -1,0 +1,107 @@
+{
+  "student_id": "dchho",
+  "unit_id": "dchho-02-Backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/dchho/artifacts/Backend",
+  "port": 8080,
+  "dockerfile": "FROM maven:3.9-eclipse-temurin-17 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B -DskipTests package\nFROM eclipse-temurin:17-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar /app/app.jar\n",
+  "start": "exec java -jar /app/app.jar",
+  "environment": {
+    "SERVER_PORT": "8080",
+    "SPRING_DATASOURCE_URL": "jdbc:postgresql://database:5432/psi",
+    "SPRING_DATASOURCE_USERNAME": "psi",
+    "SPRING_DATASOURCE_PASSWORD": "psi-test"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "accessToken",
+    "users": [
+      {
+        "email": "student1@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student2@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student3@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student4@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student5@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student6@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student7@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student8@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student9@psi.invalid",
+        "password": "PSI-test-2026"
+      },
+      {
+        "email": "student10@psi.invalid",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "courseCode",
+      "title"
+    ],
+    "marker_field": "courseCode",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Hibernate initializes delivered schema and demo data; synthetic SQL fixture then replaces users and courses. Auxiliary tables may retain demo rows, not included in selected read scenario.",
+  "post_ready": [
+    {
+      "role": "database",
+      "command": [
+        "psql",
+        "-U",
+        "psi",
+        "-d",
+        "psi",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-f",
+        "/experiment-seeds/dchho.sql"
+      ]
+    }
+  ]
+}

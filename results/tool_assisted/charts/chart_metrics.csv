@@ -1,0 +1,71 @@
+chart,category,series,value,denominator,percent
+funnel,Projektové jednotky,count,237,237,100.0
+funnel,Podporovaný produkčný builder,count,198,237,83.54430379746836
+funnel,OCI obraz vytvorený,count,120,237,50.63291139240506
+funnel,Runtime proces spustený,count,79,237,33.33333333333333
+funnel,HTTP dostupné,count,19,237,8.016877637130802
+funnel,ZAP Baseline dokončený,count,19,237,8.016877637130802
+build_by_ecosystem,node,success,75,142,52.816901408450704
+build_by_ecosystem,node,failed,67,142,47.183098591549296
+build_by_ecosystem,node,not_run,0,142,0.0
+build_by_ecosystem,docker-compose,success,0,37,0.0
+build_by_ecosystem,docker-compose,failed,0,37,0.0
+build_by_ecosystem,docker-compose,not_run,37,37,100.0
+build_by_ecosystem,python,success,19,23,82.6086956521739
+build_by_ecosystem,python,failed,4,23,17.391304347826086
+build_by_ecosystem,python,not_run,0,23,0.0
+build_by_ecosystem,java-maven,success,18,22,81.81818181818183
+build_by_ecosystem,java-maven,failed,4,22,18.181818181818183
+build_by_ecosystem,java-maven,not_run,0,22,0.0
+build_by_ecosystem,dotnet,success,8,11,72.72727272727273
+build_by_ecosystem,dotnet,failed,3,11,27.27272727272727
+build_by_ecosystem,dotnet,not_run,0,11,0.0
+build_by_ecosystem,unknown,success,0,2,0.0
+build_by_ecosystem,unknown,failed,0,2,0.0
+build_by_ecosystem,unknown,not_run,2,2,100.0
+runtime_by_ecosystem,node,failed,19,75,25.333333333333336
+runtime_by_ecosystem,node,launch_process_missing,39,75,52.0
+runtime_by_ecosystem,node,process_alive_http_unreachable,4,75,5.333333333333334
+runtime_by_ecosystem,node,http_reachable,13,75,17.333333333333336
+runtime_by_ecosystem,python,failed,19,19,100.0
+runtime_by_ecosystem,python,launch_process_missing,0,19,0.0
+runtime_by_ecosystem,python,process_alive_http_unreachable,0,19,0.0
+runtime_by_ecosystem,python,http_reachable,0,19,0.0
+runtime_by_ecosystem,java-maven,failed,0,18,0.0
+runtime_by_ecosystem,java-maven,launch_process_missing,2,18,11.11111111111111
+runtime_by_ecosystem,java-maven,process_alive_http_unreachable,14,18,77.77777777777779
+runtime_by_ecosystem,java-maven,http_reachable,2,18,11.11111111111111
+runtime_by_ecosystem,dotnet,failed,4,8,50.0
+runtime_by_ecosystem,dotnet,launch_process_missing,0,8,0.0
+runtime_by_ecosystem,dotnet,process_alive_http_unreachable,0,8,0.0
+runtime_by_ecosystem,dotnet,http_reachable,4,8,50.0
+matrix_vs_tool,node,docker_matrix,64,142,45.07042253521127
+matrix_vs_tool,node,production_tool,75,142,52.816901408450704
+matrix_vs_tool,python,docker_matrix,13,23,56.52173913043478
+matrix_vs_tool,python,production_tool,19,23,82.6086956521739
+matrix_vs_tool,java-maven,docker_matrix,18,22,81.81818181818183
+matrix_vs_tool,java-maven,production_tool,18,22,81.81818181818183
+matrix_vs_tool,dotnet,docker_matrix,0,11,0.0
+matrix_vs_tool,dotnet,production_tool,8,11,72.72727272727273
+median_build_duration,node,success,146.321,75,
+median_build_duration,node,failed,122.647,67,
+median_build_duration,python,success,159.262,19,
+median_build_duration,python,failed,119.133,4,
+median_build_duration,java-maven,success,235.4755,18,
+median_build_duration,java-maven,failed,105.35249999999999,4,
+median_build_duration,dotnet,success,25.717,8,
+median_build_duration,dotnet,failed,1.355,3,
+zap_risk,High,alerts,0,115,0.0
+zap_risk,Medium,alerts,33,115,28.695652173913043
+zap_risk,Low,alerts,51,115,44.34782608695652
+zap_risk,Informational,alerts,31,115,26.956521739130434
+zap_alert_type,Storable and Cacheable Content,applications,17,19,89.47368421052632
+zap_alert_type,Permissions Policy Header Not Set,applications,14,19,73.68421052631578
+zap_alert_type,"Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",applications,12,19,63.1578947368421
+zap_alert_type,Cross-Domain Misconfiguration,applications,11,19,57.89473684210527
+zap_alert_type,CSP: Failure to Define Directive with No Fallback,applications,9,19,47.368421052631575
+zap_alert_type,Content Security Policy (CSP) Header Not Set,applications,8,19,42.10526315789473
+zap_alert_type,X-Content-Type-Options Header Missing,applications,7,19,36.84210526315789
+zap_alert_type,Cross-Origin-Embedder-Policy Header Missing or Invalid,applications,6,19,31.57894736842105
+zap_alert_type,Cross-Origin-Opener-Policy Header Missing or Invalid,applications,6,19,31.57894736842105
+zap_alert_type,Missing Anti-clickjacking Header,applications,5,19,26.31578947368421

@@ -1,0 +1,9 @@
+{
+  "student_id": "xhfrf",
+  "unit_id": "xhfrf-02-Server_Mais",
+  "scenario_id": "",
+  "source": "anonymized_repos/xhfrf/artifacts/Server/Mais",
+  "assessment": "missing_configuration",
+  "reason": "Controllers/AuthController.cs and RequireSupabaseUserAttribute require a real Supabase GoTrue/PostgREST service. PostgreSQL alone cannot supply authentication; complete local Supabase setup is outside the 30-minute preparation adapter.",
+  "assessment_method": "source_and_documentation_review; no benchmark attempted"
+}

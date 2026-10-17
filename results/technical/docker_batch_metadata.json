@@ -1,0 +1,1128 @@
+{
+  "selected_students": [
+    "aaagw",
+    "aejxc",
+    "agjdy",
+    "ahujk",
+    "apzpq",
+    "awjso",
+    "bfmth",
+    "bjblc",
+    "blvvf",
+    "bmppf",
+    "bseru",
+    "ceval",
+    "cevll",
+    "cgcqo",
+    "cgelk",
+    "cjgva",
+    "ckbfi",
+    "ckbyz",
+    "clfnk",
+    "clovn",
+    "cmkmy",
+    "csgyn",
+    "cuqve",
+    "dchho",
+    "dlpzo",
+    "dmjmv",
+    "dmtkz",
+    "enskr",
+    "erhwi",
+    "evjii",
+    "eyqio",
+    "fcmjm",
+    "fmalk",
+    "fqmux",
+    "fvomf",
+    "fxlou",
+    "fxuuw",
+    "gczuo",
+    "gjswe",
+    "goxhb",
+    "gpwdw",
+    "gvrnb",
+    "gxuli",
+    "gzqal",
+    "hbmhy",
+    "hddsp",
+    "hgjkg",
+    "hjcjh",
+    "hllit",
+    "hmdbd",
+    "hneqp",
+    "hqdnm",
+    "htugu",
+    "hxfug",
+    "icuan",
+    "ihvjt",
+    "ihxhi",
+    "iktds",
+    "imwio",
+    "iortv",
+    "ipekm",
+    "iteqa",
+    "izinb",
+    "jazbq",
+    "jeczt",
+    "jmqyh",
+    "jnmnx",
+    "joymj",
+    "jsiyj",
+    "jtmig",
+    "kcetx",
+    "klvvd",
+    "kopry",
+    "koxgm",
+    "krkrw",
+    "kuimx",
+    "kzrop",
+    "lhyck",
+    "lkoid",
+    "lodby",
+    "lqxfx",
+    "lsssv",
+    "luuqi",
+    "lvxdh",
+    "mavje",
+    "mfsvk",
+    "miltg",
+    "mkxup",
+    "mmqgv",
+    "mmujz",
+    "mnocs",
+    "moipd",
+    "mthwc",
+    "ncsof",
+    "ndtpx",
+    "nerpn",
+    "ngfbr",
+    "nljbj",
+    "nqfor",
+    "nuqqr",
+    "nxcwy",
+    "nybmb",
+    "oitgh",
+    "okqet",
+    "ouaal",
+    "ougan",
+    "oxitr",
+    "oyayb",
+    "pcwlh",
+    "pfnme",
+    "pihxt",
+    "ptvwh",
+    "qfhte",
+    "qqvrv",
+    "qsjiy",
+    "rlijm",
+    "rqrgu",
+    "sgzez",
+    "snpws",
+    "sqmza",
+    "sudcy",
+    "syunn",
+    "tmlcf",
+    "tnxjv",
+    "ttnpe",
+    "twoqv",
+    "udmsz",
+    "uecvn",
+    "ufvaq",
+    "uuxdj",
+    "uysha",
+    "uzfms",
+    "vjpfo",
+    "vnpmw",
+    "wfxmw",
+    "whxji",
+    "wjelf",
+    "womni",
+    "wppqg",
+    "wvgle",
+    "xdgnj",
+    "xhfrf",
+    "xmaxu",
+    "xouwa",
+    "xpdmd",
+    "ybjay",
+    "yepth",
+    "yjuaa",
+    "yveoz",
+    "ywegw",
+    "yxtic",
+    "yzrnu",
+    "zeawr",
+    "ziggv",
+    "zisff",
+    "zkjuv",
+    "zpbdi",
+    "zpeqr",
+    "zzzuo"
+  ],
+  "students": [
+    {
+      "student_id": "aaagw",
+      "status": "completed",
+      "duration_seconds": 4.205,
+      "unit_count": 1
+    },
+    {
+      "student_id": "aejxc",
+      "status": "completed",
+      "duration_seconds": 145.197,
+      "unit_count": 2
+    },
+    {
+      "student_id": "agjdy",
+      "status": "completed",
+      "duration_seconds": 0.331,
+      "unit_count": 0
+    },
+    {
+      "student_id": "ahujk",
+      "status": "completed",
+      "duration_seconds": 361.284,
+      "unit_count": 3
+    },
+    {
+      "student_id": "apzpq",
+      "status": "completed",
+      "duration_seconds": 115.726,
+      "unit_count": 2
+    },
+    {
+      "student_id": "awjso",
+      "status": "completed",
+      "duration_seconds": 321.517,
+      "unit_count": 2
+    },
+    {
+      "student_id": "bfmth",
+      "status": "completed",
+      "duration_seconds": 92.684,
+      "unit_count": 2
+    },
+    {
+      "student_id": "bjblc",
+      "status": "completed",
+      "duration_seconds": 0.385,
+      "unit_count": 0
+    },
+    {
+      "student_id": "blvvf",
+      "status": "completed",
+      "duration_seconds": 78.577,
+      "unit_count": 2
+    },
+    {
+      "student_id": "bmppf",
+      "status": "completed",
+      "duration_seconds": 83.782,
+      "unit_count": 3
+    },
+    {
+      "student_id": "bseru",
+      "status": "completed",
+      "duration_seconds": 236.639,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ceval",
+      "status": "completed",
+      "duration_seconds": 194.035,
+      "unit_count": 3
+    },
+    {
+      "student_id": "cevll",
+      "status": "completed",
+      "duration_seconds": 209.231,
+      "unit_count": 3
+    },
+    {
+      "student_id": "cgcqo",
+      "status": "completed",
+      "duration_seconds": 381.843,
+      "unit_count": 2
+    },
+    {
+      "student_id": "cgelk",
+      "status": "completed",
+      "duration_seconds": 279.911,
+      "unit_count": 5
+    },
+    {
+      "student_id": "cjgva",
+      "status": "completed",
+      "duration_seconds": 292.84,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ckbfi",
+      "status": "completed",
+      "duration_seconds": 0.299,
+      "unit_count": 0
+    },
+    {
+      "student_id": "ckbyz",
+      "status": "completed",
+      "duration_seconds": 0.232,
+      "unit_count": 0
+    },
+    {
+      "student_id": "clfnk",
+      "status": "completed",
+      "duration_seconds": 0.308,
+      "unit_count": 0
+    },
+    {
+      "student_id": "clovn",
+      "status": "completed",
+      "duration_seconds": 0.242,
+      "unit_count": 0
+    },
+    {
+      "student_id": "cmkmy",
+      "status": "completed",
+      "duration_seconds": 104.031,
+      "unit_count": 1
+    },
+    {
+      "student_id": "csgyn",
+      "status": "completed",
+      "duration_seconds": 0.446,
+      "unit_count": 0
+    },
+    {
+      "student_id": "cuqve",
+      "status": "completed",
+      "duration_seconds": 378.471,
+      "unit_count": 3
+    },
+    {
+      "student_id": "dchho",
+      "status": "completed",
+      "duration_seconds": 365.182,
+      "unit_count": 3
+    },
+    {
+      "student_id": "dlpzo",
+      "status": "completed",
+      "duration_seconds": 0.673,
+      "unit_count": 0
+    },
+    {
+      "student_id": "dmjmv",
+      "status": "completed",
+      "duration_seconds": 73.765,
+      "unit_count": 1
+    },
+    {
+      "student_id": "dmtkz",
+      "status": "completed",
+      "duration_seconds": 295.352,
+      "unit_count": 3
+    },
+    {
+      "student_id": "enskr",
+      "status": "completed",
+      "duration_seconds": 122.632,
+      "unit_count": 2
+    },
+    {
+      "student_id": "erhwi",
+      "status": "completed",
+      "duration_seconds": 50.636,
+      "unit_count": 2
+    },
+    {
+      "student_id": "evjii",
+      "status": "completed",
+      "duration_seconds": 1237.713,
+      "unit_count": 3
+    },
+    {
+      "student_id": "eyqio",
+      "status": "completed",
+      "duration_seconds": 209.129,
+      "unit_count": 3
+    },
+    {
+      "student_id": "fcmjm",
+      "status": "completed",
+      "duration_seconds": 47.818,
+      "unit_count": 2
+    },
+    {
+      "student_id": "fmalk",
+      "status": "completed",
+      "duration_seconds": 273.545,
+      "unit_count": 2
+    },
+    {
+      "student_id": "fqmux",
+      "status": "completed",
+      "duration_seconds": 73.026,
+      "unit_count": 1
+    },
+    {
+      "student_id": "fvomf",
+      "status": "completed",
+      "duration_seconds": 261.844,
+      "unit_count": 2
+    },
+    {
+      "student_id": "fxlou",
+      "status": "completed",
+      "duration_seconds": 204.408,
+      "unit_count": 3
+    },
+    {
+      "student_id": "fxuuw",
+      "status": "completed",
+      "duration_seconds": 0.382,
+      "unit_count": 0
+    },
+    {
+      "student_id": "gczuo",
+      "status": "completed",
+      "duration_seconds": 0.314,
+      "unit_count": 0
+    },
+    {
+      "student_id": "gjswe",
+      "status": "completed",
+      "duration_seconds": 66.111,
+      "unit_count": 3
+    },
+    {
+      "student_id": "goxhb",
+      "status": "completed",
+      "duration_seconds": 0.397,
+      "unit_count": 0
+    },
+    {
+      "student_id": "gpwdw",
+      "status": "completed",
+      "duration_seconds": 0.535,
+      "unit_count": 0
+    },
+    {
+      "student_id": "gvrnb",
+      "status": "completed",
+      "duration_seconds": 48.825,
+      "unit_count": 2
+    },
+    {
+      "student_id": "gxuli",
+      "status": "completed",
+      "duration_seconds": 125.63,
+      "unit_count": 3
+    },
+    {
+      "student_id": "gzqal",
+      "status": "completed",
+      "duration_seconds": 0.314,
+      "unit_count": 0
+    },
+    {
+      "student_id": "hbmhy",
+      "status": "completed",
+      "duration_seconds": 0.253,
+      "unit_count": 0
+    },
+    {
+      "student_id": "hddsp",
+      "status": "completed",
+      "duration_seconds": 0.308,
+      "unit_count": 0
+    },
+    {
+      "student_id": "hgjkg",
+      "status": "completed",
+      "duration_seconds": 285.132,
+      "unit_count": 4
+    },
+    {
+      "student_id": "hjcjh",
+      "status": "completed",
+      "duration_seconds": 0.456,
+      "unit_count": 0
+    },
+    {
+      "student_id": "hllit",
+      "status": "completed",
+      "duration_seconds": 130.588,
+      "unit_count": 2
+    },
+    {
+      "student_id": "hmdbd",
+      "status": "completed",
+      "duration_seconds": 204.831,
+      "unit_count": 3
+    },
+    {
+      "student_id": "hneqp",
+      "status": "completed",
+      "duration_seconds": 44.445,
+      "unit_count": 2
+    },
+    {
+      "student_id": "hqdnm",
+      "status": "completed",
+      "duration_seconds": 0.461,
+      "unit_count": 0
+    },
+    {
+      "student_id": "htugu",
+      "status": "completed",
+      "duration_seconds": 0.516,
+      "unit_count": 0
+    },
+    {
+      "student_id": "hxfug",
+      "status": "completed",
+      "duration_seconds": 60.647,
+      "unit_count": 1
+    },
+    {
+      "student_id": "icuan",
+      "status": "completed",
+      "duration_seconds": 140.482,
+      "unit_count": 2
+    },
+    {
+      "student_id": "ihvjt",
+      "status": "completed",
+      "duration_seconds": 199.357,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ihxhi",
+      "status": "completed",
+      "duration_seconds": 256.404,
+      "unit_count": 3
+    },
+    {
+      "student_id": "iktds",
+      "status": "completed",
+      "duration_seconds": 38.446,
+      "unit_count": 1
+    },
+    {
+      "student_id": "imwio",
+      "status": "completed",
+      "duration_seconds": 0.386,
+      "unit_count": 0
+    },
+    {
+      "student_id": "iortv",
+      "status": "completed",
+      "duration_seconds": 299.046,
+      "unit_count": 2
+    },
+    {
+      "student_id": "ipekm",
+      "status": "completed",
+      "duration_seconds": 0.638,
+      "unit_count": 0
+    },
+    {
+      "student_id": "iteqa",
+      "status": "completed",
+      "duration_seconds": 29.169,
+      "unit_count": 1
+    },
+    {
+      "student_id": "izinb",
+      "status": "completed",
+      "duration_seconds": 0.4,
+      "unit_count": 0
+    },
+    {
+      "student_id": "jazbq",
+      "status": "completed",
+      "duration_seconds": 0.373,
+      "unit_count": 0
+    },
+    {
+      "student_id": "jeczt",
+      "status": "completed",
+      "duration_seconds": 0.478,
+      "unit_count": 0
+    },
+    {
+      "student_id": "jmqyh",
+      "status": "completed",
+      "duration_seconds": 118.675,
+      "unit_count": 2
+    },
+    {
+      "student_id": "jnmnx",
+      "status": "completed",
+      "duration_seconds": 234.88,
+      "unit_count": 1
+    },
+    {
+      "student_id": "joymj",
+      "status": "completed",
+      "duration_seconds": 318.058,
+      "unit_count": 3
+    },
+    {
+      "student_id": "jsiyj",
+      "status": "completed",
+      "duration_seconds": 312.954,
+      "unit_count": 4
+    },
+    {
+      "student_id": "jtmig",
+      "status": "completed",
+      "duration_seconds": 0.391,
+      "unit_count": 0
+    },
+    {
+      "student_id": "kcetx",
+      "status": "completed",
+      "duration_seconds": 0.358,
+      "unit_count": 0
+    },
+    {
+      "student_id": "klvvd",
+      "status": "completed",
+      "duration_seconds": 0.356,
+      "unit_count": 0
+    },
+    {
+      "student_id": "kopry",
+      "status": "completed",
+      "duration_seconds": 85.963,
+      "unit_count": 1
+    },
+    {
+      "student_id": "koxgm",
+      "status": "completed",
+      "duration_seconds": 98.857,
+      "unit_count": 1
+    },
+    {
+      "student_id": "krkrw",
+      "status": "completed",
+      "duration_seconds": 1025.372,
+      "unit_count": 4
+    },
+    {
+      "student_id": "kuimx",
+      "status": "completed",
+      "duration_seconds": 0.373,
+      "unit_count": 0
+    },
+    {
+      "student_id": "kzrop",
+      "status": "completed",
+      "duration_seconds": 0.473,
+      "unit_count": 0
+    },
+    {
+      "student_id": "lhyck",
+      "status": "completed",
+      "duration_seconds": 0.343,
+      "unit_count": 0
+    },
+    {
+      "student_id": "lkoid",
+      "status": "completed",
+      "duration_seconds": 416.775,
+      "unit_count": 2
+    },
+    {
+      "student_id": "lodby",
+      "status": "completed",
+      "duration_seconds": 0.902,
+      "unit_count": 0
+    },
+    {
+      "student_id": "lqxfx",
+      "status": "completed",
+      "duration_seconds": 0.525,
+      "unit_count": 0
+    },
+    {
+      "student_id": "lsssv",
+      "status": "completed",
+      "duration_seconds": 472.564,
+      "unit_count": 3
+    },
+    {
+      "student_id": "luuqi",
+      "status": "completed",
+      "duration_seconds": 108.648,
+      "unit_count": 3
+    },
+    {
+      "student_id": "lvxdh",
+      "status": "completed",
+      "duration_seconds": 1.319,
+      "unit_count": 0
+    },
+    {
+      "student_id": "mavje",
+      "status": "completed",
+      "duration_seconds": 165.885,
+      "unit_count": 1
+    },
+    {
+      "student_id": "mfsvk",
+      "status": "completed",
+      "duration_seconds": 0.34,
+      "unit_count": 0
+    },
+    {
+      "student_id": "miltg",
+      "status": "completed",
+      "duration_seconds": 0.67,
+      "unit_count": 0
+    },
+    {
+      "student_id": "mkxup",
+      "status": "completed",
+      "duration_seconds": 396.483,
+      "unit_count": 3
+    },
+    {
+      "student_id": "mmqgv",
+      "status": "completed",
+      "duration_seconds": 0.552,
+      "unit_count": 0
+    },
+    {
+      "student_id": "mmujz",
+      "status": "completed",
+      "duration_seconds": 479.389,
+      "unit_count": 3
+    },
+    {
+      "student_id": "mnocs",
+      "status": "completed",
+      "duration_seconds": 0.71,
+      "unit_count": 0
+    },
+    {
+      "student_id": "moipd",
+      "status": "completed",
+      "duration_seconds": 0.315,
+      "unit_count": 0
+    },
+    {
+      "student_id": "mthwc",
+      "status": "completed",
+      "duration_seconds": 0.386,
+      "unit_count": 0
+    },
+    {
+      "student_id": "ncsof",
+      "status": "completed",
+      "duration_seconds": 208.634,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ndtpx",
+      "status": "completed",
+      "duration_seconds": 311.112,
+      "unit_count": 1
+    },
+    {
+      "student_id": "nerpn",
+      "status": "completed",
+      "duration_seconds": 293.368,
+      "unit_count": 2
+    },
+    {
+      "student_id": "ngfbr",
+      "status": "completed",
+      "duration_seconds": 168.252,
+      "unit_count": 1
+    },
+    {
+      "student_id": "nljbj",
+      "status": "completed",
+      "duration_seconds": 328.424,
+      "unit_count": 3
+    },
+    {
+      "student_id": "nqfor",
+      "status": "completed",
+      "duration_seconds": 199.344,
+      "unit_count": 2
+    },
+    {
+      "student_id": "nuqqr",
+      "status": "completed",
+      "duration_seconds": 189.129,
+      "unit_count": 2
+    },
+    {
+      "student_id": "nxcwy",
+      "status": "completed",
+      "duration_seconds": 151.094,
+      "unit_count": 2
+    },
+    {
+      "student_id": "nybmb",
+      "status": "completed",
+      "duration_seconds": 170.136,
+      "unit_count": 5
+    },
+    {
+      "student_id": "oitgh",
+      "status": "completed",
+      "duration_seconds": 0.252,
+      "unit_count": 0
+    },
+    {
+      "student_id": "okqet",
+      "status": "completed",
+      "duration_seconds": 0.223,
+      "unit_count": 0
+    },
+    {
+      "student_id": "ouaal",
+      "status": "completed",
+      "duration_seconds": 314.445,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ougan",
+      "status": "completed",
+      "duration_seconds": 284.057,
+      "unit_count": 5
+    },
+    {
+      "student_id": "oxitr",
+      "status": "completed",
+      "duration_seconds": 226.208,
+      "unit_count": 4
+    },
+    {
+      "student_id": "oyayb",
+      "status": "completed",
+      "duration_seconds": 77.022,
+      "unit_count": 1
+    },
+    {
+      "student_id": "pcwlh",
+      "status": "completed",
+      "duration_seconds": 0.336,
+      "unit_count": 0
+    },
+    {
+      "student_id": "pfnme",
+      "status": "completed",
+      "duration_seconds": 163.056,
+      "unit_count": 3
+    },
+    {
+      "student_id": "pihxt",
+      "status": "completed",
+      "duration_seconds": 0.324,
+      "unit_count": 0
+    },
+    {
+      "student_id": "ptvwh",
+      "status": "completed",
+      "duration_seconds": 47.062,
+      "unit_count": 2
+    },
+    {
+      "student_id": "qfhte",
+      "status": "completed",
+      "duration_seconds": 0.336,
+      "unit_count": 0
+    },
+    {
+      "student_id": "qqvrv",
+      "status": "completed",
+      "duration_seconds": 164.4,
+      "unit_count": 3
+    },
+    {
+      "student_id": "qsjiy",
+      "status": "completed",
+      "duration_seconds": 75.169,
+      "unit_count": 1
+    },
+    {
+      "student_id": "rlijm",
+      "status": "completed",
+      "duration_seconds": 0.433,
+      "unit_count": 0
+    },
+    {
+      "student_id": "rqrgu",
+      "status": "completed",
+      "duration_seconds": 150.955,
+      "unit_count": 2
+    },
+    {
+      "student_id": "sgzez",
+      "status": "completed",
+      "duration_seconds": 0.44,
+      "unit_count": 0
+    },
+    {
+      "student_id": "snpws",
+      "status": "completed",
+      "duration_seconds": 81.141,
+      "unit_count": 2
+    },
+    {
+      "student_id": "sqmza",
+      "status": "completed",
+      "duration_seconds": 111.947,
+      "unit_count": 1
+    },
+    {
+      "student_id": "sudcy",
+      "status": "completed",
+      "duration_seconds": 52.069,
+      "unit_count": 1
+    },
+    {
+      "student_id": "syunn",
+      "status": "completed",
+      "duration_seconds": 229.193,
+      "unit_count": 3
+    },
+    {
+      "student_id": "tmlcf",
+      "status": "completed",
+      "duration_seconds": 106.324,
+      "unit_count": 3
+    },
+    {
+      "student_id": "tnxjv",
+      "status": "completed",
+      "duration_seconds": 171.942,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ttnpe",
+      "status": "completed",
+      "duration_seconds": 0.312,
+      "unit_count": 0
+    },
+    {
+      "student_id": "twoqv",
+      "status": "completed",
+      "duration_seconds": 292.052,
+      "unit_count": 3
+    },
+    {
+      "student_id": "udmsz",
+      "status": "completed",
+      "duration_seconds": 114.753,
+      "unit_count": 1
+    },
+    {
+      "student_id": "uecvn",
+      "status": "completed",
+      "duration_seconds": 0.417,
+      "unit_count": 0
+    },
+    {
+      "student_id": "ufvaq",
+      "status": "completed",
+      "duration_seconds": 300.962,
+      "unit_count": 3
+    },
+    {
+      "student_id": "uuxdj",
+      "status": "completed",
+      "duration_seconds": 0.516,
+      "unit_count": 0
+    },
+    {
+      "student_id": "uysha",
+      "status": "completed",
+      "duration_seconds": 407.699,
+      "unit_count": 2
+    },
+    {
+      "student_id": "uzfms",
+      "status": "completed",
+      "duration_seconds": 16.18,
+      "unit_count": 2
+    },
+    {
+      "student_id": "vjpfo",
+      "status": "completed",
+      "duration_seconds": 0.542,
+      "unit_count": 0
+    },
+    {
+      "student_id": "vnpmw",
+      "status": "completed",
+      "duration_seconds": 189.853,
+      "unit_count": 3
+    },
+    {
+      "student_id": "wfxmw",
+      "status": "completed",
+      "duration_seconds": 0.368,
+      "unit_count": 0
+    },
+    {
+      "student_id": "whxji",
+      "status": "completed",
+      "duration_seconds": 265.75,
+      "unit_count": 2
+    },
+    {
+      "student_id": "wjelf",
+      "status": "completed",
+      "duration_seconds": 399.884,
+      "unit_count": 2
+    },
+    {
+      "student_id": "womni",
+      "status": "completed",
+      "duration_seconds": 111.864,
+      "unit_count": 3
+    },
+    {
+      "student_id": "wppqg",
+      "status": "completed",
+      "duration_seconds": 106.296,
+      "unit_count": 1
+    },
+    {
+      "student_id": "wvgle",
+      "status": "completed",
+      "duration_seconds": 0.323,
+      "unit_count": 0
+    },
+    {
+      "student_id": "xdgnj",
+      "status": "completed",
+      "duration_seconds": 0.301,
+      "unit_count": 0
+    },
+    {
+      "student_id": "xhfrf",
+      "status": "completed",
+      "duration_seconds": 158.401,
+      "unit_count": 2
+    },
+    {
+      "student_id": "xmaxu",
+      "status": "completed",
+      "duration_seconds": 0.563,
+      "unit_count": 0
+    },
+    {
+      "student_id": "xouwa",
+      "status": "completed",
+      "duration_seconds": 130.445,
+      "unit_count": 2
+    },
+    {
+      "student_id": "xpdmd",
+      "status": "completed",
+      "duration_seconds": 15.723,
+      "unit_count": 3
+    },
+    {
+      "student_id": "ybjay",
+      "status": "completed",
+      "duration_seconds": 0.629,
+      "unit_count": 0
+    },
+    {
+      "student_id": "yepth",
+      "status": "completed",
+      "duration_seconds": 316.646,
+      "unit_count": 2
+    },
+    {
+      "student_id": "yjuaa",
+      "status": "completed",
+      "duration_seconds": 222.8,
+      "unit_count": 4
+    },
+    {
+      "student_id": "yveoz",
+      "status": "completed",
+      "duration_seconds": 193.598,
+      "unit_count": 2
+    },
+    {
+      "student_id": "ywegw",
+      "status": "completed",
+      "duration_seconds": 0.498,
+      "unit_count": 0
+    },
+    {
+      "student_id": "yxtic",
+      "status": "completed",
+      "duration_seconds": 290.647,
+      "unit_count": 3
+    },
+    {
+      "student_id": "yzrnu",
+      "status": "completed",
+      "duration_seconds": 55.557,
+      "unit_count": 2
+    },
+    {
+      "student_id": "zeawr",
+      "status": "completed",
+      "duration_seconds": 162.25,
+      "unit_count": 2
+    },
+    {
+      "student_id": "ziggv",
+      "status": "completed",
+      "duration_seconds": 87.374,
+      "unit_count": 2
+    },
+    {
+      "student_id": "zisff",
+      "status": "completed",
+      "duration_seconds": 1.013,
+      "unit_count": 0
+    },
+    {
+      "student_id": "zkjuv",
+      "status": "completed",
+      "duration_seconds": 0.397,
+      "unit_count": 0
+    },
+    {
+      "student_id": "zpbdi",
+      "status": "completed",
+      "duration_seconds": 562.494,
+      "unit_count": 2
+    },
+    {
+      "student_id": "zpeqr",
+      "status": "completed",
+      "duration_seconds": 213.477,
+      "unit_count": 1
+    },
+    {
+      "student_id": "zzzuo",
+      "status": "completed",
+      "duration_seconds": 0.447,
+      "unit_count": 0
+    }
+  ],
+  "source_batches": [
+    "/Users/matejbendik/Desktop/dp/analysis/analysis/outputs/docker_full_cohort",
+    "/Users/matejbendik/Desktop/dp/analysis/analysis/outputs/docker_full_cohort_shard_a",
+    "/Users/matejbendik/Desktop/dp/analysis/analysis/outputs/docker_full_cohort_shard_b"
+  ],
+  "merged_at": "2026-06-19 14:38:20",
+  "cumulative_student_duration_seconds": 21573.637,
+  "completed_student_count": 159,
+  "error_student_count": 0
+}

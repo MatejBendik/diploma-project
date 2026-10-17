@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source_shards": [
+    "/Users/matejbendik/Desktop/dp/analysis/analysis/outputs/tool_assisted_full_cohort_shard_1",
+    "/Users/matejbendik/Desktop/dp/analysis/analysis/outputs/tool_assisted_full_cohort_shard_2"
+  ],
+  "merged_at": "2026-06-20 03:57:00",
+  "completed_unit_count": 237,
+  "build_success_count": 120,
+  "http_reachable_count": 19,
+  "zap_completed_count": 19,
+  "expected_unit_count": 237,
+  "complete": true
+}
