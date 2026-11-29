@@ -1,0 +1,96 @@
+{
+  "student_id": "ziggv",
+  "unit_id": "ziggv-02-mais_backend",
+  "scenario_id": "courses_catalog_50",
+  "source": "anonymized_repos/ziggv/artifacts/mais_backend",
+  "port": 8080,
+  "dockerfile": "FROM node:22-bookworm\nWORKDIR /app\nCOPY . .\nRUN npm ci --include=dev\n",
+  "start": "node /experiment-seeds/ziggv.cjs && exec node server.js",
+  "environment": {
+    "PORT": "8080",
+    "JWT_SECRET": "psi-local-test-secret-for-benchmark-only",
+    "DB_HOST": "database",
+    "DB_PORT": "5432",
+    "DB_USER": "psi",
+    "DB_PASSWORD": "psi-test",
+    "DB_NAME": "psi",
+    "RATE_LIMIT_MAX": "1000000",
+    "LOGIN_RATE_LIMIT_MAX": "1000000"
+  },
+  "database": {
+    "image": "postgres:16-bookworm",
+    "environment": {
+      "POSTGRES_USER": "psi",
+      "POSTGRES_PASSWORD": "psi-test",
+      "POSTGRES_DB": "psi"
+    },
+    "ready": [
+      "pg_isready",
+      "-U",
+      "psi",
+      "-d",
+      "psi"
+    ]
+  },
+  "login": {
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {
+        "username": "psi_student1",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student2",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student3",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student4",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student5",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student6",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student7",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student8",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student9",
+        "password": "PSI-test-2026"
+      },
+      {
+        "username": "psi_student10",
+        "password": "PSI-test-2026"
+      }
+    ]
+  },
+  "read": {
+    "path": "/api/subjects",
+    "status": 200,
+    "array_path": "subjects",
+    "expected_count": 50,
+    "required_fields": [
+      "id",
+      "code",
+      "name"
+    ],
+    "marker_field": "code",
+    "marker_prefix": "PSI"
+  },
+  "notes": "Synthetic fixture only; fresh state every repetition. Native Node 22. Delivered rate limit remains enabled."
+}

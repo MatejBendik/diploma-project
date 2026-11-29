@@ -1,0 +1,16 @@
+ecosystem,step,units_with_rows,attempted_units,successful_units
+dotnet,build,11,6,0
+dotnet,install,11,11,6
+dotnet,test,4,1,1
+java-maven,build,22,22,18
+java-maven,test,22,18,11
+node,build,120,102,64
+node,install,142,142,124
+node,lint,54,43,6
+node,runtime,133,115,93
+node,security_audit,124,124,8
+node,test,33,28,3
+python,build,23,21,13
+python,install,23,23,21
+python,runtime,9,8,0
+python,test,17,15,0

@@ -409,6 +409,216 @@
       "bytes": 1562
     },
     {
+      "path": "performance_followup/REPORT_FOLLOWUP_SK.md",
+      "source": "performance_followup/REPORT_FOLLOWUP_SK.md",
+      "source_sha256": "2d257fdcdc06e59fc12927e34864a22e75906ad73254b9c3f6cbbb5de8a2dfb4",
+      "sha256": "2d257fdcdc06e59fc12927e34864a22e75906ad73254b9c3f6cbbb5de8a2dfb4",
+      "bytes": 13143
+    },
+    {
+      "path": "performance_followup/REPORT_TRVANIE_SK.md",
+      "source": "performance_followup/REPORT_TRVANIE_SK.md",
+      "source_sha256": "fcf6033536146a03751eb918444ed28398c56373eeed5169c99a44468b077608",
+      "sha256": "fcf6033536146a03751eb918444ed28398c56373eeed5169c99a44468b077608",
+      "bytes": 2820
+    },
+    {
+      "path": "performance_followup/charts/01_technology_funnels.png",
+      "source": "performance_followup/charts/01_technology_funnels.png",
+      "source_sha256": "4bc956aaef490c2341acd8fd5e82ec5b293401504efcd04740ed30e10ea0ec00",
+      "sha256": "4bc956aaef490c2341acd8fd5e82ec5b293401504efcd04740ed30e10ea0ec00",
+      "bytes": 151889
+    },
+    {
+      "path": "performance_followup/charts/02_backend_context_performance.png",
+      "source": "performance_followup/charts/02_backend_context_performance.png",
+      "source_sha256": "339ff450d7d382b723904d954df4bfd1e7f18c82d1415b31d6f04f7fe4669c4f",
+      "sha256": "339ff450d7d382b723904d954df4bfd1e7f18c82d1415b31d6f04f7fe4669c4f",
+      "bytes": 105535
+    },
+    {
+      "path": "performance_followup/charts/03_idle_and_load_memory.png",
+      "source": "performance_followup/charts/03_idle_and_load_memory.png",
+      "source_sha256": "86b08f7a21fa8515fd3b069b430b294bb547752e0965721ea555632dbbe0b6e7",
+      "sha256": "86b08f7a21fa8515fd3b069b430b294bb547752e0965721ea555632dbbe0b6e7",
+      "bytes": 116536
+    },
+    {
+      "path": "performance_followup/charts/04_rate_limit_experiments.png",
+      "source": "performance_followup/charts/04_rate_limit_experiments.png",
+      "source_sha256": "53f0bfc0330a6169051e5ab62dca624dcca476cef7c2d0aa84dac9606daf2947",
+      "sha256": "53f0bfc0330a6169051e5ab62dca624dcca476cef7c2d0aa84dac9606daf2947",
+      "bytes": 91664
+    },
+    {
+      "path": "performance_followup/configurations/mkxup-control.json",
+      "source": "performance_followup/configurations/mkxup-control.json",
+      "source_sha256": "ebda62fd325a08efd52312f81b2129e46002d65fb5a7e375017745274052ad34",
+      "sha256": "ebda62fd325a08efd52312f81b2129e46002d65fb5a7e375017745274052ad34",
+      "bytes": 2302
+    },
+    {
+      "path": "performance_followup/configurations/mkxup-original.json",
+      "source": "performance_followup/configurations/mkxup-original.json",
+      "source_sha256": "df11f0029c2bf9687a6411b1bf5b4b41bc252f2a23106c494e4e3df847a3d30a",
+      "sha256": "df11f0029c2bf9687a6411b1bf5b4b41bc252f2a23106c494e4e3df847a3d30a",
+      "bytes": 2263
+    },
+    {
+      "path": "performance_followup/configurations/ziggv-control.json",
+      "source": "performance_followup/configurations/ziggv-control.json",
+      "source_sha256": "34db9fcdfa5c35ecde1880bbc7b2d7347c82afdc3c50c4e7fd25920268a8fcc6",
+      "sha256": "34db9fcdfa5c35ecde1880bbc7b2d7347c82afdc3c50c4e7fd25920268a8fcc6",
+      "bytes": 2293
+    },
+    {
+      "path": "performance_followup/configurations/ziggv-original.json",
+      "source": "performance_followup/configurations/ziggv-original.json",
+      "source_sha256": "4e5e6e25b03ae43cce1eafbdb3644f9569e42fbda101e3edc32491606fee468b",
+      "sha256": "4e5e6e25b03ae43cce1eafbdb3644f9569e42fbda101e3edc32491606fee468b",
+      "bytes": 2221
+    },
+    {
+      "path": "performance_followup/diagnostics/ziggv-default-key-generator.log",
+      "source": "performance_followup/diagnostics/ziggv-default-key-generator.log",
+      "source_sha256": "8aa3d74e2df507ebfb97cadbf31c0be771774427c238d58a2ad9b445239ae4cc",
+      "sha256": "8aa3d74e2df507ebfb97cadbf31c0be771774427c238d58a2ad9b445239ae4cc",
+      "bytes": 2400
+    },
+    {
+      "path": "performance_followup/diagnostics/ziggv-morgan-addresses.json",
+      "source": "performance_followup/diagnostics/ziggv-morgan-addresses.json",
+      "source_sha256": "6adbae43e8d1227aff45e9848bef7f26ddb577bb274be9b704482c20651ed105",
+      "sha256": "6adbae43e8d1227aff45e9848bef7f26ddb577bb274be9b704482c20651ed105",
+      "bytes": 9343
+    },
+    {
+      "path": "performance_followup/diagnostics/ziggv-rate-limit-keys.json",
+      "source": "performance_followup/diagnostics/ziggv-rate-limit-keys.json",
+      "source_sha256": "480a68fb6e0beaeea89d843a4d2f5199cc16677bf18c3ee380bf5ed195ab3a76",
+      "sha256": "480a68fb6e0beaeea89d843a4d2f5199cc16677bf18c3ee380bf5ed195ab3a76",
+      "bytes": 2048
+    },
+    {
+      "path": "performance_followup/followup_metadata.json",
+      "source": "performance_followup/followup_metadata.json",
+      "source_sha256": "70f9c784104562fd31652ad295d056e8ccef972ab1469c19ea1d89637977e254",
+      "sha256": "70f9c784104562fd31652ad295d056e8ccef972ab1469c19ea1d89637977e254",
+      "bytes": 10283
+    },
+    {
+      "path": "performance_followup/raw/automation_barriers.csv",
+      "source": "performance_followup/raw/automation_barriers.csv",
+      "source_sha256": "56d826e007b677f24eb832da685a048b01d04e761eee64c42869bcd9b6a8ab96",
+      "sha256": "56d826e007b677f24eb832da685a048b01d04e761eee64c42869bcd9b6a8ab96",
+      "bytes": 623
+    },
+    {
+      "path": "performance_followup/raw/backend_context.csv",
+      "source": "performance_followup/raw/backend_context.csv",
+      "source_sha256": "1d328f917ecd119103d0c88c3d306ac5ab096d1ad2bd81ebad441f9a8ae64565",
+      "sha256": "1d328f917ecd119103d0c88c3d306ac5ab096d1ad2bd81ebad441f9a8ae64565",
+      "bytes": 10088
+    },
+    {
+      "path": "performance_followup/raw/baseline_performance_context.csv",
+      "source": "performance_followup/raw/baseline_performance_context.csv",
+      "source_sha256": "dd864d463a6847e8f53163f4210b3c083a385fd3d16dcfdc5f3b10a89cb111fe",
+      "sha256": "dd864d463a6847e8f53163f4210b3c083a385fd3d16dcfdc5f3b10a89cb111fe",
+      "bytes": 3073
+    },
+    {
+      "path": "performance_followup/raw/experiment_cases.csv",
+      "source": "performance_followup/raw/experiment_cases.csv",
+      "source_sha256": "2d684671f2a491f84ca9e422df84bd65c80de2581ab10f1acc21b504fc94bd12",
+      "sha256": "2d684671f2a491f84ca9e422df84bd65c80de2581ab10f1acc21b504fc94bd12",
+      "bytes": 10940
+    },
+    {
+      "path": "performance_followup/raw/experiment_group_summary.csv",
+      "source": "performance_followup/raw/experiment_group_summary.csv",
+      "source_sha256": "8f505ad1387b8db8665ff119a2b81138c684b839850efe6f6941646a8368b4b1",
+      "sha256": "8f505ad1387b8db8665ff119a2b81138c684b839850efe6f6941646a8368b4b1",
+      "bytes": 1768
+    },
+    {
+      "path": "performance_followup/raw/experiment_http_statuses.csv",
+      "source": "performance_followup/raw/experiment_http_statuses.csv",
+      "source_sha256": "24fed6d523b9384665067e13e59bb44c72ea4d1e12ca7e6c950464c259fafeef",
+      "sha256": "24fed6d523b9384665067e13e59bb44c72ea4d1e12ca7e6c950464c259fafeef",
+      "bytes": 281987
+    },
+    {
+      "path": "performance_followup/raw/experiment_limit_headers.csv",
+      "source": "performance_followup/raw/experiment_limit_headers.csv",
+      "source_sha256": "83e1a91546bc1c0d9cda6efd61d0982623e8df1101e75cfdce331dd2b3ec5268",
+      "sha256": "83e1a91546bc1c0d9cda6efd61d0982623e8df1101e75cfdce331dd2b3ec5268",
+      "bytes": 76200
+    },
+    {
+      "path": "performance_followup/raw/experiment_resources.csv",
+      "source": "performance_followup/raw/experiment_resources.csv",
+      "source_sha256": "29b65251656717e871169a6c620434497872d405eab4cbe3fd3844f3a90abb68",
+      "sha256": "29b65251656717e871169a6c620434497872d405eab4cbe3fd3844f3a90abb68",
+      "bytes": 147853
+    },
+    {
+      "path": "performance_followup/raw/experiment_source_ips.csv",
+      "source": "performance_followup/raw/experiment_source_ips.csv",
+      "source_sha256": "78a7f5cc4ddd1f1ee7036478364f01198433f176317945642a7517f37dc7fced",
+      "sha256": "78a7f5cc4ddd1f1ee7036478364f01198433f176317945642a7517f37dc7fced",
+      "bytes": 38371
+    },
+    {
+      "path": "performance_followup/raw/experiment_timing.csv",
+      "source": "performance_followup/raw/experiment_timing.csv",
+      "source_sha256": "058bb8d9b1907f2d0a28dba11df56f97bc957066a84a202fcdef6c9a9249a940",
+      "sha256": "058bb8d9b1907f2d0a28dba11df56f97bc957066a84a202fcdef6c9a9249a940",
+      "bytes": 23257
+    },
+    {
+      "path": "performance_followup/raw/experiment_workers.csv",
+      "source": "performance_followup/raw/experiment_workers.csv",
+      "source_sha256": "fcd261baccc931f14537ac34ed87ca54f67bdc04cce9700916f6a8d0a966c518",
+      "sha256": "fcd261baccc931f14537ac34ed87ca54f67bdc04cce9700916f6a8d0a966c518",
+      "bytes": 331804
+    },
+    {
+      "path": "performance_followup/raw/language_matrix_separate.csv",
+      "source": "performance_followup/raw/language_matrix_separate.csv",
+      "source_sha256": "6a1b122e66a1693dde482d8af9f20ec89f858de644df13e7b830b860461f274d",
+      "sha256": "6a1b122e66a1693dde482d8af9f20ec89f858de644df13e7b830b860461f274d",
+      "bytes": 416
+    },
+    {
+      "path": "performance_followup/raw/paired_memory.csv",
+      "source": "performance_followup/raw/paired_memory.csv",
+      "source_sha256": "b2210853cbcd896f120c197de021ea4ce613797967abbc5a7e1a965fe01f1b38",
+      "sha256": "b2210853cbcd896f120c197de021ea4ce613797967abbc5a7e1a965fe01f1b38",
+      "bytes": 8470
+    },
+    {
+      "path": "performance_followup/raw/technology_funnels.csv",
+      "source": "performance_followup/raw/technology_funnels.csv",
+      "source_sha256": "30f42d9e88d94b4b5064e53239f103c06e0c17c100aabd27ba24bbb48c1ec92e",
+      "sha256": "30f42d9e88d94b4b5064e53239f103c06e0c17c100aabd27ba24bbb48c1ec92e",
+      "bytes": 1517
+    },
+    {
+      "path": "performance_followup/report_metadata.json",
+      "source": "performance_followup/report_metadata.json",
+      "source_sha256": "f5e7b069c4250b46c8c55297e127743979ecbb125f0f5dc9893e116e6433ab36",
+      "sha256": "f5e7b069c4250b46c8c55297e127743979ecbb125f0f5dc9893e116e6433ab36",
+      "bytes": 254
+    },
+    {
+      "path": "performance_followup/timing_summary.json",
+      "source": "performance_followup/timing_summary.json",
+      "source_sha256": "cceb6a4216628fa62e7977fc1a4e81a1c34641b96af715e4b064dcbeedeb6eb1",
+      "sha256": "cceb6a4216628fa62e7977fc1a4e81a1c34641b96af715e4b064dcbeedeb6eb1",
+      "bytes": 1715
+    },
+    {
       "path": "process/en/README_ANALYSIS.md",
       "source": "en/README_ANALYSIS.md",
       "source_sha256": "0b6f11988dc5b7a3fe0dd917cad2ac812e60879678e01725391c1e2a2f868644",

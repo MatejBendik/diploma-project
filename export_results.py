@@ -80,6 +80,16 @@ def selection(outputs: Path) -> dict[Path, Path]:
             group(f'{source}/{folder}', f'performance/{folder}', pattern)
     for name in ('REPORT_DYNAMICKA_ANALYZA_SK.md', 'performance_metadata.json', 'active_run.json'):
         add(f'{source}/{name}', f'performance/{name}')
+    # Optional, separately measured extension. Never merge it into the baseline CSVs.
+    followup = outputs / 'performance_followup'
+    if (followup / 'REPORT_FOLLOWUP_SK.md').is_file():
+        for name in ('REPORT_FOLLOWUP_SK.md', 'REPORT_TRVANIE_SK.md', 'timing_summary.json', 'report_metadata.json', 'followup_metadata.json'):
+            if (followup / name).is_file():
+                add(f'performance_followup/{name}', f'performance_followup/{name}')
+        for folder, pattern in (('raw','*.csv'),('charts','*.png'),('configurations','*.json'),
+                                ('diagnostics','*.json'),('diagnostics','*.log')):
+            for path in sorted((followup / folder).glob(pattern)):
+                add(path.relative_to(outputs), Path('performance_followup') / folder / path.name)
     return selected
 
 
@@ -145,7 +155,10 @@ def export(outputs: Path = OUTPUT_ROOT, destination: Path = RESULTS_ROOT) -> dic
                             'sha256': hashlib.sha256(published).hexdigest(), 'bytes': len(published)})
         manifest = {'version': 1, 'source_root': 'outputs/', 'files': entries}
         (stage / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-        (stage / 'README.md').write_text('''# Publikované výsledky
+        followup_links = ('''- [Technologický kontext a IP experiment](performance_followup/REPORT_FOLLOWUP_SK.md) — 48 kontrolovaných behov, grafy a auditné agregácie.
+- [Časový priebeh IP experimentu](performance_followup/REPORT_TRVANIE_SK.md) — skutočné časy, trvanie a opakované pokusy.
+''' if any(target.parts[0] == 'performance_followup' for target in selected.values()) else '')
+        (stage / 'README.md').write_text(('''# Publikované výsledky
 
 Tento adresár je explicitný výber finálnych výsledkov, nie pracovný výstup pipeline.
 
@@ -153,6 +166,7 @@ Tento adresár je explicitný výber finálnych výsledkov, nie pracovný výstu
 - [Technická analýza](technical/technical_findings_sk.md) — zlúčená Docker matrix.
 - [Tool-assisted validácia](tool_assisted/tool_validation_findings_sk.md) — zlúčené výsledky a diagnostika.
 - [Výkonová analýza](performance/REPORT_DYNAMICKA_ANALYZA_SK.md) — agregácie a grafy finálneho behu.
+FOLLOWUP_LINKS
 
 `manifest.json` mapuje každý publikovaný súbor na zdroj pod `outputs/` a uvádza
 SHA-256 pôvodného aj publikovaného obsahu. CSV, JSON a obrázky sú bajtovo zhodné;
@@ -162,7 +176,7 @@ Metadáta zachovávajú historické cesty a údaje pôvodného meracieho prostre
 
 Obnova výberu z lokálnych finálnych výstupov: `python -m analysis.export_results`.
 Export nahrádza tento spravovaný adresár; ručné úpravy patria do `docs/`.
-''', encoding='utf-8')
+''').replace('FOLLOWUP_LINKS\n', followup_links), encoding='utf-8')
         backup = Path(tmp) / 'previous'
         if destination.exists():
             destination.rename(backup)

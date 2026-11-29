@@ -1,0 +1,13 @@
+ecosystem,layer,category,units
+dotnet,production_build,command_failed,3
+dotnet,production_runtime,failed,4
+java-maven,production_build,application_build_failed,4
+java-maven,production_runtime,launch_process_missing,2
+java-maven,production_runtime,process_alive_http_unreachable,14
+node,production_build,application_build_failed,58
+node,production_build,buildpack_detection_failed,9
+node,production_runtime,failed,19
+node,production_runtime,launch_process_missing,39
+node,production_runtime,process_alive_http_unreachable,4
+python,production_build,application_build_failed,4
+python,production_runtime,failed,19

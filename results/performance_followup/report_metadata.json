@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-10-29T07:16:02.856214+00:00",
+  "baseline": "/Users/matejbendik/Desktop/dp/analysis/analysis/results/performance",
+  "production_units": 237,
+  "measured_backends": 13,
+  "experimental_status_counts": {
+    "completed": 48
+  }
+}

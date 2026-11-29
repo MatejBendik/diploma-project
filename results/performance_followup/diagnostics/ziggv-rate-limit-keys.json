@@ -1,0 +1,68 @@
+{
+  "image": "sha256:5c73ed1097e604aea98c8d2a2b74dc5751523fd0514acc1327ea0f9c172c0c94",
+  "package_version": "8.2.1",
+  "module_entry": "/app/node_modules/express-rate-limit/dist/index.cjs",
+  "ipKeyGenerator_source": "function ipKeyGenerator(ip, ipv6Subnet = 56) {\n  if (ipv6Subnet && (0, import_node_net.isIPv6)(ip)) {\n    return `${new import_ip_address.Address6(`${ip}/${ipv6Subnet}`).startAddress().correctForm()}/${ipv6Subnet}`;\n  }\n  return ip;\n}",
+  "keys": [
+    {
+      "ipv4": "172.30.240.10",
+      "ipv4_key": "172.30.240.10",
+      "mapped_ipv6": "::ffff:172.30.240.10",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.11",
+      "ipv4_key": "172.30.240.11",
+      "mapped_ipv6": "::ffff:172.30.240.11",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.12",
+      "ipv4_key": "172.30.240.12",
+      "mapped_ipv6": "::ffff:172.30.240.12",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.13",
+      "ipv4_key": "172.30.240.13",
+      "mapped_ipv6": "::ffff:172.30.240.13",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.14",
+      "ipv4_key": "172.30.240.14",
+      "mapped_ipv6": "::ffff:172.30.240.14",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.15",
+      "ipv4_key": "172.30.240.15",
+      "mapped_ipv6": "::ffff:172.30.240.15",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.16",
+      "ipv4_key": "172.30.240.16",
+      "mapped_ipv6": "::ffff:172.30.240.16",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.17",
+      "ipv4_key": "172.30.240.17",
+      "mapped_ipv6": "::ffff:172.30.240.17",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.18",
+      "ipv4_key": "172.30.240.18",
+      "mapped_ipv6": "::ffff:172.30.240.18",
+      "mapped_ipv6_key": "::/56"
+    },
+    {
+      "ipv4": "172.30.240.19",
+      "ipv4_key": "172.30.240.19",
+      "mapped_ipv6": "::ffff:172.30.240.19",
+      "mapped_ipv6_key": "::/56"
+    }
+  ]
+}

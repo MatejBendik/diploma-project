@@ -1,0 +1,290 @@
+{
+  "status": "completed",
+  "started_at": "2026-10-28T20:34:23.467805+00:00",
+  "controller_pid": 49626,
+  "planned_cases": 48,
+  "protocol": {
+    "idle_seconds": 30,
+    "warmup_seconds": 30,
+    "measure_seconds": 180,
+    "drain_seconds": 10,
+    "sample_seconds": 1,
+    "start_lead_seconds": 90,
+    "generator_cpus": 1,
+    "generator_memory": "1g",
+    "worker_count": 10,
+    "vus_per_worker": 10,
+    "request_timeout_seconds": 8,
+    "backend_cpus": 2,
+    "backend_memory": "1g",
+    "database_cpus": 1,
+    "database_memory": "1g",
+    "k6_image": "grafana/k6:1.3.0",
+    "setup_seconds": 1800,
+    "rates": [
+      5,
+      20
+    ],
+    "repetitions": 3,
+    "subnet": "172.30.240.0/24"
+  },
+  "host_usage": "not declared; background activity monitored, absence of interference not assumed",
+  "controller_started_at": "2026-10-28T20:45:58.807972+00:00",
+  "images": {
+    "grafana/k6:1.3.0": "sha256:bb9d6a44e05b6383398fd19f572b87d29a36aeb5053b9fa2182afbeca27953cb",
+    "alpine:3.20": "sha256:ab3fe4defd29ba6231229a4d41440ac8bde8218e85870e53876277faa24b35c4",
+    "curlimages/curl:8.12.1": "sha256:14e8f8d56792b3780a3cc0a73370044a99a184e055a3a7047798ee183d1c7762",
+    "postgres:16-bookworm": "sha256:4b5d4fd438e2c1ce13106e4996fc604f0a1cff39cde48b546fcac3cf1a233c3a",
+    "psi-followup/network-tools:1": "sha256:cd4c16449a7992bc58c67f03acc526655f4f955de0876cf701c6be11b033ec1c",
+    "mkxup": "sha256:418b0ffdf6da55aab15126e7ad481e451c2a75249243a54fb2b64ae110447bfa",
+    "ziggv": "sha256:5c73ed1097e604aea98c8d2a2b74dc5751523fd0514acc1327ea0f9c172c0c94"
+  },
+  "environment": {
+    "data_root": "/Users/matejbendik/Desktop/dp/analysis",
+    "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "docker_version": "29.1.3",
+    "docker_cpus": 8,
+    "docker_memory_bytes": 8217731072,
+    "cgroup_version": "2"
+  },
+  "fingerprint": "66254075b6d9460a916e117a0e7c99b467250e92a2df0603cdedddca31dc7c3b",
+  "fingerprint_payload": {
+    "configs": {
+      "mkxup": {
+        "student_id": "mkxup",
+        "unit_id": "mkxup-02-code_ais-backend",
+        "scenario_id": "courses_catalog_50",
+        "source": "anonymized_repos/mkxup/artifacts/code/ais-backend",
+        "port": 8080,
+        "dockerfile": "FROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /src\nCOPY . .\nRUN mvn -B -DskipTests package\nFROM eclipse-temurin:21-jre\nWORKDIR /app\nCOPY --from=build /src/target/*.jar /app/app.jar\n",
+        "start": "exec java -jar /app/app.jar",
+        "environment": {
+          "SERVER_PORT": "8080",
+          "SPRING_SQL_INIT_MODE": "always",
+          "SPRING_SQL_INIT_DATA_LOCATIONS": "file:/experiment-seeds/mkxup.sql",
+          "SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION": "true",
+          "SPRING_DATASOURCE_URL": "jdbc:h2:mem:psi;DB_CLOSE_DELAY=-1"
+        },
+        "login": {
+          "path": "/api/auth/login",
+          "status": 200,
+          "token_path": "token",
+          "users": [
+            {
+              "email": "student1@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student2@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student3@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student4@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student5@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student6@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student7@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student8@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student9@psi.invalid",
+              "password": "PSI-test-2026"
+            },
+            {
+              "email": "student10@psi.invalid",
+              "password": "PSI-test-2026"
+            }
+          ]
+        },
+        "read": {
+          "path": "/api/courses",
+          "status": 200,
+          "array_path": "",
+          "expected_count": 50,
+          "required_fields": [
+            "id",
+            "code",
+            "credits"
+          ],
+          "marker_field": "code",
+          "marker_prefix": "PSI"
+        },
+        "notes": "H2 resources included in backend. 10 measured students plus one auxiliary student are required to suppress delivered automatic 200-student seeder (count > 10 gate). 50 synthetic courses. Delivered rate limiting unchanged."
+      },
+      "ziggv": {
+        "student_id": "ziggv",
+        "unit_id": "ziggv-02-mais_backend",
+        "scenario_id": "courses_catalog_50",
+        "source": "anonymized_repos/ziggv/artifacts/mais_backend",
+        "port": 8080,
+        "dockerfile": "FROM node:22-bookworm\nWORKDIR /app\nCOPY . .\nRUN npm ci --include=dev\n",
+        "start": "node /experiment-seeds/ziggv.cjs && exec node server.js",
+        "environment": {
+          "PORT": "8080",
+          "JWT_SECRET": "psi-local-test-secret-for-benchmark-only",
+          "DB_HOST": "database",
+          "DB_PORT": "5432",
+          "DB_USER": "psi",
+          "DB_PASSWORD": "psi-test",
+          "DB_NAME": "psi"
+        },
+        "database": {
+          "image": "postgres:16-bookworm",
+          "environment": {
+            "POSTGRES_USER": "psi",
+            "POSTGRES_PASSWORD": "psi-test",
+            "POSTGRES_DB": "psi"
+          },
+          "ready": [
+            "pg_isready",
+            "-U",
+            "psi",
+            "-d",
+            "psi"
+          ]
+        },
+        "login": {
+          "path": "/api/auth/login",
+          "status": 200,
+          "token_path": "token",
+          "users": [
+            {
+              "username": "psi_student1",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student2",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student3",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student4",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student5",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student6",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student7",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student8",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student9",
+              "password": "PSI-test-2026"
+            },
+            {
+              "username": "psi_student10",
+              "password": "PSI-test-2026"
+            }
+          ]
+        },
+        "read": {
+          "path": "/api/subjects",
+          "status": 200,
+          "array_path": "subjects",
+          "expected_count": 50,
+          "required_fields": [
+            "id",
+            "code",
+            "name"
+          ],
+          "marker_field": "code",
+          "marker_prefix": "PSI"
+        },
+        "notes": "Synthetic fixture only; fresh state every repetition. Native Node 22. Delivered rate limit remains enabled."
+      }
+    },
+    "protocol": {
+      "idle_seconds": 30,
+      "warmup_seconds": 30,
+      "measure_seconds": 180,
+      "drain_seconds": 10,
+      "sample_seconds": 1,
+      "start_lead_seconds": 90,
+      "generator_cpus": 1,
+      "generator_memory": "1g",
+      "worker_count": 10,
+      "vus_per_worker": 10,
+      "request_timeout_seconds": 8,
+      "backend_cpus": 2,
+      "backend_memory": "1g",
+      "database_cpus": 1,
+      "database_memory": "1g",
+      "k6_image": "grafana/k6:1.3.0",
+      "setup_seconds": 1800,
+      "rates": [
+        5,
+        20
+      ],
+      "repetitions": 3,
+      "subnet": "172.30.240.0/24"
+    },
+    "images": {
+      "grafana/k6:1.3.0": "sha256:bb9d6a44e05b6383398fd19f572b87d29a36aeb5053b9fa2182afbeca27953cb",
+      "alpine:3.20": "sha256:ab3fe4defd29ba6231229a4d41440ac8bde8218e85870e53876277faa24b35c4",
+      "curlimages/curl:8.12.1": "sha256:14e8f8d56792b3780a3cc0a73370044a99a184e055a3a7047798ee183d1c7762",
+      "postgres:16-bookworm": "sha256:4b5d4fd438e2c1ce13106e4996fc604f0a1cff39cde48b546fcac3cf1a233c3a",
+      "psi-followup/network-tools:1": "sha256:cd4c16449a7992bc58c67f03acc526655f4f955de0876cf701c6be11b033ec1c",
+      "mkxup": "sha256:418b0ffdf6da55aab15126e7ad481e451c2a75249243a54fb2b64ae110447bfa",
+      "ziggv": "sha256:5c73ed1097e604aea98c8d2a2b74dc5751523fd0514acc1327ea0f9c172c0c94"
+    },
+    "environment": {
+      "data_root": "/Users/matejbendik/Desktop/dp/analysis",
+      "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "architecture": "arm64",
+      "docker_version": "29.1.3",
+      "docker_cpus": 8,
+      "docker_memory_bytes": 8217731072,
+      "cgroup_version": "2"
+    },
+    "code": {
+      "followup_load.js": "ca7999be384db32c5211fad9049ae3249ee01afac621748de59b86ac4398f2f8",
+      "followup_experiment.py": "7ff83b1832c7758cada58d010bf886287f33d073ef9cac5fee536b447b2aaf61",
+      "core.py": "1b2f1438c6907bda2ab4d504a96ffc52d68de5777f302141be2ae702de7ada27",
+      "network-tools.Dockerfile": "aef3527dfe53f2f79344d1ee65413edb38c5d03838574bf99cf0eaa0e0c586d5",
+      "runner": "3e4037151578f0c91eb525dfb6c8c270677cf38081c83f364b8346a27f80bbda"
+    },
+    "sources": {
+      "mkxup": "b975ccfc9f9ff434ef5cd99ad74f2d532fc0cb497167222c4d0a1a6e489ada7b",
+      "ziggv": "1609a4119566464fe1c7d2c34efa9f2b4992d1fb4d40723c64b039167d554e91"
+    },
+    "seeds": "74c1b6b32ae5dd8161dba9e22d70b3bb7851511aca44b4f1c0637d2ade7756c3"
+  },
+  "paused_latex_container": "66103b7fc6b90115717c0f291f7292494ddaa6dc80332ba4f2dd5c014b2d80a6",
+  "sleep_inhibition": true,
+  "pilot": {
+    "passed": true,
+    "directory": "pilot/54bf874d657575fb",
+    "fingerprint": "54bf874d657575fb0b610429563fb767ba15b197a1bf6221b378d197e0339ff6"
+  },
+  "completed_at": "2026-10-29T01:16:03.664386+00:00"
+}
