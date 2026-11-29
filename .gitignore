@@ -1,21 +1,50 @@
+# Local inputs, private notes, archives and generated run details.
 /outputs/
 /.work/
+/.local/
+/local/
+/private/
+/data/
+/raw_data/
+/anonymized_repos/
+/GenAI SE Data Anonymized.csv
+/GenAI in SE Data Testing.csv
+/docs/drafts/
 /.thesis-staging/
 /.runtime/
+
+# Environments, dependencies and build products.
 /.venv/
 /venv/
 /env/
+node_modules/
+.gradle/
+.nuget/
 __pycache__/
 *.py[cod]
 *.egg-info/
 /build/
 /dist/
+
+# Tool caches, editor state and local configuration.
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
+/.idea/
+/.vscode/
 .DS_Store
+*.swp
+*.swo
 .env
 .env.*
 !.env.example
+
+# Loose run files belong under outputs/ or .local/, not in a commit.
+/*.log
+/*.pid
+/*.jsonl
+/*.tar
+/*.tar.gz
+/*.zip
