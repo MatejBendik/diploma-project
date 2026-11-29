@@ -1,5 +1,10 @@
 # Dynamická analýza kvality projektov PSI
 
+Nadväzujúca etapa technologických lievikov, pamäte v pokoji a kontrolovaných
+experimentov s jednou/desiatimi IP adresami je opísaná samostatne v
+[PERFORMANCE_FOLLOWUP_SK.md](PERFORMANCE_FOLLOWUP_SK.md). Jej dáta zostávajú
+oddelené od pôvodnej finálnej dávky opísanej v tomto dokumente.
+
 Táto samostatná fáza rozširuje dynamickú validáciu o výkon, pamäť, zaťaženie a sieťové prenosy. Nemení pôvodný Docker matrix ani `tool_validation_*` výsledky. Vyberá 16 študentov s 19 pôvodne HTTP dostupnými jednotkami; jednotka nie je nezávislý študent. Po kontrole dokumentácie vyberá skutočný backend, prípadne backend pri pôvodne dostupnom frontende.
 
 ## Spustenie

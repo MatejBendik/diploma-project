@@ -1,0 +1,326 @@
+{
+  "aejxc": {
+    "backend_ecosystem": "dotnet",
+    "framework": "ASP.NET Core / EF Core",
+    "runtime": ".NET 8",
+    "database_engine": "SQLite",
+    "database_placement": "embedded",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/aejxc.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/aejxc/artifacts/backend/AISTuke.Api/AISTuke.Api.csproj"
+      }
+    ],
+    "classification_note": "Delivered SQLite schema initialized by application in fresh /tmp file. Synthetic SQL fixture replaces users and courses; SQLite resources included in backend.",
+    "framework_declared_version": "net8.0",
+    "data_access_declared_version": "EF Core 9.0.9"
+  },
+  "dchho": {
+    "backend_ecosystem": "java",
+    "framework": "Spring Boot / Maven",
+    "runtime": "Java 17",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/dchho.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/dchho/artifacts/Backend/pom.xml"
+      }
+    ],
+    "classification_note": "Hibernate initializes delivered schema and demo data; synthetic SQL fixture then replaces users and courses. Auxiliary tables may retain demo rows, not included in selected read scenario.",
+    "framework_declared_version": "3.2.0",
+    "data_access_declared_version": "neurčené"
+  },
+  "fmalk": {
+    "backend_ecosystem": "node",
+    "framework": "Express / Sequelize",
+    "runtime": "Node.js 22",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/fmalk.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/fmalk/artifacts/backend/package.json"
+      }
+    ],
+    "classification_note": "Backend not previously HTTP validated: selected from sibling frontend candidate. Uses delivered Sequelize models and associations. Production mode suppresses built-in demo seed, explicit synthetic fixture used. API limits remain unchanged. Development configuration invokes delivered schema update and demo seed; fixture replaces demo users and subjects after startup.",
+    "framework_declared_version": "^4.18.2",
+    "data_access_declared_version": "sequelize ^6.32.1"
+  },
+  "fxlou": {
+    "backend_ecosystem": "node",
+    "framework": "Express / better-sqlite3",
+    "runtime": "Node.js 22",
+    "database_engine": "SQLite",
+    "database_placement": "embedded",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/fxlou.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/fxlou/artifacts/MAIS/package.json"
+      }
+    ],
+    "classification_note": "Synthetic fixture only; fresh state every repetition. Native Node 22. Delivered rate limit remains enabled. SQLite resource usage is included in backend; 50 courses, 10 timetable entries/student. No usable lockfile: npm install resolves dependencies once at image build; exact image ID is recorded.",
+    "framework_declared_version": "^5.2.1",
+    "data_access_declared_version": "better-sqlite3 ^12.5.0"
+  },
+  "gvrnb": {
+    "backend_ecosystem": "java",
+    "framework": "Spring Boot / Gradle",
+    "runtime": "Java 17",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/gvrnb.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/gvrnb/artifacts/backend/package.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/gvrnb/artifacts/backend/build.gradle"
+      }
+    ],
+    "classification_note": "README and delivered Dockerfile select Java/Gradle final backend over co-located Node in-memory stub. Original inventory labeled the folder Node; actual measured ecosystem is Java/Gradle.",
+    "framework_declared_version": "3.3.4",
+    "data_access_declared_version": "neurčené"
+  },
+  "hmdbd": {
+    "backend_ecosystem": "node",
+    "framework": "Express / Prisma",
+    "runtime": "Node.js 22",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/hmdbd.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/hmdbd/artifacts/backend/package.json"
+      }
+    ],
+    "classification_note": "Prisma db push prepares schema from the delivered model; fresh disposable PostgreSQL per repetition; 10 students, 50 courses, one auxiliary teacher.",
+    "framework_declared_version": "^4.18.2",
+    "data_access_declared_version": "@prisma/client ^5.0.0"
+  },
+  "ihvjt": {
+    "backend_ecosystem": "java",
+    "framework": "Spring Boot / Maven",
+    "runtime": "Java 21",
+    "database_engine": "H2",
+    "database_placement": "embedded",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/ihvjt.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/ihvjt/artifacts/ais-tuke/ais-tuke-backend/pom.xml"
+      }
+    ],
+    "classification_note": "Delivered H2 in-memory database; resources included in backend. Spring data initialization adds synthetic accounts and courses before conditional sample-data loader.",
+    "framework_declared_version": "3.3.4",
+    "data_access_declared_version": "neurčené"
+  },
+  "iortv": {
+    "backend_ecosystem": "node",
+    "framework": "Express",
+    "runtime": "nezmerané",
+    "database_engine": "neurčené",
+    "database_placement": "unknown",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/iortv.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/iortv/artifacts/sis-frontend-clean/backend/package.json"
+      }
+    ],
+    "classification_note": "Reviewed src/index.js and routes: authentication, announcements, exams and grades; no course catalog or timetable read operation. Shared scenario unavailable without scope or application changes.",
+    "framework_declared_version": "^4.18.2",
+    "data_access_declared_version": "neurčené"
+  },
+  "mkxup": {
+    "backend_ecosystem": "java",
+    "framework": "Spring Boot / Maven",
+    "runtime": "Java 21",
+    "database_engine": "H2",
+    "database_placement": "embedded",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/mkxup.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/mkxup/artifacts/code/ais-backend/pom.xml"
+      }
+    ],
+    "classification_note": "H2 resources included in backend. 10 measured students plus one auxiliary student are required to suppress delivered automatic 200-student seeder (count > 10 gate). 50 synthetic courses. Delivered rate limiting unchanged.",
+    "framework_declared_version": "3.5.7",
+    "data_access_declared_version": "neurčené"
+  },
+  "ncsof": {
+    "backend_ecosystem": "node",
+    "framework": "Express / Prisma",
+    "runtime": "Node.js 22",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/ncsof.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/ncsof/artifacts/ais-tuke/backend/package.json"
+      }
+    ],
+    "classification_note": "Synthetic fixture only; fresh state every repetition. Native Node 22. Delivered rate limit remains enabled. No usable lockfile: npm install resolves dependencies once at image build; exact image ID is recorded.",
+    "framework_declared_version": "^4.18.2",
+    "data_access_declared_version": "@prisma/client ^5.7.0"
+  },
+  "nybmb": {
+    "backend_ecosystem": "dotnet",
+    "framework": "ASP.NET Core / EF Core",
+    "runtime": ".NET 8",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/nybmb.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/nybmb/artifacts/backend/aspnet/Mais.Web/Mais.Web.csproj"
+      }
+    ],
+    "classification_note": "Documented final Mais.Web backend; startup establishes EF schema, synthetic PostgreSQL fixture replaces demo catalogs and credentials. Read endpoint has no Authorize guard; requests carry valid login token but this is not authorization verification.",
+    "framework_declared_version": "net8.0",
+    "data_access_declared_version": "EF Core 8.0.10"
+  },
+  "ptvwh": {
+    "backend_ecosystem": "node",
+    "framework": "Express / pg",
+    "runtime": "Node.js 22",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/ptvwh.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/ptvwh/artifacts/projekt/backend/package.json"
+      }
+    ],
+    "classification_note": "Uses original complete_schema.sql then add_study_programs.sql; synthetic courses share faculty/year with ten measured students. Original login compares raw password_hash text; fixture follows delivered behavior, no auth code repair.",
+    "framework_declared_version": "^5.1.0",
+    "data_access_declared_version": "pg ^8.16.3"
+  },
+  "xhfrf": {
+    "backend_ecosystem": "dotnet",
+    "framework": "ASP.NET Core / Supabase",
+    "runtime": "nezmerané",
+    "database_engine": "Supabase",
+    "database_placement": "external",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/xhfrf.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/xhfrf/artifacts/Server/Mais/Mais.csproj"
+      }
+    ],
+    "classification_note": "Controllers/AuthController.cs and RequireSupabaseUserAttribute require a real Supabase GoTrue/PostgREST service. PostgreSQL alone cannot supply authentication; complete local Supabase setup is outside the 30-minute preparation adapter.",
+    "framework_declared_version": "net8.0",
+    "data_access_declared_version": "neurčené"
+  },
+  "yjuaa": {
+    "backend_ecosystem": "node",
+    "framework": "Express / pg",
+    "runtime": "Node.js 22",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/yjuaa.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/yjuaa/artifacts/ais/backend/package.json"
+      }
+    ],
+    "classification_note": "Delivered ais/db/schema.sql copied verbatim as fixture initialization; catalogs and users replaced with synthetic records.",
+    "framework_declared_version": "^4.18.2",
+    "data_access_declared_version": "pg ^8.11.3"
+  },
+  "ziggv": {
+    "backend_ecosystem": "node",
+    "framework": "Express / pg",
+    "runtime": "Node.js 22",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/ziggv.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/ziggv/artifacts/mais_backend/package.json"
+      }
+    ],
+    "classification_note": "Synthetic fixture only; fresh state every repetition. Native Node 22. Delivered rate limit remains enabled.",
+    "framework_declared_version": "^4.18.2",
+    "data_access_declared_version": "pg ^8.16.3"
+  },
+  "zpbdi": {
+    "backend_ecosystem": "java",
+    "framework": "Spring Boot / Maven",
+    "runtime": "Java 21",
+    "database_engine": "PostgreSQL",
+    "database_placement": "separate",
+    "evidence": [
+      {
+        "root": "analysis_repository",
+        "path": "performance/scenarios/zpbdi.json"
+      },
+      {
+        "root": "data_root",
+        "path": "anonymized_repos/zpbdi/artifacts/mais-asi/backend/pom.xml"
+      }
+    ],
+    "classification_note": "Documented Java backend of previously reachable frontend. Disposable PostgreSQL with synthetic accounts and 50 courses.",
+    "framework_declared_version": "3.3.4",
+    "data_access_declared_version": "neurčené"
+  }
+}

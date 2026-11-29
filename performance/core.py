@@ -335,9 +335,12 @@ class Experiment:
             command(['docker', 'rm', '-f', '-v', name], check=False)
         command(['docker', 'network', 'rm', self.network], check=False)
 
+    def create_network(self):
+        command(['docker', 'network', 'create', '--internal', self.network])
+
     def start(self, run_dir: Path):
         self.cleanup()
-        command(['docker', 'network', 'create', '--internal', self.network])
+        self.create_network()
         env = self.cfg.get('environment', {})
         if self.cfg.get('database'):
             db = self.cfg['database']

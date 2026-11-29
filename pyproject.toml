@@ -19,4 +19,4 @@ packages = ["analysis", "analysis.performance"]
 package-dir = {analysis = "."}
 
 [tool.setuptools.package-data]
-"analysis.performance" = ["load.js", "scenarios/*.json", "seeds/*.sql", "seeds/*.cjs"]
+"analysis.performance" = ["*.js", "backend_context.json", "network-tools.Dockerfile", "scenarios/*.json", "seeds/*.sql", "seeds/*.cjs"]
