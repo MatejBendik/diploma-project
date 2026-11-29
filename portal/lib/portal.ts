@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+export type Session = { fixture_only: boolean };
+export type Profile = "full" | "functional";
+export type Project = { id: string; url: string; path: string; student_name: string };
+export type Run = {
+  id: string; project_id: string; commit: string; profile: Profile;
+  state: string; phase: string | null; outcome: string | null; error: string | null;
+  created_at: string; started_at: string | null; finished_at: string | null;
+};
+export type Dashboard = {
+  projects: (Project & { latest_run: Run | null })[];
+  counts: { running: number; queued: number; finished: number };
+  operations: {
+    runner_online: boolean; runner_free_bytes: number | null; portal_free_bytes: number;
+    oldest_queued_at: string | null; last_seen: string | null;
+  };
+};
+export type History = Project & { runs: Run[] };
+export type Criterion = { label: string; status: string; status_label: string; reason: string; evidence: string[] };
+export type Metric = {
+  phase: string; status: string; successful_rps: number | null; latency_p95_ms: number | null;
+  http_429?: number | null; http_5xx?: number | null; content_errors?: number | null;
+  other_http_errors?: number | null; timeouts?: number | null; requests?: number | null;
+};
+export type Resource = {
+  phase: string; role: string; cpu_percent_mean: number | null;
+  working_set_bytes_mean: number | null; working_set_bytes_max: number | null;
+};
+export type Result = {
+  analyzer_version: string; fingerprint: string; quick: boolean; processing_seconds: number;
+  compliance: { confirmed_percent: number | null; verification_percent: number | null; possible_percent: number | null };
+  criteria: Record<string, Criterion>;
+  trials: {
+    task: string; attempt: number; elapsed_seconds: number; status: string;
+    build_seconds?: number | null; startup_seconds?: number | null; measurement_seconds?: number | null;
+    failure_stage: string | null; phases: Metric[]; resources: Resource[];
+  }[];
+  environment: Record<string, string | number | null>;
+};
+export type RunDetail = Run & { project: Project; result: Result | null; preparation_minutes: number | null };
+export type Adapter = {
+  schema_version: 1;
+  scenario_id: string;
+  compose: {
+    files: string[]; directory: string; roles: Record<string, string>;
+    env_files: { example: string; target: string }[];
+  };
+  port: number;
+  readiness: { path: string; status: number; assertions: unknown[]; database_service?: string };
+  login: { path: string; status: number; mode: "bearer" | "cookie"; token_path?: string; cookie_names?: string[]; users: unknown[] };
+  read: {
+    path: string; status: number; array_path: string; expected_count: number;
+    required_fields: string[]; expected_items: unknown[]; fixture_description: string;
+    marker_field?: string; marker_prefix?: string;
+  };
+  rate_limit_notes?: string;
+};
+export type Preparation = {
+  id: string; url: string; path: string; student_name: string; state: string; fixture: boolean;
+  commit: string | null; error: string | null;
+  discovery: { compose_files: string[]; env_examples: string[] } | null;
+  adapter?: Adapter; saved_adapter_id?: string; run_id?: string;
+};
+
+export class ApiError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch("/api" + path, {
+      cache: "no-store", ...options,
+      headers: options.body ? { "Content-Type": "application/json", ...options.headers } : options.headers,
+    });
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new Error("Portál je dočasne nedostupný. Skús to znova.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    if (response.status === 401 && !["/login", "/session"].includes(path)) {
+      window.dispatchEvent(new Event("mais-session-expired"));
+    }
+    throw new ApiError(typeof data?.detail === "string" ? data.detail : "Požiadavku sa nepodarilo dokončiť.", response.status);
+  }
+  return data as T;
+}
+
+export function useRemote<T>(path: string, interval = 0, keepPolling?: (value: T) => boolean) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function load() {
+      let active = true;
+      try {
+        const result = await api<T>(path, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        active = keepPolling?.(result) ?? true;
+        setData(result);
+        setError("");
+      } catch (problem) {
+        if (controller.signal.aborted) return;
+        setError(message(problem));
+      }
+      if (interval && active) timer = setTimeout(load, interval);
+    }
+    void load();
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [path, interval, keepPolling, retry]);
+  return { data, error, retry: () => setRetry((current) => current + 1) };
+}
+
+export function message(error: unknown) {
+  return error instanceof Error ? error.message : "Požiadavku sa nepodarilo dokončiť.";
+}
+
+const dates = new Intl.DateTimeFormat("sk-SK", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" });
+const decimals = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 1 });
+
+export const date = (value: string | null) => value ? dates.format(new Date(value)) : "—";
+export const number = (value: number | null | undefined) => value == null ? "—" : decimals.format(value);
+export const gib = (value: number | null) => value == null ? "—" : number(value / 1024 ** 3) + " GiB";
+export const profile = (value: Profile) => value === "full" ? "Plná analýza" : "Funkčné overenie";
+export const phases: Record<string, string> = {
+  source: "Overenie zdroja", preflight: "Kontrola pripravenosti", build: "Zostavenie obrazov",
+  startup: "Spustenie služieb", functional: "Funkčné kontroly", load: "Záťažové meranie",
+  soak: "Stabilita a zotavenie", collecting: "Uloženie výsledku",
+};
+export const trialName = (task: string) => task === "preflight" ? "Funkčné kontroly"
+  : task === "soak" ? "Stabilita a zotavenie" : "Záťaž " + task.replace("stages-", "");
+export const phaseName = (phase: string) => phase.startsWith("load_") ? phase.slice(5) + " pož./s"
+  : ({ idle: "Pokoj", warmup: "Zahrievanie", soak: "Stabilita", recovery: "Zotavenie" } as Record<string, string>)[phase] ?? phase;
