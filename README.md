@@ -14,9 +14,10 @@ Finálna kohorta obsahuje 159 študentov; výkonová fáza používa vybranú vz
 | `run_tool_assisted_validation.py` | Produkčné buildy, HTTP smoke a ZAP |
 | `performance/`, `run_performance_analysis.py` | Scenáre, testovacie dáta a výkonové merania |
 | `generate_*.py`, `merge_*.py`, `monitor_*.py` | Reporty, grafy, zlučovanie a monitoring |
-| `docs/` | Metodika a podrobné návody; `drafts/` je pracovný text práce |
+| `docs/` | Metodika a podrobné návody |
 | [results/](results/README.md) | Verzovaný výber finálnych výsledkov |
 | `outputs/`, `.work/` | Lokálne generované výstupy a pracovné kópie, ignorované Gitom |
+| `.local/`, `docs/drafts/` | Súkromné poznámky, pracovné texty a lokálne archívy, ignorované Gitom |
 | `tests/` | Unit a integračné testy s malými testovacími dátami |
 
 ## Inštalácia
@@ -49,7 +50,7 @@ workspace/
 └── analysis/                       # tento repozitár; názov nie je podmienkou
 ```
 
-Všetky štyri runnery podporujú `--data-root /cesta/k/datasetu` a
+Hlavné runnery podporujú `--data-root /cesta/k/datasetu` a
 `--output /cesta/k/vystupom`. Explicitné relatívne cesty sú voči aktuálnemu
 pracovnému adresáru. Predvolené výstupy smerujú do `outputs/` v repozitári,
 pracovné kópie do `.work/`. Vstupné zdrojové súbory sa neupravujú.
@@ -115,6 +116,50 @@ Checkpointy kontrolujú fingerprint zdrojov, protokolu, prostredia a meracieho
 kódu. Zmena kódu vrátane tohto refaktoru znamená nový fingerprint; pre nové
 meranie použi nový výstupný adresár. Existujúce merania sa nemenia.
 
+## Nadväzujúca technologická a IP analýza
+
+```bash
+python -m analysis.run_performance_followup --report-only
+python -m analysis.run_performance_followup --run-rate-limit-experiments --background
+python -m analysis.run_performance_followup --status
+```
+
+Samostatný proces najprv overí pilot a potom vykoná 48 kontrolovaných behov.
+Má trvalý log a checkpointy, nepotrebuje aktívny chat a po skončení sám vytvorí
+report. Pracovné výstupy sú v `outputs/performance_followup`, publikovateľný
+výber v `results/performance_followup`; pôvodné merania sa nemenia.
+Hlavný report a `REPORT_TRVANIE_SK.md` uvádzajú začiatky, trvanie pilota a hlavnej
+dávky, opakované pokusy a priebežný odhad konca; po dokončení aj skutočný koniec.
+Auditné časy sú v `raw/experiment_timing.csv` a `timing_summary.json`.
+Protokol, obnova a zastavenie sú opísané v [metodike rozšírenia](docs/PERFORMANCE_FOLLOWUP_SK.md).
+
+## Pilot pre aktuálny semester
+
+Samostatný režim spracuje dodaný Docker Compose a vytvorí karty projektov
+s dôkazmi, percentom potvrdeného minima, pokrytím overením a rozsahom
+neoverených výsledkov. Percentá nie sú automatická známka ani poradie študentov.
+Nevyžaduje starý inventár HTTP dostupných projektov a nemení historické merania.
+
+```bash
+python -m analysis.run_semester_analysis \
+  --manifest examples/semester/manifest.fixture.json --quick \
+  --output outputs/semester_fixture
+```
+
+Pre reálne projekty priprav manifest a adaptér podľa
+[metodiky semestrálneho pilota](docs/SEMESTER_PILOT_SK.md).
+Najprv použi `--prepare-only`, potom pokračuj rovnakým príkazom bez tohto
+prepínača. `--validate-only` vytvorí nemerané karty bez Dockeru do samostatného
+výstupu; `--report-only` obnoví reporty z checkpointov.
+[Pokyny k študentskému README](docs/SEMESTER_STUDENT_README_SK.md) oddeľujú
+oznámené povinnosti od nových odporúčaní dokumentácie.
+
+## Učiteľský portál na TUKE Cloud
+
+Portál spúšťa semestrálny runner zo školského GitLabu a uchováva históriu
+výsledkov podľa projektu a commitu. Na jednej VM možno použiť aj samostatný
+príkaz `mais-analyza`. [Terminálový režim a nasadenie na TUKE Cloud](docs/CLOUD_PORTAL_SK.md).
+
 ## Publikovanie výsledkov
 
 ```bash
@@ -132,6 +177,45 @@ súborov. Merania sa kopírujú bez zmeny, v Markdown sa upravujú odkazy.
 Záznamy jednotlivých meraní, časové vzorky, cache, pracovné kópie, checkpointy,
 logy a piloty zostávajú v lokálnom `outputs/`. Pre úplný audit pôvodných behov
 je potrebné zachovať aj tieto lokálne podklady alebo ich archivovať samostatne.
+
+## Čo patrí do Gitu
+
+Repozitár obsahuje zdrojový kód analyzátora, testy, metodiku, scenáre so
+syntetickými účtami a vybraný adresár `results/`. Výsledkový výber má približne
+30 MiB; veľké priečinky `outputs/` a vstupný dataset sa na GitLab neposielajú.
+
+Lokálne zostávajú podrobné meracie záznamy, checkpointy, piloty, build cache,
+virtuálne prostredie, pracovné texty v `docs/drafts/` a súkromné súbory v
+`.local/`. Ich pravidlá sú v `.gitignore`. Pôvodné `anonymized_repos/` a oba
+dotazníkové CSV sú mimo Git koreňa; pravidlá ich chránia aj pri náhodnom
+skopírovaní dovnútra checkoutu. Pridanie do `.gitignore` neodstraňuje súbor zo
+starších commitov.
+
+Pri lokálnom uprataní boli veľké logy, JSONL vzorky a SBOM podklady presunuté
+do archívov `.local/archives/`. Každý archív má manifest s pôvodnými cestami,
+veľkosťami a SHA-256; obsah bol overený pred odstránením rozbalených súborov.
+Agregované CSV, checkpointy, konfigurácie a časové metadáta zostávajú rozbalené.
+Bežné generovanie reportov z agregácií funguje bez rozbaľovania. Pre opätovné
+spracovanie surových vzoriek najprv obnov príslušný archív z koreňa repozitára:
+
+```bash
+tar -xzf .local/archives/NAZOV_ARCHIVU.tar.gz -C .
+```
+
+Konkrétne archívy a prehľad odstránených cache sú v lokálnom
+`.local/CLEANUP_SK.md`. Cache závislostí a dočasné buildy sa pri novom zostavení
+vytvoria znova. Pôvodné vstupné repozitáre ani ich Git história sa neodstraňujú.
+
+Pred commitom možno overiť obsah bez odoslania na server:
+
+```bash
+git status --short
+git diff --check
+git ls-files -ci --exclude-standard
+```
+
+Posledný príkaz má byť prázdny: žiadny súbor určený iba na lokálne použitie
+nesmie byť zároveň verzovaný.
 
 ## Overenie
 
