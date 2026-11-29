@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "cohort": "synthetic-tool-verification",
+  "projects": [{
+    "project_id": "synthetic-ais",
+    "source": "../../tests/fixtures/semester",
+    "adapter": "adapter.example.json",
+    "submission_kind": "fixture",
+    "variant": "submitted",
+    "preparation": {"minutes": null, "interventions": []}
+  }]
+}

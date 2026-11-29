@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "cohort": "PSI-2026",
+  "projects": [{
+    "project_id": "student-01",
+    "source": "/absolute/path/to/student-repository",
+    "adapter": "adapter.example.json",
+    "submission_kind": "current",
+    "variant": "submitted",
+    "preparation": {"minutes": null, "interventions": []}
+  }]
+}

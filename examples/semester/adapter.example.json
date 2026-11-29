@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "scenario_id": "ais_courses_read",
+  "compose": {
+    "files": ["compose.yaml"],
+    "directory": ".",
+    "env_files": [{"example": ".env.example", "target": ".env"}],
+    "roles": {"backend": "backend", "database": "database"}
+  },
+  "port": 8080,
+  "readiness": {
+    "path": "/health/ready",
+    "status": 200,
+    "assertions": [{"path": "status", "equals": "ready"}, {"path": "database", "equals": "ready"}],
+    "database_service": "database"
+  },
+  "login": {
+    "mode": "bearer",
+    "path": "/api/auth/login",
+    "status": 200,
+    "token_path": "token",
+    "users": [
+      {"email": "student1@pilot.invalid", "password": "local-fixture-password"},
+      {"email": "student2@pilot.invalid", "password": "local-fixture-password"}
+    ]
+  },
+  "read": {
+    "path": "/api/courses",
+    "status": 200,
+    "array_path": "",
+    "expected_count": 5,
+    "required_fields": ["id", "code", "name"],
+    "marker_field": "code",
+    "marker_prefix": "PILOT",
+    "expected_items": [{"code": "PILOT001", "name": "Predmet 1"}],
+    "fixture_description": "Syntetický katalóg piatich predmetov, dve študentské kontá. Nahradiť údajmi odovzdania."
+  },
+  "rate_limit_notes": "Doplň deklarovanú politiku študentského projektu; absencia limitu nie je automaticky nesplnenie minima."
+}

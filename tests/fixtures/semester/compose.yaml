@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: .
+    environment:
+      ROLE: backend
+      FIXTURE_MODE: ${FIXTURE_MODE}
+      TEST_PASSWORD: ${TEST_PASSWORD}
+    depends_on:
+      - database
+    ports:
+      - "18089:8080"
+  database:
+    build: .
+    environment:
+      ROLE: database
+      COURSE_COUNT: ${COURSE_COUNT}
+      TEST_PASSWORD: ${TEST_PASSWORD}
+    volumes:
+      - fixture-data:/data
+volumes:
+  fixture-data:
