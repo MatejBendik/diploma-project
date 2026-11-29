@@ -1,0 +1,25 @@
+[Unit]
+Description=MAiS dynamic analysis runner
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=mais-runner
+Group=mais-runner
+WorkingDirectory=/opt/mais-analysis
+EnvironmentFile=/etc/mais-cloud/runner.env
+LoadCredential=runner-token:/etc/mais-cloud/runner-token
+StateDirectory=mais-runner
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/mais-analysis/.venv/bin/python -m analysis.cloud.runner
+Restart=on-failure
+RestartSec=4
+TimeoutStopSec=55
+KillMode=mixed
+ProtectSystem=strict
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

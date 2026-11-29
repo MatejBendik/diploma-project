@@ -1,0 +1,113 @@
+# Učiteľský portál pre dynamickú analýzu MAiS
+
+Učiteľ sa prihlási heslom, zvolí **Nová analýza**, vloží HTTPS odkaz na projekt a pri prvom pridaní zadá meno študenta. Pred spustením skontroluje SHA commitu a potvrdí adaptér. **Funkčné overenie** testuje zostavenie, štart, readiness, prihlásenie a dáta. **Plná analýza** pri úspešnom funkčnom overení pokračuje postupnou záťažou, dlhším behom a overením zotavenia. Každé spustenie má vlastnú kartu, verziu adaptéra a záznam v histórii.
+
+Pri reálnych projektoch sa ako nové odovzdanie použije aktuálny commit predvolenej vetvy v čase prípravy. **Pripraviť nový beh** v histórii načíta vetvu znova a zobrazí nový SHA na potvrdenie. Príprava zostane dostupná 24 hodín. Repozitár i rozbalený zdroj majú pre pilot limit 100 MiB. Testovacie účty majú používať výlučne syntetické údaje. Pri opätovnom použití adaptéra môže učiteľ použiť uložené účty bez ich zobrazenia vo formulári.
+
+## Terminálový režim na jednej VM
+
+Na existujúcej VM sa pripoj cez TUKE VPN a SSH. Priprav Git, Python s virtuálnym prostredím a Docker s Compose v2. Pre študentské projekty použi vyhradený účet, rootless Docker s cgroup v2 a systemd a sieťové obmedzenia pre runnera opísané nižšie. Po ich overení nastav v termináli `PSI_CLOUD_BUILD_PROXY` a `CLOUD_RUNNER_ISOLATED=1`. Terminálový režim používa lokálne súbory a rovnaký semestrálny analyzátor ako portál.
+
+Z koreňa repozitára spusti najprv vzorový projekt. `--quick` skracuje technický pilot vzorového projektu.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[cloud-runner]'
+.venv/bin/mais-analyza --fixture --quick
+```
+
+Pre reálny projekt spusti `.venv/bin/mais-analyza` a vlož HTTPS odkaz na koreň projektu. Pri prvom použití zadaj školský GitLab hostiteľ. Voliteľne ho nastav cez `CLOUD_GIT_HOST` a povoľ konkrétnu skupinu cez `CLOUD_GIT_GROUP`. Pre súkromný projekt zadaj používateľa skupinového alebo projektového tokenu s `read_repository`. Samotný token CLI vypýta skryto. Pri neinteraktívnom spustení použi `--git-user` a `--git-token-file` so súborom prístupným iba príslušnému účtu.
+
+CLI načíta predvolenú vetvu, zobrazí SHA a ponúkne šablónu adaptéra s nájdeným Compose súborom. V editore doplň mená služieb, port, endpointy, syntetické účty a očakávané dáta. Editor sa vyberá podľa `VISUAL` alebo `EDITOR`. Potom zvoľ funkčné overenie alebo plnú analýzu. Existujúci adaptér môžeš zadať rovno.
+
+```bash
+.venv/bin/mais-analyza --adapter /cesta/k/adapter.json --profile full
+```
+
+Voľba `--prepare` skončí po vytvorení klonu, manifestu a šablóny. Po úprave súboru `adapter.json` použi príkaz `--resume`, ktorý CLI vypíše. Rovnaký príkaz pokračuje aj v prerušenom meraní. Pri dlhom behu môžeš pred štartom otvoriť `tmux`, aby meranie pokračovalo po odpojení SSH. Každé nové spustenie dostane vlastný priečinok pod `outputs/semester_cli/`. Po dokončení CLI vypíše cestu k Markdown karte a v rovnakom priečinku sú strojové výsledky.
+
+## Lokálne overenie na vzorovom projekte
+
+Potrebný je spustený PostgreSQL, Docker s Compose v2, Git, Python 3.11+ a Node.js 22 alebo 24. Príklad predpokladá vlastnú databázu `mais` a pracovný adresár mimo zdieľaných priečinkov. Z koreňa repozitára nainštaluj služby do virtuálneho prostredia a frontend zostav cez npm.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[cloud-portal,cloud-runner]'
+npm --prefix portal ci
+```
+
+Priprav dočasný súbor prostredia s právami `0600` s uvedenými premennými. Vytvor adresár `CLOUD_STORAGE` s právami `0700`. `CLOUD_RUNNER_TOKEN_FILE` ukazuje na samostatný súbor obsahujúci rovnaký token ako `CLOUD_RUNNER_TOKEN`. Nastavenia môžeš kopírovať zo vzorov v [deploy/cloud](../deploy/cloud/).
+
+| Premenná | Lokálna hodnota |
+| --- | --- |
+| `CLOUD_ORIGIN` | `http://127.0.0.1:3300` |
+| `CLOUD_DATABASE_URL` | `postgresql+psycopg://127.0.0.1:5432/mais` alebo DSN vlastnej lokálnej databázy |
+| `CLOUD_STORAGE`, `CLOUD_RUNNER_WORK` | Absolútne cesty k dvom zapisovateľným adresárom |
+| `CLOUD_FIXTURE_ONLY`, `CLOUD_RUNNER_FIXTURE_QUICK` | `1` |
+| `CLOUD_ANALYZER_VERSION` | Identifikátor zdrojovej verzie, pri lokálnom vývoji napríklad `local-dev` |
+| `CLOUD_PASSWORD_HASH`, `CLOUD_ADAPTER_KEY`, `CLOUD_RUNNER_TOKEN` | Vygenerované hodnoty uvedené nižšie |
+
+```bash
+.venv/bin/python -c 'from argon2 import PasswordHasher; from getpass import getpass; print(PasswordHasher().hash(getpass("Heslo učiteľa: ")))'
+.venv/bin/python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'
+.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(48))'
+```
+
+Po načítaní prostredia do príslušných terminálov spusti migráciu a potom jednotlivé procesy.
+
+```bash
+.venv/bin/python -m analysis.cloud.db migrate
+.venv/bin/python -m uvicorn analysis.cloud.api:create_app --factory --host 127.0.0.1 --port 8300
+.venv/bin/python -m analysis.cloud.preparer
+.venv/bin/python -m analysis.cloud.runner
+MAIS_LOCAL_API=http://127.0.0.1:8300 npm --prefix portal run dev -- --hostname 127.0.0.1 --port 3300
+```
+
+Otvor [lokálny portál](http://127.0.0.1:3300/) a priprav vzorový projekt. Oba profily idú cez skutočný Docker a PostgreSQL. `CLOUD_RUNNER_FIXTURE_QUICK=0` použije aj pre syntetický projekt normálne trvanie meracieho protokolu.
+
+## Nasadenie na TUKE Cloud
+
+Spoločné predpoklady sú prístup cez sieť TUKE alebo VPN, SSH so správou oboch VM, DNS názov portálu a release analyzátora obsahujúci semestrálny runner, balík `cloud`, `portal`, `deploy/cloud`, príklad adaptéra a syntetický projekt. Release bude na oboch VM v `/opt/mais-analysis`. Vyplň zástupné hodnoty v konfiguráciách podľa údajov VM. [TUKE Cloud](https://cloud.tuke.sk/en/) · [SSH a životnosť VM](https://wiki.cloud.tuke.sk/en/cloud-portal/faq/)
+
+### VM s portálom
+
+1. Priprav systémový účet `mais-portal`, Git, Python s virtuálnym prostredím, PostgreSQL, Nginx a Node.js v `/usr/bin/node`. V PostgreSQL vytvor login rolu `mais-portal` a databázu `mais` s touto rolou ako vlastníkom. Vzor konfigurácie používa lokálny Unix socket a overenie podľa systémového používateľa.
+2. V `/opt/mais-analysis` nainštaluj `.[cloud-portal]` do `.venv`. Zostav frontend cez `npm --prefix portal ci` a `npm --prefix portal run build`. Priprav `/etc/mais-cloud/portal.env` podľa vzoru a nastav práva `0600`. Hash vlož do jednoduchých úvodzoviek, aby znaky dolára ostali doslovné. Pilot začni s `CLOUD_FIXTURE_ONLY=1`.
+3. Založ súbor `/etc/mais-cloud/git-token` s právami `0600`. Vo vzorovom režime môže byť prázdny. Pri práci s reálnymi projektmi použi skupinový deploy token s `read_repository` a v `portal.env` nastav jeho používateľa, presný GitLab hostiteľ a cestu skupiny. [GitLab deploy tokeny](https://docs.gitlab.com/user/project/deploy_tokens/)
+4. Vydaj certifikát pre portál cez TUKE DNS-01, nastav jeho obnovu a Nginx podľa pripraveného vzoru. V konfigurácii nahraď `PORTAL_FQDN` a `RUNNER_IP`. Port 443 je pre TUKE sieť, VPN a runner. Porty 3300 a 8300 sú na loopbacku a PostgreSQL používa lokálny socket. Pred zapnutím konfigurácie spusti `nginx -t`. [TUKE TLS certifikáty](https://wiki.cloud.tuke.sk/en/cloud-portal/vm-ssl-request/)
+5. Nainštaluj `mais-api.service`, `mais-preparer.service` a `mais-web.service` do `/etc/systemd/system/`. Načítaj jednotky cez `systemctl daemon-reload` a zapni ich cez `systemctl enable --now mais-api mais-preparer mais-web`. API si pri štarte vytvorí počiatočnú schému.
+
+### VM s runnerom
+
+1. Priprav vyhradeného používateľa `mais-runner` s domácim adresárom a podporou podriadených UID/GID. Nainštaluj Git, Python, Docker Engine, Compose v2 a rootless nástroje. Nastav používateľskú službu Dockeru podľa dokumentácie a zapni lingering. Over `docker info` cez rootless socket a dostupnosť CPU, memory a pids kontrolérov v cgroup v2. [Docker na Ubuntu](https://docs.docker.com/engine/install/ubuntu/) · [Rootless Docker a cgroups](https://docs.docker.com/engine/security/rootless/tips/)
+2. Pre reálne buildy nakonfiguruj Squid podľa vzoru a povoľ zoznam konkrétnych domén schválených pre pilot v `/etc/mais-cloud/build-domains`. Pribúdajúce registre alebo repozitáre balíčkov dopĺňaj podľa potrieb konkrétneho projektu. Nahraď `RUNNER_IP` IP adresou rozhrania runnera a `TUKE_CIDR` chráneným rozsahom podľa správcu siete. Port 3128 povoľ len procesu na VM s runnerom. Pred zapnutím spusti `squid -k parse`.
+3. Vlož `runner-docker.conf` ako drop-in do `~mais-runner/.config/systemd/user/docker.service.d/`. Na systémovej úrovni vlož `runner-user-slice.conf` do `/etc/systemd/system/user-RUNNER_UID.slice.d/`. Súbor `runner-daemon.json` ulož ako `~mais-runner/.config/docker/daemon.json`. Vyhradí rozsahy pre internú komunikáciu Dockeru. Systémová slice povoľuje adresu lokálneho proxy, loopback a vyhradené rozsahy. Pravidlá z `runner-proxy.nft` s doplneným UID runnera načítaj na hostiteľovi pred štartom Squidu a pri každom štarte VM. Chránia port proxy a blokujú pokusy runnera smerovať do Docker rozsahov cez fyzické rozhranie. Pre existujúcu 8 CPU a 16 GB VM má súhrnný limit 7 CPU a 13 GiB. Python runner ako systémová služba používa samostatnú slice a komunikuje s portálom priamo cez HTTPS. Načítaj systémové aj používateľské jednotky a reštartuj rootless Docker. Pred aktiváciou reálnych zadaní over, že build cez proxy stiahne schválený obraz, neschválený cieľ proxy odmietne a izolovaná runtime sieť dosiahne len služby konkrétneho Compose projektu.
+4. Nainštaluj `.[cloud-runner]` do `/opt/mais-analysis/.venv`, priprav `/etc/mais-cloud/runner.env` a `/etc/mais-cloud/runner-token` s právami `0600`. Vyplň skutočný UID, DNS portálu a identifikátor release. Nastav `CLOUD_RUNNER_ISOLATED=1` až po overení egressu, rootless režimu a limitov. `PSI_CLOUD_BUILD_PROXY` dostane lokálnu HTTP adresu bez prihlasovacích údajov.
+5. Nainštaluj a zapni `mais-runner.service`. V dashboarde skontroluj dostupnosť runnera. Spusti funkčné aj plné overenie syntetického projektu cez web. Pred prepnutím na skutočné odovzdania nastav `CLOUD_FIXTURE_ONLY=0` na portáli a over prístup cez GitLab. Na pilot vyber 3 až 5 projektov s rôznou Compose konfiguráciou a zaznamenaj čas prípravy adaptéra, zostavenia a merania.
+
+Pre demonštráciu na jednej VM použi `CLOUD_FIXTURE_ONLY=1` a `CLOUD_RUNNER_ISOLATED=0`. Portál, príprava a runner môžu bežať vedľa seba. HTTPS adresu a IP v pravidle Nginx nastav podľa adresy, z ktorej tá VM dosahuje vlastný portál.
+
+## Prevádzka a zálohy
+
+Na portáli skontroluj `GET /api/health`, v dashboarde dostupnosť runnera, voľnú kapacitu a čas najstaršej čakajúcej úlohy. Príslušné služby majú logy v `journalctl -u`. Po prerušení runner pri ďalšom štarte uprace kontajnery, volumes, siete a dočasné pracovné priečinky patriace jeho behom. Docker build cache je na vyhradenej VM. Jej veľkosť skontroluj cez `docker system df` a rieš počas odstávky runnera. Pred obhajobou skontroluj platnosť prenájmu VM. [Predĺženie TUKE VM](https://wiki.cloud.tuke.sk/en/cloud-portal/vm-renewal/)
+
+Na schválené zálohovacie úložisko pripojené ako samostatný mount nastav `CLOUD_BACKUP_DIR` v `/etc/mais-cloud/backup.env`. Používateľ `mais-portal` potrebuje do cieľa zapisovať. Zapni `mais-backup.timer`, vykonaj prvú zálohu a over ju obnovením do samostatnej databázy.
+
+```bash
+sudo systemctl start mais-backup.service
+sudo -u postgres createdb -O mais-portal mais_restore_check
+sudo -u mais-portal pg_restore --exit-on-error --no-owner --no-acl -d mais_restore_check /mnt/mais-backup/mais-DATUM.dump
+sudo -u mais-portal psql -d mais_restore_check -c 'SELECT profile, state, outcome FROM cloud_runs ORDER BY created_at;'
+```
+
+Pre obnovu portálu potrebuješ okrem databázy aj pôvodný `CLOUD_ADAPTER_KEY` zo schváleného úložiska tajomstiev. Pracovné Git balíky sú dočasné. Po obnove na inej VM učiteľ pripraví novú úlohu pre nedokončené behy. Skontroluj prístup a životnosť oboch VM nezávisle.
+
+## Regresné overenie
+
+```bash
+CLOUD_TEST_DATABASE_URL=postgresql+psycopg://127.0.0.1:5432/mais_test \
+  .venv/bin/python -m unittest tests.test_cloud_portal
+npm --prefix portal run build
+```
+
+Testovací databázový účet potrebuje právo vytvoriť dočasnú schému. Regresné testy pokrývajú pripnutie commitu, odmietnutie cudzej URL, nedostupný súkromný projekt, validáciu adaptéra, históriu, expiráciu runnera a opakovaný zápis výsledku. Overenie merania na VM vykonaj aj pre reálny rootless Docker a jej sieťovú politiku.

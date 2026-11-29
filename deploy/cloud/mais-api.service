@@ -1,0 +1,25 @@
+[Unit]
+Description=MAiS teacher and runner API
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=mais-portal
+Group=mais-portal
+WorkingDirectory=/opt/mais-analysis
+EnvironmentFile=/etc/mais-cloud/portal.env
+StateDirectory=mais-portal
+StateDirectoryMode=0700
+UMask=0077
+ExecStartPre=/usr/bin/mkdir -p /var/lib/mais-portal/sources
+ExecStartPre=/opt/mais-analysis/.venv/bin/python -m analysis.cloud.db migrate
+ExecStart=/opt/mais-analysis/.venv/bin/python -m uvicorn analysis.cloud.api:create_app --factory --host 127.0.0.1 --port 8300 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

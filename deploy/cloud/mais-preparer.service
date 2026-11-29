@@ -1,0 +1,25 @@
+[Unit]
+Description=MAiS repository preparation
+Wants=network-online.target
+After=network-online.target mais-api.service
+Requires=mais-api.service
+
+[Service]
+User=mais-portal
+Group=mais-portal
+WorkingDirectory=/opt/mais-analysis
+EnvironmentFile=/etc/mais-cloud/portal.env
+LoadCredential=git-token:/etc/mais-cloud/git-token
+StateDirectory=mais-portal
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/mais-analysis/.venv/bin/python -m analysis.cloud.preparer
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

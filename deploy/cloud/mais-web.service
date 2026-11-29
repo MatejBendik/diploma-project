@@ -1,0 +1,21 @@
+[Unit]
+Description=MAiS teacher web portal
+After=network.target mais-api.service
+Wants=mais-api.service
+
+[Service]
+User=mais-portal
+Group=mais-portal
+WorkingDirectory=/opt/mais-analysis/portal
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /opt/mais-analysis/portal/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3300
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
