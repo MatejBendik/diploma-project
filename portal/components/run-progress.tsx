@@ -49,7 +49,7 @@ export function RunProgress({ run }: { run: RunDetail }) {
   if (queued) {
     return <div className="phase-strip"><Clock3 size={17} /> Čaká na voľný runner · {duration(now - Date.parse(run.created_at))}</div>;
   }
-  const label = run.phase && stepLabel(run.phase, task, attempt, run.profile === "startup");
+  const label = run.phase && stepLabel(run.phase, task, attempt, run.profile === "startup" || run.profile === "automatic");
   const lastPhase = !running && percent < 100;
   return <div className="run-progress">
     {label && (running || lastPhase) ? <p role={running ? "status" : undefined}>

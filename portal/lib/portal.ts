@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 export type Session = { fixture_only: boolean };
-export type Profile = "full" | "functional" | "startup";
+export type Profile = "automatic" | "full" | "functional" | "startup";
 export type Project = { id: string; url: string; path: string; student_name: string };
 export type Run = {
   id: string; project_id: string; commit: string; profile: Profile;
@@ -22,12 +22,18 @@ export type History = Project & { runs: Run[] };
 export type Criterion = { label: string; status: string; status_label: string; reason: string; evidence: string[] };
 export type Metric = {
   phase: string; status: string; successful_rps: number | null; latency_p95_ms: number | null;
+  requested_rps?: number | null; achieved_rps?: number | null; duration_seconds?: number | null;
+  latency_median_ms?: number | null; successes?: number | null; errors?: number | null; error_rate?: number | null;
+  dropped_iterations?: number | null; http_received_bytes?: number | null; http_sent_bytes?: number | null;
+  quality_reasons?: string[];
   http_429?: number | null; http_5xx?: number | null; content_errors?: number | null;
   other_http_errors?: number | null; timeouts?: number | null; requests?: number | null;
 };
 export type Resource = {
   phase: string; role: string; cpu_percent_mean: number | null;
   working_set_bytes_mean: number | null; working_set_bytes_max: number | null;
+  cpu_percent_max?: number | null; cpu_seconds_delta?: number | null;
+  rx_bytes_delta?: number | null; tx_bytes_delta?: number | null; sample_count?: number | null; telemetry_errors?: number | null;
 };
 export type Result = {
   analyzer_version: string; fingerprint: string; quick: boolean; processing_seconds: number;
@@ -37,6 +43,7 @@ export type Result = {
     task: string; attempt: number; elapsed_seconds: number; status: string;
     build_seconds?: number | null; startup_seconds?: number | null; measurement_seconds?: number | null;
     failure_stage: string | null; phases: Metric[]; resources: Resource[];
+    load_target?: string | null; load_issue?: string | null;
   }[];
   environment: Record<string, string | number | null>;
 };
@@ -141,7 +148,7 @@ export const date = (value: string | null) => value ? dates.format(new Date(valu
 export const number = (value: number | null | undefined) => value == null ? "—" : decimals.format(value);
 export const gib = (value: number | null) => value == null ? "—" : number(value / 1024 ** 3) + " GiB";
 export const profile = (value: Profile) => ({
-  full: "Plná analýza", functional: "Funkčné overenie", startup: "Docker overenie",
+  automatic: "Automatická dynamická analýza", full: "Plná analýza", functional: "Funkčné overenie", startup: "Docker overenie",
 })[value];
 export const phases: Record<string, string> = {
   source: "Overenie zdroja", preflight: "Príprava analyzátora", configuration: "Kontrola konfigurácie",

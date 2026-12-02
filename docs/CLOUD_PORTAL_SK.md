@@ -1,8 +1,8 @@
 # Učiteľský portál pre dynamickú analýzu MAiS
 
-Učiteľ sa prihlási heslom, zvolí **Nová analýza**, vloží HTTPS odkaz na koreň projektu a klikne na **Spustiť Docker overenie**. Portál z názvu GitLab projektu odvodí označenie pre históriu, pripne SHA predvolenej vetvy a sám zaradí overenie do radu. Každé spustenie má vlastnú kartu, konfiguráciu a záznam v histórii.
+Učiteľ sa prihlási heslom, vloží HTTPS odkaz na koreň projektu priamo do prehľadu a klikne na **Spustiť analýzu**. Portál z názvu GitLab projektu odvodí označenie pre históriu, pripne SHA predvolenej vetvy a zaradí meranie do radu. PostgreSQL uchová kartu výsledku vrátane metrík, konfigurácie a histórie behov.
 
-Docker overenie vyberá konvenčný hlavný Compose súbor, spustí jeho predvolené služby a použije dostupnú `.env.example`. Sleduje zostavenie, štart a deklarované Docker healthchecky. Ak healthcheck backendu jednoznačne uvádza lokálny readiness endpoint, runner overí aj jeho HTTP odpoveď. Kontroly prihlásenia, obsahu dát a záťaže vyžadujú testovací kontrakt dostupný v **Rozšírených nastaveniach**. Pôvodné profily **Funkčné overenie** a **Plná analýza** používajú tento kontrakt a zachovávajú vlastné výsledky.
+Automatická analýza vyberie konvenčný hlavný Compose súbor, spustí predvolené služby a použije dostupnú `.env.example`. Overí zostavenie, štart a deklarované Docker healthchecky. Počas merania zaznamená CPU, pamäť a sieťové prenosy služieb. Keď healthcheck backendu jednoznačne uvádza lokálny readiness endpoint, generátor k6 ho volá cez internú sieť v stupňoch 1, 5 a 10 požiadaviek za sekundu. Karta uvádza cieľ záťaže, odozvu, chybovosť a metriky služieb v pokoji, počas záťaže a po nej. Pri projekte bez rozpoznateľného readiness endpointu zobrazí metriky v pokoji a dôvod vynechania záťaže. Prihlásenie a kontroly obsahu dát si vyžadujú samostatný testovací kontrakt. Staršie záznamy zostávajú v histórii.
 
 Pre PSI 2026 sa pri prehliadke 23 stiahnutých odovzdaní našiel hlavný Compose súbor a `.env.example` pri každom projekte. Sedemnásť konfigurácií prešlo vyhodnotením Docker Compose a kontrolou izolácie. Päť odovzdaní malo neúplný Dockerfile v predvolenej službe a jedno odkazovalo na chýbajúci lokálny súbor alebo adresár. Sedem konfigurácií explicitne deklarovalo rozpoznateľný readiness endpoint backendu. Toto overenie pokrýva konfiguráciu. Skutočné zostavenie a štart jednotlivých odovzdaní overí izolovaný runner.
 
@@ -44,7 +44,7 @@ Priprav dočasný súbor prostredia s právami `0600` s uvedenými premennými. 
 
 | Premenná | Lokálna hodnota |
 | --- | --- |
-| `CLOUD_ORIGIN` | `http://127.0.0.1:3300` |
+| `CLOUD_ORIGIN` | `http://localhost:3000` |
 | `CLOUD_DATABASE_URL` | `postgresql+psycopg://127.0.0.1:5432/mais` alebo DSN vlastnej lokálnej databázy |
 | `CLOUD_STORAGE`, `CLOUD_RUNNER_WORK` | Absolútne cesty k dvom zapisovateľným adresárom |
 | `CLOUD_FIXTURE_ONLY`, `CLOUD_RUNNER_FIXTURE_QUICK` | `1` |
@@ -64,10 +64,12 @@ Po načítaní prostredia do príslušných terminálov spusti migráciu a potom
 .venv/bin/python -m uvicorn analysis.cloud.api:create_app --factory --host 127.0.0.1 --port 8300
 .venv/bin/python -m analysis.cloud.preparer
 .venv/bin/python -m analysis.cloud.runner
-MAIS_LOCAL_API=http://127.0.0.1:8300 npm --prefix portal run dev -- --hostname 127.0.0.1 --port 3300
+MAIS_LOCAL_API=http://127.0.0.1:8300 npm --prefix portal run dev -- --hostname 127.0.0.1 --port 3000
 ```
 
-Otvor [lokálny portál](http://127.0.0.1:3300/) a vyber **Spustiť Docker overenie**. Vzorový projekt ide cez skutočný Docker a PostgreSQL. V **Rozšírených nastaveniach** môžeš overiť aj funkčný alebo plný profil. `CLOUD_RUNNER_FIXTURE_QUICK=0` použije aj pre syntetický projekt normálne trvanie meracieho protokolu.
+Otvor [lokálny portál](http://localhost:3000/) a vyber **Spustiť analýzu**. Vzorový projekt ide cez skutočný Docker a PostgreSQL. `CLOUD_RUNNER_FIXTURE_QUICK=0` použije aj pre syntetický projekt normálne trvanie merania.
+
+Pre školské odkazy z localhostu nastav `CLOUD_FIXTURE_ONLY=0`, `CLOUD_LOCAL_LOOPBACK=1`, `CLOUD_GIT_HOST` a `CLOUD_GIT_GROUP` a ponechaj web aj API naviazané na loopback. Voliteľné `CLOUD_LOCAL_GIT_HELPER=1` načíta prihlásenie ku školskému GitLabu z lokálneho správcu prihlasovacích údajov. Reálne študentské projekty stále vyžadujú izolovaný rootless Docker runner, ktorý komunikuje cez HTTPS. Na lokálny test môže bežať v samostatnej Linux VM bez zdieľaných adresárov hostiteľa.
 
 Detail behu zobrazuje stav radu, fázu, uplynutý čas a orientačný priebeh podľa krokov protokolu. Po začiatku časovaného kroku ukáže odhad konca fázy. Celkový odhad používa aspoň tri úspešne dokončené behy toho istého projektu s rovnakým profilom a protokolom. Pri predčasnom ukončení ostane v detaile posledná dosiahnutá fáza a dôvod ukončenia.
 

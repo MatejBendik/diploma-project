@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { go, Loading, Notice, RunStatus } from "@/components/view-parts";
-import { PreparationView, NewAnalysis } from "@/components/preparation";
+import { AnalysisLauncher, PreparationView, NewAnalysis } from "@/components/preparation";
 import { AnalysisDetail } from "@/components/result";
 import { api, ApiError, date, gib, message, phases, profile, useRemote, type Dashboard, type History, type Session } from "@/lib/portal";
 
@@ -57,7 +57,7 @@ function LoginView({ onLogin }: { onLogin: (session: Session) => void }) {
   </main>;
 }
 
-function DashboardView() {
+function DashboardView({ fixture }: { fixture: boolean }) {
   const { data, error, retry } = useRemote<Dashboard>("/dashboard", 5000);
   const [query, setQuery] = useState("");
   const normalize = (value: string) => value.toLocaleLowerCase("sk").normalize("NFD").replace(/\p{Diacritic}/gu, "");
@@ -65,8 +65,8 @@ function DashboardView() {
   return <>
     <div className="page-heading">
       <div><h1>Prehľad analýz</h1><p>Výsledky dynamickej analýzy študentských projektov MAiS.</p></div>
-      <Button asChild><a href="#/new"><Plus />Nová analýza</a></Button>
     </div>
+    <AnalysisLauncher fixture={fixture} />
     {error && <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice>}
     {!data && !error && <Loading />}
     {data && <>
@@ -95,7 +95,6 @@ function DashboardView() {
           <FolderGit2 size={26} strokeWidth={1.6} />
           <h3>{query ? "Žiadny zodpovedajúci projekt" : "Zatiaľ bez projektov"}</h3>
           <p>{query ? "Uprav vyhľadávanie podľa mena alebo cesty projektu." : "Priprav prvý projekt a spusti jeho analýzu."}</p>
-          {!query && <Button variant="outline" asChild><a href="#/new"><Plus />Pridať projekt</a></Button>}
         </div>}
       </section>
       <div className="operations">
@@ -171,7 +170,7 @@ export function Portal() {
   if (!session) return <LoginView onLogin={setSession} />;
   const [view, id] = route.split("/");
   const validId = id && /^[a-f0-9]{32}$/.test(id) ? id : "";
-  let content = <DashboardView />;
+  let content = <DashboardView fixture={session.fixture_only} />;
   if (view === "new") content = <NewAnalysis fixture={session.fixture_only} projectId={validId} />;
   if (view === "prepare" && validId) content = <PreparationView id={validId} />;
   if (view === "projects" && validId) content = <ProjectView id={validId} />;
