@@ -85,8 +85,6 @@ def load_adapter(path):
         raise ValueError('compose.roles must identify exactly one backend')
     if any(role not in ('backend', 'database', 'frontend', 'initializer', 'auxiliary') for role in compose['roles'].values()):
         raise ValueError('Unsupported service role')
-    if not isinstance(cfg.get('port'), int) or not 1 <= cfg['port'] <= 65535:
-        raise ValueError('port must be an integer between 1 and 65535')
     for relative in [compose.get('directory', '.'), *compose['files']]:
         inside(Path('/adapter-project'), relative)
     env_files = compose.get('env_files', [{'example': '.env.example', 'target': '.env'}])
@@ -97,7 +95,12 @@ def load_adapter(path):
             raise ValueError('Environment mappings require example and target')
         inside(Path('/adapter-project'), mapping['example'])
         inside(Path('/adapter-project'), mapping['target'])
-    for name in ('readiness', 'login', 'read'):
+    startup = cfg.get('mode') == 'startup'
+    if not startup or 'readiness' in cfg:
+        if not isinstance(cfg.get('port'), int) or not 1 <= cfg['port'] <= 65535:
+            raise ValueError('port must be an integer between 1 and 65535')
+    endpoints = ('readiness',) if 'readiness' in cfg else ()
+    for name in endpoints if startup else ('readiness', 'login', 'read'):
         section = cfg.get(name, {})
         route = section.get('path', '')
         if not isinstance(route, str) or not route.startswith('/') or route.startswith('//') or '\n' in route:
@@ -105,6 +108,8 @@ def load_adapter(path):
         status = section.get('status')
         if not isinstance(status, int) or not 200 <= status < 300:
             raise ValueError(f'{name}.status must be a successful HTTP status')
+    if startup:
+        return cfg
     login = cfg['login']
     if login.get('mode', 'bearer') not in ('bearer', 'cookie'):
         raise UnsupportedSubmission('Only reviewed bearer-token and cookie authentication is supported')

@@ -1,5 +1,6 @@
 """Durable preparation worker. Only this service reads the GitLab credential."""
 from datetime import timedelta
+from functools import partial
 import logging
 import os
 from pathlib import Path
@@ -8,12 +9,15 @@ import subprocess
 from tempfile import TemporaryDirectory
 import time
 
-from sqlalchemy import delete, exists, select, text, update
+from sqlalchemy import case, delete, exists, select, text, update
 
 from ..paths import PROJECT_ROOT
+from .auto_prepare import startup_adapter
 from .config import DRAFT_HOURS, MIN_FREE_BYTES, Settings
+from .contracts import validate_adapter
 from .db import LoginAttempt, Preparation, Run, RunDiagnostic, TeacherSession, connect, now
-from .git_source import prepare_bundle
+from .git_source import prepare_bundle, read_submission_file
+from .jobs import enqueue_run, lock_project
 from .progress import RETENTION
 
 LOG = logging.getLogger(__name__)
@@ -21,10 +25,10 @@ LOG = logging.getLogger(__name__)
 
 def claim(sessions):
     with sessions.begin() as db:
-        item = db.scalar(select(Preparation).where(Preparation.state == 'queued')
+        item = db.scalar(select(Preparation).where(Preparation.state.in_(('queued', 'queued_auto')))
                          .order_by(Preparation.created_at, Preparation.id).limit(1).with_for_update())
         if item:
-            item.state = 'preparing'
+            item.state = 'preparing_auto' if item.state == 'queued_auto' else 'preparing'
         return item
 
 
@@ -38,14 +42,24 @@ def handle(settings, sessions, item):
             token_path = Path(os.environ.get('CLOUD_GIT_TOKEN_FILE', default))
             credentials = {'username': os.environ['CLOUD_GIT_USER'], 'secret': token_path.read_text().strip()}
         with TemporaryDirectory(prefix='prep-', dir=settings.storage) as temporary:
+            work = Path(temporary)
             fixture = PROJECT_ROOT / 'tests/fixtures/semester' if item.fixture else None
-            commit, discovery, bundle = prepare_bundle(Path(temporary), item.url, fixture, **credentials)
+            commit, discovery, bundle = prepare_bundle(work, item.url, fixture, **credentials)
+            adapter = None
+            if item.state == 'preparing_auto':
+                inspect = partial(read_submission_file, work / 'repo', commit)
+                adapter, issue = startup_adapter(discovery, inspect)
+                discovery.update(automatic=True, auto_issue=issue)
+                if adapter:
+                    adapter = validate_adapter(adapter, discovery, work)
             bundle.chmod(0o600)
             bundle.replace(settings.bundle(item.id))
             with sessions.begin() as db:
                 saved = db.get(Preparation, item.id)
                 saved.commit, saved.discovery, saved.ready_at = commit, discovery, now()
                 saved.state = 'ready'
+                if adapter:
+                    enqueue_run(db, settings, saved, lock_project(db, saved), adapter, 'startup')
         return
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         error = 'GitLab projekt sa nepodarilo načítať. Skontroluj odkaz a prístup skupinového tokenu.'
@@ -90,7 +104,9 @@ def main():
         if not lock.scalar(text('SELECT pg_try_advisory_lock(2916601501)')):
             raise SystemExit('A repository preparation service is already running')
         with sessions.begin() as db:
-            db.execute(update(Preparation).where(Preparation.state == 'preparing').values(state='queued'))
+            db.execute(update(Preparation).where(Preparation.state.in_(('preparing', 'preparing_auto'))).values(
+                state=case((Preparation.state == 'preparing_auto', 'queued_auto'), else_='queued'),
+            ))
         for staging in settings.storage.glob('prep-*'):
             if staging.is_dir():
                 shutil.rmtree(staging)

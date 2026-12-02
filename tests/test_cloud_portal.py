@@ -26,6 +26,36 @@ ADAPTER = ROOT / 'examples/semester/adapter.example.json'
 
 @unittest.skipUnless(CLOUD_DEPS, 'requires [cloud-portal,cloud-runner]')
 class SourceTests(unittest.TestCase):
+    def test_auto_compose_selects_base_and_evidence_without_credentials(self):
+        from analysis.cloud.auto_prepare import startup_adapter
+
+        base = b'''
+services:
+  backend:
+    build: ./backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+  db: {image: postgres}
+  optional:
+    profiles: [test]
+    build: ./missing
+'''
+        files = {'compose.yaml': base, 'backend/Dockerfile': b'FROM python:3.12\n'}
+        discovery = {'compose_files': ['compose.yaml', 'compose.override.yaml', 'compose.paas.yaml'],
+                     'env_examples': ['.env.example']}
+        adapter, issue = startup_adapter(discovery, lambda path, limit: files[path])
+        self.assertIsNone(issue)
+        self.assertEqual(adapter['compose']['files'], ['compose.yaml'])
+        self.assertEqual(adapter['compose']['roles'], {'backend': 'backend', 'db': 'database'})
+        self.assertEqual(adapter['readiness']['path'], '/health/ready')
+        self.assertEqual(adapter['port'], 8080)
+        self.assertNotIn('login', adapter)
+
+        files['backend/Dockerfile'] = b'# Not implemented'
+        adapter, issue = startup_adapter(discovery, lambda path, limit: files[path])
+        self.assertIsNone(adapter)
+        self.assertIn('FROM', issue)
+
     def test_build_output_is_projected_before_process_exit(self):
         from threading import Event, Thread
         from analysis.performance.semester_compose import ComposeFailure, stream_build
@@ -208,6 +238,35 @@ class PersistentFlowTests(unittest.TestCase):
         response = self.client.post('/api/runner/claim', headers=self.headers, json={'free_bytes': 10 * 1024**3})
         self.assertEqual(response.status_code, 200)
         return response.json()
+
+    def test_automatic_preparation_enqueues_startup_without_manual_adapter(self):
+        from analysis.cloud.api import create_app
+        from fastapi.testclient import TestClient
+
+        self.login()
+        draft = self.prepare(automatic=True)
+        self.assertEqual(draft['state'], 'used')
+        self.assertTrue(draft['discovery']['automatic'])
+        job = self.claim()
+        self.assertEqual(job['id'], draft['run_id'])
+        self.assertEqual(job['commit'], draft['commit'])
+        self.assertEqual(job['profile'], 'startup')
+        self.assertEqual(job['adapter']['mode'], 'startup')
+        self.assertNotIn('login', job['adapter'])
+
+        # A saved Docker launch configuration never populates the optional full-analysis form.
+        manual = self.prepare()
+        self.assertNotIn('saved_adapter_id', manual)
+        self.assertIn('login', manual['adapter'])
+
+        with TestClient(create_app(replace(self.settings, fixture_only=False)), base_url=self.settings.origin) as client:
+            client.cookies.update(self.client.cookies)
+            client.headers['Origin'] = self.settings.origin
+            queued = client.post('/api/preparations', json={
+                'url': 'https://git.example.test/teaching/mais/group/test-student/artifacts', 'automatic': True,
+            })
+            self.assertEqual(queued.status_code, 202)
+            self.assertEqual(queued.json()['student_name'], 'test student')
 
     def test_portal_history_claim_commit_and_idempotent_completion(self):
         from analysis.performance.semester_report import MINIMUM, SUPPLEMENTARY

@@ -34,7 +34,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def environment(protocol):
+def environment(protocol, startup_only=False):
     import psutil
     api = DockerAPI()
     info, version = api.get('/info'), api.get('/version')
@@ -44,7 +44,8 @@ def environment(protocol):
               'docker_version': version['Version'], 'cgroup_version': info.get('CgroupVersion'),
               'compose_version': execute(['docker', 'compose', 'version', '--short']).stdout.strip(),
               'host_usage': 'monitored; no other containers automatically paused'}
-    for image in (protocol['k6_image'], 'curlimages/curl:8.12.1'):
+    images = ('curlimages/curl:8.12.1',) if startup_only else (protocol['k6_image'], 'curlimages/curl:8.12.1')
+    for image in images:
         try:
             identity = api.get('/images/' + image + '/json')
         except RuntimeError:
@@ -58,7 +59,10 @@ def initial_record(project, cfg, source_info, error, fingerprint, quick):
     record = {**project, 'schema_version': 1, 'status': 'pending', 'criteria': {
         key: criterion() for key in (*MINIMUM, *SUPPLEMENTARY)}, 'runs': [], 'snapshot': source_info,
         'fingerprint': fingerprint, 'quick': quick, 'created_at': utc(), 'processing_seconds': 0}
-    if cfg:
+    if cfg and cfg.get('mode') == 'startup':
+        for key in ('automatic_data', 'readiness_http', 'readiness_database', *SUPPLEMENTARY):
+            record['criteria'][key] = criterion('not_verified', 'Tento režim overuje štart Compose a dostupnú kontrolu pripravenosti.')
+    elif cfg:
         record.update(scenario_id=cfg['scenario_id'], fixture_description=cfg['read']['fixture_description'],
                       expected_count=cfg['read']['expected_count'], account_count=len(cfg['login']['users']))
     if error:
@@ -121,6 +125,22 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
         project.start()
         if progress:
             progress.stage('readiness')
+        if cfg.get('mode') == 'startup':
+            project.wait_for_startup()
+            evidence = evidence[:1]
+            verified = record['snapshot']['snapshot_mode'] == 'git_head'
+            set_check(record, 'clean_start', 'passed' if verified else 'not_verified',
+                      'Predvolené služby sa zostavili a zostali spustené. Deklarované Docker healthchecky prešli.', evidence)
+            if project.local_env_present:
+                set_check(record, 'local_configuration', 'passed',
+                          'Predvolené služby sa spustili s dodanou ukážkovou konfiguráciou.', evidence)
+            if 'readiness' in cfg:
+                project.wait_ready()
+                set_check(record, 'readiness_http', 'passed', 'Deklarovaný readiness endpoint vrátil HTTP 200.', [
+                    str((directory / 'readiness.json').relative_to(output)),
+                ])
+            result['status'] = 'completed'
+            return result
         project.wait_ready()
         measurement_started = time.monotonic()
         if task == 'preflight':
@@ -271,7 +291,8 @@ def main_run(args):
             env = {'mode': 'input_validation_only'}
         else:
             try:
-                api, env = environment(protocol)
+                startup_only = all(cfg is None or cfg.get('mode') == 'startup' for _, cfg, _, _, _ in evaluated)
+                api, env = environment(protocol, startup_only)
             except Exception as error:
                 env_error = f'{type(error).__name__}: {error}'
                 env = {'instrument_error': env_error}
@@ -298,7 +319,8 @@ def main_run(args):
             atomic_json(checkpoint, record)
             export_reports(output)
             if not error and not env_error and not args.validate_only:
-                run_project(record, cfg, protocol, api, staged, output, args.prepare_only, progress)
+                prepare_only = args.prepare_only or cfg.get('mode') == 'startup'
+                run_project(record, cfg, protocol, api, staged, output, prepare_only, progress)
                 if progress and record['status'] in {'prepared', 'completed'}:
                     progress.task, progress.attempt = None, None
                     progress.stage('collecting')

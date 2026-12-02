@@ -235,8 +235,14 @@ class ComposeProject:
         if cloud:
             from ..cloud.compose_policy import check_compose, restrict_model
             check_compose(self.work, directory, paths, interpolation)
-        result = execute([*args, 'config', '--format', 'json'], self.remaining(), self.run_dir / 'compose-config.log')
+        try:
+            result = execute([*args, 'config', '--format', 'json'], self.remaining(), self.run_dir / 'compose-config.log')
+        except ComposeFailure as error:
+            raise ComposeFailure('configuration', 'Docker Compose nedokázal vyhodnotiť konfiguráciu projektu.') from error
         original = json.loads(result.stdout)
+        if self.cfg.get('mode') == 'startup':
+            original['services'] = {name: service for name, service in original['services'].items()
+                                    if not service.get('profiles')}
         self.model = isolate_model(original, self.work, self.owner, compose['roles'], self.protocol)
         if cloud:
             restrict_model(self.model)
@@ -295,7 +301,8 @@ class ComposeProject:
         if not networks:
             raise UnsupportedSubmission('Backend requires a normal Compose network')
         self.network = sorted(networks)[0]
-        self.base_url = f'http://{backend}:{self.cfg["port"]}'
+        if 'port' in self.cfg:
+            self.base_url = f'http://{backend}:{self.cfg["port"]}'
         atomic_json(self.run_dir / 'containers.json', evidence)
 
     def roles(self):
@@ -351,6 +358,26 @@ class ComposeProject:
                 return probe
             time.sleep(1)
         raise ComposeFailure('readiness', 'Readiness endpoint did not confirm the expected contract')
+
+    def wait_for_startup(self):
+        deadline = time.monotonic() + min(self.protocol['ready_seconds'], self.remaining())
+        if set(self.model['services']) != self.containers.keys():
+            raise ComposeFailure('startup', 'Niektorá predvolená služba nevytvorila kontajner.')
+        stable_since = None
+        while time.monotonic() < deadline:
+            states = self.states()
+            for name, state in states.items():
+                initializer = self.cfg['compose']['roles'].get(name) == 'initializer'
+                if state.get('OOMKilled') or (not state['Running'] and not (initializer and state['ExitCode'] == 0)):
+                    raise ComposeFailure('startup', 'A required Compose service exited or ran out of memory.')
+            healthy = all(state.get('Health', {}).get('Status', 'none') in {'none', 'healthy'}
+                          for state in states.values())
+            stamp = time.monotonic()
+            stable_since = (stable_since or stamp) if healthy else None
+            if stable_since is not None and stamp - stable_since >= 5:
+                return
+            time.sleep(1)
+        raise ComposeFailure('startup', 'The Compose service health checks did not settle before the deadline.')
 
     def database_probe(self):
         database = self.cfg['readiness'].get('database_service')

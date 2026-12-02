@@ -1,0 +1,89 @@
+"""Discover a conservative Compose launch from submitted files without executing them."""
+from pathlib import PurePosixPath
+import re
+
+import yaml
+
+from .compose_policy import FILE_LIMIT
+
+BASE_NAMES = {'compose.yaml', 'compose.yml', 'docker-compose.yaml', 'docker-compose.yml'}
+BACKENDS = {'backend', 'api', 'server', 'app', 'mais'}
+DATABASES = {'db', 'database', 'postgres', 'postgresql', 'mysql', 'mariadb'}
+FRONTENDS = {'frontend', 'web', 'ui'}
+HTTP_CHECK = re.compile(r'https?://(?:127\.0\.0\.1|localhost):([0-9]{1,5})(/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
+
+
+def local_path(directory, value):
+    if not isinstance(value, str) or '$' in value:
+        return None
+    result = directory / value
+    if result.is_absolute() or '..' in result.parts:
+        return None
+    return result
+
+
+def startup_adapter(discovery, read_file):
+    candidates = [PurePosixPath(name) for name in discovery['compose_files']
+                  if PurePosixPath(name).name in BASE_NAMES]
+    if not candidates:
+        return None, 'Chýba hlavný Compose súbor pre lokálne spustenie.'
+    depth = min(len(path.parts) for path in candidates)
+    if sum(len(path.parts) == depth for path in candidates) != 1:
+        return None, 'Projekt má viac hlavných Compose súborov. Vyber konfiguráciu.'
+    compose = min(candidates, key=lambda path: len(path.parts))
+    try:
+        model = yaml.safe_load(read_file(compose.as_posix(), FILE_LIMIT))
+        services = model.get('services') if isinstance(model, dict) else None
+        if (not isinstance(services, dict) or not services or
+                any(not isinstance(name, str) or not isinstance(service, dict) for name, service in services.items())):
+            raise ValueError
+    except (ValueError, KeyError, TypeError, RecursionError, yaml.YAMLError):
+        return None, 'Hlavný Compose súbor sa nepodarilo spracovať.'
+    if 'include' in model:
+        return None, 'Compose používa include, ktorý vyžaduje samostatné posúdenie.'
+    services = {name: service for name, service in services.items() if not service.get('profiles')}
+    backend = [name for name in services if isinstance(name, str) and name.lower() in BACKENDS]
+    if len(backend) != 1:
+        return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
+    backend = backend[0]
+    directory = compose.parent
+    for service in services.values():
+        build = service.get('build')
+        if not build:
+            continue
+        context, dockerfile = (build, 'Dockerfile') if isinstance(build, str) else (
+            (build.get('context', '.'), build.get('dockerfile', 'Dockerfile')) if isinstance(build, dict) else (None, None)
+        )
+        context = local_path(directory, context)
+        path = local_path(context, dockerfile) if context is not None else None
+        if path is None:
+            return None, 'Compose odkazuje na nejednoznačný alebo nelokálny Docker build.'
+        try:
+            source = read_file(path.as_posix(), FILE_LIMIT)
+        except (ValueError, KeyError):
+            return None, 'Niektorá predvolená služba odkazuje na chýbajúci Dockerfile.'
+        if not re.search(rb'^\s*FROM\s', source, re.I | re.M):
+            return None, 'Niektorá predvolená služba má neúplný Dockerfile bez inštrukcie FROM.'
+    initializers = {
+        dependency for service in services.values() if isinstance(service.get('depends_on'), dict)
+        for dependency, spec in service['depends_on'].items()
+        if isinstance(spec, dict) and spec.get('condition') == 'service_completed_successfully'
+    }
+    roles = {name: 'initializer' if name in initializers else 'database' if name.lower() in DATABASES
+             else 'frontend' if name.lower() in FRONTENDS else 'auxiliary' for name in services}
+    roles[backend] = 'backend'
+    env_mappings = [{'example': path, 'target': path.removesuffix('.example')} for path in discovery['env_examples']
+                    if PurePosixPath(path).name == '.env.example' and PurePosixPath(path).parent in {directory, *directory.parents}]
+    cfg = {'schema_version': 1, 'mode': 'startup', 'compose': {
+        'directory': directory.as_posix(), 'files': [compose.as_posix()], 'env_files': env_mappings, 'roles': roles,
+    }}
+    health = services[backend].get('healthcheck')
+    if isinstance(health, dict) and not health.get('disable'):
+        check = health.get('test')
+        command = ' '.join(map(str, check)) if isinstance(check, list) else str(check)
+        paths = {(int(port), path) for port, path in HTTP_CHECK.findall(command)
+                 if 1 <= int(port) <= 65535 and path in {'/health/ready', '/api/health/ready', '/readyz'}}
+        if len(paths) == 1:
+            port, path = paths.pop()
+            cfg.update(port=port, readiness={'path': path, 'status': 200, 'assertions': []})
+    return cfg, None

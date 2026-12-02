@@ -3,6 +3,7 @@ from datetime import timedelta
 from hashlib import sha256
 from hmac import compare_digest
 import json
+import re
 import secrets
 import shutil
 from typing import Literal
@@ -20,13 +21,14 @@ from ..paths import PROJECT_ROOT
 from .config import BUNDLE_LIMIT, DRAFT_HOURS, LEASE_SECONDS, MIN_FREE_BYTES, Settings
 from .contracts import (
     Claim, Heartbeat, Result, WorkerFailure, adapter_for_form, decode_adapter,
-    encode_adapter, project_url, validate_adapter,
+    project_url, validate_adapter,
 )
 from .db import (
     AdapterVersion, LoginAttempt, Preparation, Project, Run, RunnerState, TeacherSession,
     connect, expire_leases, new_id, now, queue_summary,
 )
 from .progress import journal_page, progress_data, record_events
+from .jobs import enqueue_run, lock_project
 
 PASSWORDS = PasswordHasher()
 LOGIN_WINDOW = timedelta(minutes=15)
@@ -48,6 +50,7 @@ class Prepare(BaseModel):
     url: str = Field(default='', max_length=1024)
     student_name: str = Field(default='', max_length=160)
     fixture: bool = False
+    automatic: bool = False
 
 
 class Start(BaseModel):
@@ -64,7 +67,7 @@ def digest(value):
 def preparation_data(item):
     return {
         'id': item.id, 'url': item.url, 'path': item.path, 'student_name': item.student_name,
-        'state': item.state, 'fixture': item.fixture, 'commit': item.commit,
+        'state': item.state.removesuffix('_auto'), 'fixture': item.fixture, 'commit': item.commit,
         'discovery': item.discovery, 'error': item.error,
     }
 
@@ -202,8 +205,11 @@ def create_app(settings=None):
             if body.fixture:
                 student = 'Vzorový projekt'
             if not student:
-                raise HTTPException(422, 'Pri prvom pridaní zadaj meno študenta.')
-            item = Preparation(url=url, path=path, student_name=student, fixture=body.fixture)
+                segments = path.split('/')
+                label = segments[-2] if segments[-1] == 'artifacts' else segments[-1]
+                student = re.sub(r'[._-]+', ' ', label).strip()[:160] or label[:160]
+            item = Preparation(url=url, path=path, student_name=student, fixture=body.fixture,
+                               state='queued_auto' if body.automatic else 'queued')
             db.add(item)
             db.flush()
             return preparation_data(item)
@@ -220,7 +226,8 @@ def create_app(settings=None):
             if item.state != 'ready':
                 return data
             previous = db.scalar(
-                select(AdapterVersion).join(Project).where(Project.url == item.url)
+                select(AdapterVersion).join(Project).join(Run, Run.adapter_id == AdapterVersion.id)
+                .where(Project.url == item.url, Run.profile != 'startup')
                 .order_by(desc(AdapterVersion.created_at), desc(AdapterVersion.id)).limit(1)
             )
             if previous:
@@ -242,31 +249,24 @@ def create_app(settings=None):
                 return run_data(previous)
             if item.state != 'ready' or item.ready_at < now() - timedelta(hours=DRAFT_HOURS):
                 raise HTTPException(409, 'Priprav aktuálny commit projektu znova.')
-            db.execute(text('SELECT pg_advisory_xact_lock(hashtext(:url))'), {'url': item.url})
-            project = db.scalar(select(Project).where(Project.url == item.url))
+            project = lock_project(db, item)
+            if body.adapter.get('mode') == 'startup':
+                raise HTTPException(422, 'Overenie Docker štartu sa pripravuje automaticky z odkazu.')
             if body.reuse_accounts_from:
                 saved = db.get(AdapterVersion, body.reuse_accounts_from)
                 if not project or not saved or saved.project_id != project.id:
                     raise HTTPException(422, 'Uložené testovacie účty sa nenašli.')
                 if isinstance(body.adapter.get('login'), dict):
-                    body.adapter['login']['users'] = decode_adapter(settings, saved.encrypted_json)['login']['users']
+                    users = decode_adapter(settings, saved.encrypted_json).get('login', {}).get('users')
+                    if not users:
+                        raise HTTPException(422, 'Uložené testovacie účty sa nenašli.')
+                    body.adapter['login']['users'] = users
             try:
                 adapter = validate_adapter(body.adapter, item.discovery, settings.storage)
             except (ValueError, AttributeError, KeyError, TypeError) as error:
                 hint = str(error) if type(error) is ValueError and len(str(error)) < 180 else ''
                 raise HTTPException(422, hint or 'Skontroluj formát a povinné polia adaptéra.') from error
-            if not project:
-                project = Project(url=item.url, path=item.path, student_name=item.student_name)
-                db.add(project)
-                db.flush()
-            saved = AdapterVersion(project_id=project.id, encrypted_json=encode_adapter(settings, adapter))
-            db.add(saved)
-            db.flush()
-            run = Run(project_id=project.id, preparation_id=item.id, adapter_id=saved.id,
-                      commit=item.commit, profile=body.profile, preparation_minutes=body.preparation_minutes)
-            db.add(run)
-            item.state = 'used'
-            db.flush()
+            run = enqueue_run(db, settings, item, project, adapter, body.profile, body.preparation_minutes)
             return run_data(run)
 
     @app.get('/api/dashboard', dependencies=[Depends(teacher)])
@@ -378,11 +378,11 @@ def create_app(settings=None):
             require_live(run)
             prep = db.get(Preparation, run.preparation_id)
             if (body.commit != run.commit or (body.quick and not prep.fixture)
-                    or (body.outcome == 'prepared' and run.profile != 'functional')
+                    or (body.outcome == 'prepared' and run.profile not in {'functional', 'startup'})
                     or (body.outcome == 'completed' and run.profile != 'full')):
                 raise HTTPException(422, 'Karta nezodpovedá zadanému behu.')
             try:
-                run.result = body.for_storage(prep.fixture)
+                run.result = body.for_storage(prep.fixture or run.profile == 'startup')
             except ValueError as error:
                 raise HTTPException(422, str(error)) from error
             run.state, run.outcome = 'finished', body.outcome

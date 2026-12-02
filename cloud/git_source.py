@@ -102,6 +102,18 @@ def prepare_bundle(work, url, fixture_source=None, username=None, secret=None):
     return commit, matches, bundle
 
 
+def read_submission_file(repo, commit, path, limit):
+    ref = f'{commit}:{path}'
+    try:
+        kind = git('-C', repo, 'cat-file', '-t', ref)
+        size = int(git('-C', repo, 'cat-file', '-s', ref))
+    except subprocess.CalledProcessError as error:
+        raise KeyError(path) from error
+    if kind.strip() != b'blob' or size > limit:
+        raise ValueError('Submitted configuration is too large or is not a regular file')
+    return git('-C', repo, 'cat-file', 'blob', ref)
+
+
 def checkout_bundle(bundle, source, commit):
     git('clone', '--template=', '--branch', 'analysis-submission', '--single-branch',
         '--no-tags', '--', bundle, source, max_file=False, file_protocol=True)

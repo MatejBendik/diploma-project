@@ -28,6 +28,7 @@ def project_url(url, host, group=''):
         valid = (parsed.scheme == 'https' and parsed.netloc.lower() == host
                  and not parsed.query and not parsed.fragment
                  and len(segments) >= 2
+                 and '-' not in segments
                  and len(segments) > len(approved) and segments[:len(approved)] == approved
                  and all(SEGMENT.fullmatch(part) and not part.endswith('.') for part in segments))
     except ValueError:

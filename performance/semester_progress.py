@@ -89,7 +89,7 @@ class Progress:
             self.diagnostics += 1
 
     def trial(self, status, failure_stage=None):
-        phase = failure_stage if failure_stage in {'build', 'startup', 'readiness'} else self.phase
+        phase = failure_stage if failure_stage in {'configuration', 'build', 'startup', 'readiness'} else self.phase
         self.emit('trial', phase=phase, task=self.task,
                   attempt=self.attempt, status=status)
 

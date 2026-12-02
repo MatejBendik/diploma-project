@@ -15,7 +15,7 @@ def local_file(work, directory, entry):
     if not isinstance(path, str) or '$' in path or path.startswith('/'):
         raise UnsupportedSubmission('Compose configuration requires literal local file paths.')
     try:
-        return inside(work, (directory.relative_to(work) / path).as_posix())
+        return inside(work, (directory.resolve().relative_to(work.resolve()) / path).as_posix())
     except ValueError as error:
         raise UnsupportedSubmission('Compose configuration references a file outside the project.') from error
 
