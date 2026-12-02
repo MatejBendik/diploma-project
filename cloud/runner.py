@@ -25,7 +25,7 @@ LOG = logging.getLogger(__name__)
 OWNED = re.compile(r'psi-sem-[a-f0-9]{20}\Z')
 JOB_ID = re.compile(r'[a-f0-9]{32}\Z')
 HEARTBEAT_SECONDS = 8
-TIMEOUTS = {'startup': 55 * 60, 'functional': 55 * 60, 'full': 5 * 60 * 60}
+TIMEOUTS = {'startup': 55 * 60, 'automatic': 60 * 60, 'functional': 55 * 60, 'full': 5 * 60 * 60}
 
 EVIDENCE = {
     'containers.json': 'Stav služieb a limity prostriedkov',
@@ -188,6 +188,8 @@ def measure(client, base, job, work, version, quick, journal):
             '--manifest', str(work / 'manifest.json'), '--output', str(work / 'output')]
     if job['profile'] in {'startup', 'functional'}:
         args.append('--prepare-only')
+    if job['profile'] == 'automatic':
+        args.append('--automatic')
     if quick:
         args.append('--quick')
     with (work / 'analyzer.log').open('w') as log:

@@ -240,7 +240,7 @@ class ComposeProject:
         except ComposeFailure as error:
             raise ComposeFailure('configuration', 'Docker Compose nedokázal vyhodnotiť konfiguráciu projektu.') from error
         original = json.loads(result.stdout)
-        if self.cfg.get('mode') == 'startup':
+        if self.cfg.get('mode') in ('startup', 'automatic'):
             original['services'] = {name: service for name, service in original['services'].items()
                                     if not service.get('profiles')}
         self.model = isolate_model(original, self.work, self.owner, compose['roles'], self.protocol)

@@ -9,7 +9,7 @@ from pathlib import Path
 from .core import Collector, atomic_json, parse_k6, summarize_resource
 from .semester_compose import ComposeFailure, execute
 from .semester_config import HERE, OWNER_LABEL
-from .semester_progress import generator_started, load_seconds
+from .semester_progress import generator_started, load_seconds, readiness_phases
 
 
 def counters(path):
@@ -39,6 +39,7 @@ def summarize(phases, metrics_path, rows, roles, protocol):
     values = counters(metrics_path)
     resources = []
     for phase in metrics:
+        phase['requests'] = phase['operations']
         reasons = []
         if phase['status'] == 'limited':
             reasons.append('missing_operations_start_or_dropped_iterations')
@@ -97,8 +98,9 @@ def generate(project, phases, mode, directory, collector=None):
     execute(args, 60)
     if collector:
         collector.roles['generator'] = name
+    accounts = len(cfg.get('login', {}).get('users', []))
     deadline = time.monotonic() + load_seconds(protocol, phases) + max(
-        120, len(cfg['login']['users']) * protocol['request_seconds'] * 2 + 20) + 30
+        120, accounts * protocol['request_seconds'] * 2 + 20) + 30
     metrics = directory / 'metrics.jsonl'
     timed = bool(progress and phases)
     offset = 0
@@ -124,7 +126,7 @@ def generate(project, phases, mode, directory, collector=None):
         execute(['docker', 'logs', name], check=False, log=directory / 'k6.log')
         # This exact helper name is scoped to the active, recorded owner.
         execute(['docker', 'rm', '-f', '-v', name], check=False)
-    result = functional_result(metrics, len(cfg['login']['users']))
+    result = functional_result(metrics, accounts)
     result['generator_exit_code'] = state['ExitCode']
     if progress:
         progress.diagnostic('k6_exit', state['ExitCode'])
@@ -136,6 +138,56 @@ def generate(project, phases, mode, directory, collector=None):
     if state.get('OOMKilled') or state['ExitCode'] not in (0, 107):
         result['status'] = 'invalid'
     atomic_json(directory / 'functional.json', result)
+    return result
+
+
+def automatic_measurement(project):
+    protocol = project.protocol
+    roles = project.roles()
+    collector = Collector(project.api, roles.copy(), project.run_dir / 'resources.jsonl', protocol['sample_seconds'])
+    progress = project.progress
+    phases = readiness_phases(protocol) if project.cfg.get('readiness') else []
+    result = {'status': 'completed', 'phases': [], 'resources': [],
+              'load_target': project.cfg['readiness']['path'] if phases else None}
+    try:
+        collector.start()
+        if progress:
+            progress.stage('idle')
+        collector.wait(protocol['idle_seconds'])
+        if phases:
+            collector.phase = 'active'
+            generator = generate(project, phases, 'readiness', project.run_dir / 'load', collector)
+            if generator['generator_exit_code'] != 0:
+                result.update(status='invalid', load_issue='Generátor readiness záťaže zlyhal.')
+            else:
+                collector.phase = 'recovery'
+                if progress:
+                    progress.stage('recovery')
+                collector.wait(protocol['recovery_seconds'])
+                collector.close()
+                metrics, resources = summarize(phases, project.run_dir / 'load/metrics.jsonl',
+                                                 collector.rows, [*roles, 'generator'], protocol)
+                result.update(phases=metrics, resources=resources)
+                if any(phase['status'] != 'completed' for phase in metrics):
+                    result.update(status='invalid', load_issue='Meranie záťaže nemá dostatok spoľahlivých vzoriek.')
+        else:
+            result['load_issue'] = 'Z Compose sa nedal bezpečne určiť HTTP readiness endpoint.'
+    except RuntimeError as error:
+        reason = project.crash_reason()
+        if reason:
+            raise ComposeFailure('measurement', reason) from error
+        raise
+    finally:
+        collector.close()
+    if not result['resources']:
+        result['resources'] = [
+            {'phase': 'idle', 'role': role, **summarize_resource(
+                [row for row in collector.rows if row['role'] == role and row['phase'] == 'idle'])}
+            for role in roles
+        ]
+    if any(not row['sample_count'] or row.get('cpu_percent_mean') is None or row.get('working_set_bytes_mean') is None
+           for row in result['resources'] if row['phase'] == 'idle'):
+        result.update(status='invalid', load_issue='Chýbajú spoľahlivé vzorky CPU alebo pamäte.')
     return result
 
 

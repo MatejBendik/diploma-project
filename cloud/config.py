@@ -41,14 +41,19 @@ class Settings:
     fixture_only: bool
     git_host: str
     git_group: str
+    local_loopback: bool = False
 
     @classmethod
     def from_env(cls):
         fixture = os.getenv('CLOUD_FIXTURE_ONLY', '0') == '1'
         origin = os.environ['CLOUD_ORIGIN'].rstrip('/')
         address = urlsplit(origin)
+        local = os.getenv('CLOUD_LOCAL_LOOPBACK') == '1'
+        loopback = address.scheme == 'http' and address.hostname in {'localhost', '127.0.0.1'}
+        if local and not loopback:
+            raise ValueError('CLOUD_LOCAL_LOOPBACK requires an HTTP loopback origin')
         if address.scheme != 'https' and not (
-            fixture and address.scheme == 'http' and address.hostname in {'localhost', '127.0.0.1'}
+            (fixture or local) and loopback
         ):
             raise ValueError('CLOUD_ORIGIN must use HTTPS outside a local fixture')
         if not address.hostname or address.path or address.query or address.fragment or address.username is not None or address.password is not None:
@@ -64,7 +69,7 @@ class Settings:
         return cls(
             os.environ['CLOUD_DATABASE_URL'], Path(os.environ['CLOUD_STORAGE']).resolve(),
             origin, password_hash, token, Fernet(os.environ['CLOUD_ADAPTER_KEY'].encode()),
-            fixture, git_host, git_group,
+            fixture, git_host, git_group, local,
         )
 
     def bundle(self, preparation_id):

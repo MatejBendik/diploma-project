@@ -17,7 +17,7 @@ from .performance.core import DockerAPI, atomic_json, utc
 from .performance.semester_config import (UnsupportedSubmission, code_digest, digest, load_adapter,
                                           load_manifest, protocol_config, snapshot)
 from .performance.semester_compose import ComposeFailure, ComposeProject, cleanup_owned, execute
-from .performance.semester_measure import generate, measure
+from .performance.semester_measure import automatic_measurement, generate, measure
 from .performance.semester_progress import Progress, load_phases
 from .performance.semester_report import MINIMUM, SUPPLEMENTARY, criterion, export_reports
 
@@ -29,6 +29,7 @@ def parse_args():
     parser.add_argument('--protocol', type=Path)
     parser.add_argument('--quick', action='store_true', help='Short technical pilot, not grading evidence')
     parser.add_argument('--prepare-only', action='store_true', help='Clean start, functional checks and database readiness only')
+    parser.add_argument('--automatic', action='store_true', help='Measure resources and declared HTTP readiness without test accounts')
     parser.add_argument('--validate-only', action='store_true', help='Validate inputs and generate unmeasured cards without Docker')
     parser.add_argument('--report-only', action='store_true', help='Rebuild cards from saved checkpoints without Docker')
     return parser.parse_args()
@@ -59,9 +60,11 @@ def initial_record(project, cfg, source_info, error, fingerprint, quick):
     record = {**project, 'schema_version': 1, 'status': 'pending', 'criteria': {
         key: criterion() for key in (*MINIMUM, *SUPPLEMENTARY)}, 'runs': [], 'snapshot': source_info,
         'fingerprint': fingerprint, 'quick': quick, 'created_at': utc(), 'processing_seconds': 0}
-    if cfg and cfg.get('mode') == 'startup':
+    if cfg and cfg.get('mode') in ('startup', 'automatic'):
         for key in ('automatic_data', 'readiness_http', 'readiness_database', *SUPPLEMENTARY):
-            record['criteria'][key] = criterion('not_verified', 'Tento režim overuje štart Compose a dostupnú kontrolu pripravenosti.')
+            record['criteria'][key] = criterion('not_verified', 'Toto kritérium vyžaduje samostatný funkčný test.')
+        if not cfg.get('readiness'):
+            record['criteria']['readiness_http'] = criterion('not_verified', 'Compose neuvádza rozpoznateľný HTTP readiness endpoint.')
     elif cfg:
         record.update(scenario_id=cfg['scenario_id'], fixture_description=cfg['read']['fixture_description'],
                       expected_count=cfg['read']['expected_count'], account_count=len(cfg['login']['users']))
@@ -125,7 +128,7 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
         project.start()
         if progress:
             progress.stage('readiness')
-        if cfg.get('mode') == 'startup':
+        if cfg.get('mode') in ('startup', 'automatic'):
             project.wait_for_startup()
             evidence = evidence[:1]
             verified = record['snapshot']['snapshot_mode'] == 'git_head'
@@ -140,6 +143,9 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
                     str((directory / 'readiness.json').relative_to(output)),
                 ])
             result['status'] = 'completed'
+            if cfg['mode'] == 'automatic':
+                measurement_started = time.monotonic()
+                result.update(automatic_measurement(project))
             return result
         project.wait_ready()
         measurement_started = time.monotonic()
@@ -260,8 +266,12 @@ def main_run(args):
         raise ValueError('--manifest is required unless --report-only is used')
     cohort, projects = load_manifest(args.manifest)
     protocol = protocol_config(args.protocol, args.quick)
-    progress = Progress.from_env(protocol, args.prepare_only)
-    progress = progress if progress.path else None
+    automatic = getattr(args, 'automatic', False)
+    if automatic:
+        protocol.update(rates=[1, 5, 10], repetitions=1, idle_seconds=15, stage_seconds=20,
+                        recovery_seconds=15, drain_seconds=5, vus=20)
+        if args.quick:
+            protocol.update(idle_seconds=4, stage_seconds=5, recovery_seconds=4, drain_seconds=2)
     for project in projects:
         source = Path(project['source'])
         if output.is_relative_to(source) or source.is_relative_to(output):
@@ -269,8 +279,6 @@ def main_run(args):
     metadata_path = output / 'semester_metadata.json'
     if output.exists() and any(output.iterdir()) and not metadata_path.exists():
         raise ValueError('Refusing to reuse an unrelated nonempty output directory')
-    if progress:
-        progress.stage('preflight')
     with tempfile.TemporaryDirectory(prefix='psi-semester-inputs-') as temporary:
         evaluated = []
         for project in projects:
@@ -283,15 +291,23 @@ def main_run(args):
                 if not project.get('adapter'):
                     raise ValueError('Chýba pripravený adaptér API; nejde o nesplnenie novej požiadavky na dokumentáciu.')
                 cfg = load_adapter(project['adapter'])
+                if (cfg.get('mode') == 'automatic') != automatic:
+                    raise ValueError('Automatic mode requires the automatically discovered configuration.')
             except (ValueError, OSError, subprocess.SubprocessError) as problem:
                 error = f'{type(problem).__name__}: {problem}'
             evaluated.append((project, cfg, source_info, error, staged))
+        readiness = any(cfg and cfg.get('readiness') and not error for _, cfg, _, error, _ in evaluated)
+        progress = Progress.from_env(protocol, args.prepare_only or automatic, automatic, readiness)
+        progress = progress if progress.path else None
+        if progress:
+            progress.stage('preflight')
         api, env_error = None, None
         if args.validate_only:
             env = {'mode': 'input_validation_only'}
         else:
             try:
-                startup_only = all(cfg is None or cfg.get('mode') == 'startup' for _, cfg, _, _, _ in evaluated)
+                startup_only = (automatic and not readiness) or all(
+                    cfg is None or cfg.get('mode') == 'startup' for _, cfg, _, _, _ in evaluated)
                 api, env = environment(protocol, startup_only)
             except Exception as error:
                 env_error = f'{type(error).__name__}: {error}'
@@ -319,7 +335,7 @@ def main_run(args):
             atomic_json(checkpoint, record)
             export_reports(output)
             if not error and not env_error and not args.validate_only:
-                prepare_only = args.prepare_only or cfg.get('mode') == 'startup'
+                prepare_only = args.prepare_only or cfg.get('mode') in ('startup', 'automatic')
                 run_project(record, cfg, protocol, api, staged, output, prepare_only, progress)
                 if progress and record['status'] in {'prepared', 'completed'}:
                     progress.task, progress.attempt = None, None

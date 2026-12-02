@@ -89,7 +89,7 @@ def create_app(settings=None):
     settings = settings or Settings.from_env()
     _, sessions = connect(settings)
     secure = settings.origin.startswith('https://')
-    cookie = '__Host-mais_session' if secure else 'mais_fixture_session'
+    cookie = '__Host-mais_session' if secure else ('mais_local_session' if settings.local_loopback else 'mais_fixture_session')
     app = FastAPI(title='MAiS dynamická analýza', docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.exception_handler(RequestValidationError)
@@ -103,7 +103,11 @@ def create_app(settings=None):
         return response
 
     def require_origin(request: Request):
-        if request.headers.get('origin') != settings.origin:
+        origins = {settings.origin}
+        if settings.local_loopback:
+            alternate = '127.0.0.1' if 'localhost' in settings.origin else 'localhost'
+            origins.add(re.sub(r'^http://(?:localhost|127\.0\.0\.1)', f'http://{alternate}', settings.origin))
+        if request.headers.get('origin') not in origins:
             raise HTTPException(403, 'Požiadavka musí pochádzať z portálu.')
 
     def teacher(request: Request):
@@ -227,7 +231,7 @@ def create_app(settings=None):
                 return data
             previous = db.scalar(
                 select(AdapterVersion).join(Project).join(Run, Run.adapter_id == AdapterVersion.id)
-                .where(Project.url == item.url, Run.profile != 'startup')
+                .where(Project.url == item.url, Run.profile.in_(('functional', 'full')))
                 .order_by(desc(AdapterVersion.created_at), desc(AdapterVersion.id)).limit(1)
             )
             if previous:
@@ -250,8 +254,8 @@ def create_app(settings=None):
             if item.state != 'ready' or item.ready_at < now() - timedelta(hours=DRAFT_HOURS):
                 raise HTTPException(409, 'Priprav aktuálny commit projektu znova.')
             project = lock_project(db, item)
-            if body.adapter.get('mode') == 'startup':
-                raise HTTPException(422, 'Overenie Docker štartu sa pripravuje automaticky z odkazu.')
+            if body.adapter.get('mode') in ('startup', 'automatic'):
+                raise HTTPException(422, 'Automatické meranie sa pripravuje z odkazu.')
             if body.reuse_accounts_from:
                 saved = db.get(AdapterVersion, body.reuse_accounts_from)
                 if not project or not saved or saved.project_id != project.id:
@@ -378,11 +382,11 @@ def create_app(settings=None):
             require_live(run)
             prep = db.get(Preparation, run.preparation_id)
             if (body.commit != run.commit or (body.quick and not prep.fixture)
-                    or (body.outcome == 'prepared' and run.profile not in {'functional', 'startup'})
+                    or (body.outcome == 'prepared' and run.profile not in {'functional', 'startup', 'automatic'})
                     or (body.outcome == 'completed' and run.profile != 'full')):
                 raise HTTPException(422, 'Karta nezodpovedá zadanému behu.')
             try:
-                run.result = body.for_storage(prep.fixture or run.profile == 'startup')
+                run.result = body.for_storage(prep.fixture or run.profile in {'startup', 'automatic'})
             except ValueError as error:
                 raise HTTPException(422, str(error)) from error
             run.state, run.outcome = 'finished', body.outcome

@@ -95,7 +95,7 @@ def load_adapter(path):
             raise ValueError('Environment mappings require example and target')
         inside(Path('/adapter-project'), mapping['example'])
         inside(Path('/adapter-project'), mapping['target'])
-    startup = cfg.get('mode') == 'startup'
+    startup = cfg.get('mode') in ('startup', 'automatic')
     if not startup or 'readiness' in cfg:
         if not isinstance(cfg.get('port'), int) or not 1 <= cfg['port'] <= 65535:
             raise ValueError('port must be an integer between 1 and 65535')

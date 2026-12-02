@@ -32,15 +32,28 @@ def claim(sessions):
         return item
 
 
+def git_credentials(settings, url):
+    if settings.local_loopback and os.getenv('CLOUD_LOCAL_GIT_HELPER') == '1':
+        response = subprocess.run(
+            ['git', 'credential', 'fill'], input=f'url={url}\n\n', text=True, capture_output=True,
+            env=os.environ | {'GIT_TERMINAL_PROMPT': '0', 'GIT_ASKPASS': '/usr/bin/false'},
+            timeout=10,
+        )
+        values = dict(line.split('=', 1) for line in response.stdout.splitlines() if '=' in line)
+        if (response.returncode or values.get('host') != settings.git_host
+                or not values.get('username') or not values.get('password')):
+            raise ValueError('V lokálnom správcovi prihlásení chýba prístup ku školskému GitLabu.')
+        return {'username': values['username'], 'secret': values['password']}
+    default = Path(os.environ.get('CREDENTIALS_DIRECTORY', '/run/credentials')) / 'git-token'
+    token_path = Path(os.environ.get('CLOUD_GIT_TOKEN_FILE', default))
+    return {'username': os.environ['CLOUD_GIT_USER'], 'secret': token_path.read_text().strip()}
+
+
 def handle(settings, sessions, item):
     try:
         if shutil.disk_usage(settings.storage).free < MIN_FREE_BYTES:
             raise ValueError('Portál má málo voľného miesta na prípravu zdroja.')
-        credentials = {}
-        if not item.fixture:
-            default = Path(os.environ.get('CREDENTIALS_DIRECTORY', '/run/credentials')) / 'git-token'
-            token_path = Path(os.environ.get('CLOUD_GIT_TOKEN_FILE', default))
-            credentials = {'username': os.environ['CLOUD_GIT_USER'], 'secret': token_path.read_text().strip()}
+        credentials = {} if item.fixture else git_credentials(settings, item.url)
         with TemporaryDirectory(prefix='prep-', dir=settings.storage) as temporary:
             work = Path(temporary)
             fixture = PROJECT_ROOT / 'tests/fixtures/semester' if item.fixture else None
@@ -51,6 +64,7 @@ def handle(settings, sessions, item):
                 adapter, issue = startup_adapter(discovery, inspect)
                 discovery.update(automatic=True, auto_issue=issue)
                 if adapter:
+                    adapter['mode'] = 'automatic'
                     adapter = validate_adapter(adapter, discovery, work)
             bundle.chmod(0o600)
             bundle.replace(settings.bundle(item.id))
@@ -59,7 +73,7 @@ def handle(settings, sessions, item):
                 saved.commit, saved.discovery, saved.ready_at = commit, discovery, now()
                 saved.state = 'ready'
                 if adapter:
-                    enqueue_run(db, settings, saved, lock_project(db, saved), adapter, 'startup')
+                    enqueue_run(db, settings, saved, lock_project(db, saved), adapter, 'automatic')
         return
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         error = 'GitLab projekt sa nepodarilo načítať. Skontroluj odkaz a prístup skupinového tokenu.'

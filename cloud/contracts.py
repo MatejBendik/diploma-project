@@ -141,6 +141,9 @@ class Measurement(Strict):
     status: str = Field(max_length=24)
     requested_rps: Stat | None = None
     successful_rps: Stat | None = None
+    achieved_rps: Stat | None = None
+    duration_seconds: Stat | None = None
+    latency_median_ms: Stat | None = None
     latency_p95_ms: Stat | None = None
     successes: int | None = None
     http_429: int | None = None
@@ -149,14 +152,26 @@ class Measurement(Strict):
     other_http_errors: int | None = None
     timeouts: int | None = None
     requests: int | None = None
+    errors: int | None = None
+    error_rate: Stat | None = None
+    dropped_iterations: int | None = None
+    http_received_bytes: int | None = None
+    http_sent_bytes: int | None = None
+    quality_reasons: list[str] = Field(default_factory=list, max_length=30)
 
 
 class Resource(Strict):
     phase: str = Field(max_length=60)
     role: str = Field(max_length=160)
     cpu_percent_mean: Stat | None = None
+    cpu_percent_max: Stat | None = None
+    cpu_seconds_delta: Stat | None = None
     working_set_bytes_mean: Stat | None = None
     working_set_bytes_max: Stat | None = None
+    rx_bytes_delta: Stat | None = None
+    tx_bytes_delta: Stat | None = None
+    sample_count: int | None = None
+    telemetry_errors: int | None = None
 
 
 class Trial(Strict):
@@ -168,6 +183,8 @@ class Trial(Strict):
     measurement_seconds: Stat | None = None
     status: str = Field(max_length=24)
     failure_stage: str | None = Field(default=None, max_length=32)
+    load_target: str | None = Field(default=None, max_length=100)
+    load_issue: str | None = Field(default=None, max_length=180)
     phases: list[Measurement] = Field(max_length=24)
     resources: list[Resource] = Field(max_length=400)
 

@@ -250,8 +250,8 @@ class PersistentFlowTests(unittest.TestCase):
         job = self.claim()
         self.assertEqual(job['id'], draft['run_id'])
         self.assertEqual(job['commit'], draft['commit'])
-        self.assertEqual(job['profile'], 'startup')
-        self.assertEqual(job['adapter']['mode'], 'startup')
+        self.assertEqual(job['profile'], 'automatic')
+        self.assertEqual(job['adapter']['mode'], 'automatic')
         self.assertNotIn('login', job['adapter'])
 
         # A saved Docker launch configuration never populates the optional full-analysis form.

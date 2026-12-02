@@ -6,6 +6,7 @@ import exec from 'k6/execution';
 
 const cfg = JSON.parse(open('/input/scenario.json'));
 const protocol = JSON.parse(__ENV.PROTOCOL);
+const readinessOnly = protocol.mode === 'readiness';
 const names = ['operation_total', 'success_total', 'error_total', 'timeout_total',
   'http_429', 'http_5xx', 'content_errors', 'other_http_errors',
   'login_attempts', 'login_passes', 'preflight_read_attempts', 'preflight_read_passes',
@@ -27,7 +28,7 @@ if (protocol.mode === 'validation') {
   scenarios.validation = { executor: 'shared-iterations', vus: 1, iterations: 1 };
 }
 export const options = { scenarios, maxRedirects: 0,
-  setupTimeout: `${Math.max(120, cfg.login.users.length * protocol.request_seconds * 2 + 20)}s`,
+  setupTimeout: `${Math.max(120, (cfg.login?.users.length ?? 0) * protocol.request_seconds * 2 + 20)}s`,
   systemTags: ['scenario', 'status', 'error_code'], summaryTrendStats: ['med', 'p(95)'] };
 
 function at(value, path) {
@@ -62,6 +63,7 @@ function setupResult(response) {
   if (response.error_code === 1050) counters.setup_timeouts.add(1);
 }
 export function setup() {
+  if (readinessOnly) return [];
   const users = [];
   for (const body of cfg.login.users) {
     http.cookieJar().clear(cfg.base_url);
@@ -97,10 +99,15 @@ export function setup() {
 export default function (users) {
   if (protocol.mode === 'validation') return;
   phaseStart.add(exec.scenario.startTime / 1000);
-  const user = users[exec.scenario.iterationInTest % users.length];
-  const response = read(user);
+  const expectedStatus = readinessOnly ? cfg.readiness.status : cfg.read.status;
+  const response = readinessOnly
+    ? http.get(cfg.base_url + cfg.readiness.path, {
+      timeout: `${protocol.request_seconds}s`, redirects: 0, responseType: 'none',
+      tags: { name: 'declared_readiness' },
+    })
+    : read(users[exec.scenario.iterationInTest % users.length]);
   counters.operation_total.add(1);
-  if (valid(response)) {
+  if (readinessOnly ? response.status === expectedStatus : valid(response)) {
     counters.success_total.add(1);
     latency.add(response.timings.duration);
   } else {
@@ -108,7 +115,7 @@ export default function (users) {
     if (response.error_code === 1050) counters.timeout_total.add(1);
     else if (response.status === 429) counters.http_429.add(1);
     else if (response.status >= 500) counters.http_5xx.add(1);
-    else if (response.status === cfg.read.status) counters.content_errors.add(1);
+    else if (response.status === expectedStatus) counters.content_errors.add(1);
     else counters.other_http_errors.add(1);
   }
 }

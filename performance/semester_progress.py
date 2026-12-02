@@ -23,8 +23,13 @@ def load_seconds(protocol, phases):
     return sum(phase['seconds'] + protocol['drain_seconds'] for phase in phases)
 
 
+def readiness_phases(protocol):
+    return [{'name': f'load_{rate}', 'rate': rate, 'seconds': protocol['stage_seconds']}
+            for rate in protocol['rates']]
+
+
 class Progress:
-    def __init__(self, path, protocol, functional):
+    def __init__(self, path, protocol, functional, automatic=False, readiness=False):
         self.path = path
         self.sequence = 0
         self.diagnostics = 0
@@ -41,7 +46,14 @@ class Progress:
             tasks.append('soak')
         for task in tasks:
             stages = ['configuration', 'build', 'startup', 'readiness']
-            if task == 'preflight':
+            if task == 'preflight' and automatic:
+                stages.append('idle')
+                self.timed[task, 'idle'] = protocol['idle_seconds']
+                if readiness:
+                    stages.extend(['generator', 'load', 'recovery'])
+                    self.timed[task, 'load'] = load_seconds(protocol, readiness_phases(protocol))
+                    self.timed[task, 'recovery'] = protocol['recovery_seconds']
+            elif task == 'preflight':
                 stages.append('functional')
             else:
                 active = 'soak' if task == 'soak' else 'load'
@@ -57,9 +69,9 @@ class Progress:
                   planned_seconds=sum(self.timed.values()))
 
     @classmethod
-    def from_env(cls, protocol, functional):
+    def from_env(cls, protocol, functional, automatic=False, readiness=False):
         path = os.getenv('PSI_SEMESTER_PROGRESS')
-        return cls(Path(path) if path else None, protocol, functional)
+        return cls(Path(path) if path else None, protocol, functional, automatic, readiness)
 
     def emit(self, kind, **fields):
         if self.path:
