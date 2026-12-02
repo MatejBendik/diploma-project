@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleCheck, FolderGit2, GitCommitHorizontal, LoaderCircle, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,13 +13,15 @@ function PrepareForm({ fixture, project }: { fixture: boolean; project?: History
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const automatic = submitter?.getAttribute("value") !== "manual";
     setBusy(true);
     setError("");
     try {
       const prepared = await api<Preparation>("/preparations", {
         method: "POST",
         body: JSON.stringify({
-          url: project?.url ?? form.get("url") ?? "", student_name: project?.student_name ?? form.get("student") ?? "", fixture,
+          url: project?.url ?? form.get("url") ?? "", fixture, automatic,
         }),
       });
       go("prepare/" + prepared.id);
@@ -32,18 +34,17 @@ function PrepareForm({ fixture, project }: { fixture: boolean; project?: History
   return <section className="work-panel form-panel">
     <div className="panel-head"><h2>Zdrojový projekt</h2><FolderGit2 size={18} className="text-muted-foreground" /></div>
     <form className="form-body" onSubmit={submit}>
-      {fixture ? <p>Portál pripraví syntetický MAiS projekt s pripraveným adaptérom.</p> : <>
+      {fixture ? <p>Portál overí štart syntetického projektu MAiS v Dockeri.</p> : <>
         <label className="field"><span>Odkaz na školský GitLab</span>
           <Input name="url" type="url" required maxLength={1024} placeholder="https://gitlab…/skupina/projekt" defaultValue={project?.url}
             readOnly={Boolean(project)} />
         </label>
-        <label className="field"><span>Meno študenta</span>
-          <Input name="student" maxLength={160} defaultValue={project?.student_name} readOnly={Boolean(project)} autoComplete="off" />
-          <small>Povinné pri prvom pridaní projektu.</small>
-        </label>
       </>}
       {error && <Notice>{error}</Notice>}
-      <div className="form-actions"><Button disabled={busy}>{busy && <LoaderCircle className="spin" />}{fixture ? "Pripraviť vzorový projekt" : "Pripraviť projekt"}<ArrowRight /></Button></div>
+      <div className="form-actions">
+        <Button type="submit" disabled={busy}>{busy ? <LoaderCircle className="spin" /> : <Play />}Spustiť Docker overenie</Button>
+        <Button type="submit" variant="outline" value="manual" disabled={busy}>Rozšírené nastavenia</Button>
+      </div>
     </form>
   </section>;
 }
@@ -57,7 +58,7 @@ function ExistingPreparation({ id, fixture }: { id: string; fixture: boolean }) 
 export function NewAnalysis({ fixture, projectId }: { fixture: boolean; projectId?: string }) {
   return <>
     <a href={projectId ? "#/projects/" + projectId : "#/"} className="back-link"><ArrowLeft size={16} />{projectId ? "História projektu" : "Prehľad analýz"}</a>
-    <div className="page-heading"><div><h1>Nová analýza</h1><p>Priprav konkrétnu verziu projektu a nastav, čo sa má overiť.</p></div></div>
+    <div className="page-heading"><div><h1>Nová analýza</h1></div></div>
     {projectId ? <ExistingPreparation id={projectId} fixture={fixture} /> : <PrepareForm fixture={fixture} />}
   </>;
 }
@@ -267,6 +268,10 @@ const preparing = ({ state }: Preparation) => state === "queued" || state === "p
 
 export function PreparationView({ id }: { id: string }) {
   const { data, error, retry } = useRemote<Preparation>("/preparations/" + id, 2500, preparing);
+  const automaticRun = data?.discovery?.automatic && data.state === "used" ? data.run_id : undefined;
+  useEffect(() => {
+    if (automaticRun) window.location.replace("#/runs/" + automaticRun);
+  }, [automaticRun]);
   return <>
     <a href="#/new" className="back-link"><ArrowLeft size={16} /> Nová analýza</a>
     <div className="page-heading"><div><h1>Príprava analýzy</h1><p>{data ? data.student_name + " · " + data.path : "Načítavam stav zdrojového projektu."}</p></div></div>
@@ -277,7 +282,11 @@ export function PreparationView({ id }: { id: string }) {
     {data?.state === "used" && data.run_id && <Button asChild><a href={"#/runs/" + data.run_id}>Otvoriť analýzu<ArrowRight /></a></Button>}
     {data?.state === "ready" && data.discovery && <>
       <div className="source-strip"><CircleCheck size={17} /><strong>Zdroj pripravený</strong><span><GitCommitHorizontal size={17} /><code>{data.commit}</code></span></div>
-      <AdapterForm key={data.id} preparation={data} />
+      {data.discovery.auto_issue && <Notice>{data.discovery.auto_issue}</Notice>}
+      {data.discovery.automatic ? <details className="work-panel metric-panel">
+        <summary>Rozšírené nastavenia</summary>
+        <AdapterForm key={data.id} preparation={data} />
+      </details> : <AdapterForm key={data.id} preparation={data} />}
     </>}
   </>;
 }

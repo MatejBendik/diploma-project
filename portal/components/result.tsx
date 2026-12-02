@@ -32,7 +32,7 @@ function Checks({ result }: { result: Result }) {
   </section>;
 }
 
-function Metrics({ result }: { result: Result }) {
+function Metrics({ result, startup }: { result: Result; startup: boolean }) {
   const trialStatuses: Record<string, string> = { completed: "Dokončený", failed: "Problém projektu", invalid: "Neplatné meranie",
     unsupported: "Nepodporovaný", blocked: "Zablokovaný", interrupted: "Prerušený" };
   const metricStatuses: Record<string, string> = { completed: "Dokončená", failed: "Neúspešná", invalid: "Neplatná", not_verified: "Neoverená" };
@@ -40,7 +40,7 @@ function Metrics({ result }: { result: Result }) {
     <div className="panel-head"><h2>Merania a pokusy</h2></div>
     {result.trials.length === 0 && <p className="p-5">Beh neobsahuje žiadne pokusy.</p>}
     {result.trials.map((trial) => <details key={trial.task + trial.attempt} open={trial.phases.length > 0}>
-      <summary><strong>{trialName(trial.task)} · pokus {trial.attempt}</strong>
+      <summary><strong>{trialName(trial.task, startup)} · pokus {trial.attempt}</strong>
         <span>{trialStatuses[trial.status] ?? trial.status} · {number(trial.elapsed_seconds)} s</span></summary>
       {[trial.build_seconds, trial.startup_seconds, trial.measurement_seconds].some((value) => value != null) &&
         <div className="trial-times">
@@ -75,6 +75,7 @@ export function AnalysisDetail({ id }: { id: string }) {
   const { data, error, retry } = useRemote<RunDetail>("/runs/" + id, runPollInterval, processing);
   if (!data) return error ? <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice> : <Loading />;
   const result = data.result;
+  const startup = data.profile === "startup";
   return <>
     <a className="back-link" href={"#/projects/" + data.project_id}><ArrowLeft size={16} /> História projektu</a>
     <div className="page-heading">
@@ -95,11 +96,13 @@ export function AnalysisDetail({ id }: { id: string }) {
       <RunProgress run={data} />
       {data.error && <div className="px-5 pb-5"><Notice>{data.error}</Notice></div>}
     </section>
-    <RunJournal key={data.id} runId={data.id} startedAt={data.started_at} />
+    <RunJournal key={data.id} runId={data.id} startedAt={data.started_at} startup={startup} />
     {result && <>
-      {result.quick && <div className="phase-strip">Skrátený technický beh na vzorovom projekte.</div>}
+      {startup ? <div className="phase-strip">
+        Docker overenie sleduje zostavenie, štart služieb a dostupný healthcheck.
+      </div> : result.quick && <div className="phase-strip">Skrátený technický beh na vzorovom projekte.</div>}
       <Checks result={result} />
-      <Metrics result={result} />
+      <Metrics result={result} startup={startup} />
       <section className="work-panel audit-panel"><details>
         <summary>Meracie prostredie</summary>
         <dl>

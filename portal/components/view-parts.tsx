@@ -19,7 +19,7 @@ export function RunStatus({ run }: { run: Run | null }) {
   const kind = run.state === "finished" ? run.outcome ?? "finished" : run.state;
   const tags: Record<string, [string, string]> = {
     queued: ["V rade", "neutral"], running: ["Prebieha", "active"],
-    completed: ["Dokončená", "good"], prepared: ["Overená", "good"],
+    completed: ["Dokončená", "good"], prepared: [run.profile === "startup" ? "Spustený v Dockeri" : "Overená", "good"],
     failed: ["Problém projektu", "bad"], unsupported: ["Nepodporovaná", "warn"],
     invalid: ["Neplatné meranie", "warn"], blocked: ["Vyžaduje úpravu vstupu", "warn"],
     interrupted: ["Prerušená", "warn"], infrastructure_error: ["Chyba infraštruktúry", "bad"],

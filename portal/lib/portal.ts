@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 export type Session = { fixture_only: boolean };
-export type Profile = "full" | "functional";
+export type Profile = "full" | "functional" | "startup";
 export type Project = { id: string; url: string; path: string; student_name: string };
 export type Run = {
   id: string; project_id: string; commit: string; profile: Profile;
@@ -72,7 +72,7 @@ export type Adapter = {
 export type Preparation = {
   id: string; url: string; path: string; student_name: string; state: string; fixture: boolean;
   commit: string | null; error: string | null;
-  discovery: { compose_files: string[]; env_examples: string[] } | null;
+  discovery: { compose_files: string[]; env_examples: string[]; automatic?: boolean; auto_issue?: string | null } | null;
   adapter?: Adapter; saved_adapter_id?: string; run_id?: string;
 };
 
@@ -140,7 +140,9 @@ const decimals = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 1 });
 export const date = (value: string | null) => value ? dates.format(new Date(value)) : "—";
 export const number = (value: number | null | undefined) => value == null ? "—" : decimals.format(value);
 export const gib = (value: number | null) => value == null ? "—" : number(value / 1024 ** 3) + " GiB";
-export const profile = (value: Profile) => value === "full" ? "Plná analýza" : "Funkčné overenie";
+export const profile = (value: Profile) => ({
+  full: "Plná analýza", functional: "Funkčné overenie", startup: "Docker overenie",
+})[value];
 export const phases: Record<string, string> = {
   source: "Overenie zdroja", preflight: "Príprava analyzátora", configuration: "Kontrola konfigurácie",
   build: "Zostavenie obrazov", startup: "Spustenie služieb", readiness: "Kontrola pripravenosti",
@@ -149,7 +151,7 @@ export const phases: Record<string, string> = {
   recovery_check: "Overenie po zotavení", cleanup: "Upratanie pracovného prostredia",
   collecting: "Uloženie výsledku",
 };
-export const trialName = (task: string) => task === "preflight" ? "Funkčné kontroly"
+export const trialName = (task: string, startup = false) => task === "preflight" ? (startup ? "Overenie štartu" : "Funkčné kontroly")
   : task === "soak" ? "Stabilita a zotavenie" : "Záťaž " + task.replace("stages-", "");
 export const phaseName = (phase: string) => phase.startsWith("load_") ? phase.slice(5) + " pož./s"
   : ({ idle: "Pokoj", warmup: "Zahrievanie", soak: "Stabilita", recovery: "Zotavenie" } as Record<string, string>)[phase] ?? phase;

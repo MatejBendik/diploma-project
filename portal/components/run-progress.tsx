@@ -33,9 +33,9 @@ function useRunClock(observedAt: string, active: boolean) {
   return tick?.sample === observedAt ? tick.stamp : Date.parse(observedAt);
 }
 
-const stepLabel = (phase: string, task: string | null, attempt: number | null) => {
+const stepLabel = (phase: string, task: string | null, attempt: number | null, startup: boolean) => {
   const label = phases[phase] ?? phase;
-  return task ? `${label} · ${trialName(task)}${attempt && attempt > 1 ? ` · pokus ${attempt}` : ""}` : label;
+  return task ? `${label} · ${trialName(task, startup)}${attempt && attempt > 1 ? ` · pokus ${attempt}` : ""}` : label;
 };
 
 export function RunProgress({ run }: { run: RunDetail }) {
@@ -49,7 +49,7 @@ export function RunProgress({ run }: { run: RunDetail }) {
   if (queued) {
     return <div className="phase-strip"><Clock3 size={17} /> Čaká na voľný runner · {duration(now - Date.parse(run.created_at))}</div>;
   }
-  const label = run.phase && stepLabel(run.phase, task, attempt);
+  const label = run.phase && stepLabel(run.phase, task, attempt, run.profile === "startup");
   const lastPhase = !running && percent < 100;
   return <div className="run-progress">
     {label && (running || lastPhase) ? <p role={running ? "status" : undefined}>
@@ -117,7 +117,7 @@ function timestamp(at: string) {
   return <time dateTime={at}>{clock.format(new Date(at))}</time>;
 }
 
-export function RunJournal({ runId, startedAt }: { runId: string; startedAt: string | null }) {
+export function RunJournal({ runId, startedAt, startup }: { runId: string; startedAt: string | null; startup: boolean }) {
   const { entries, error, loading } = useJournal(runId);
   const steps = entries.filter((entry) => entry.kind !== "diagnostic");
   const technical = entries.filter((entry) => entry.kind === "diagnostic");
@@ -128,8 +128,8 @@ export function RunJournal({ runId, startedAt }: { runId: string; startedAt: str
       {startedAt ? <li>{timestamp(startedAt)} <span>{phases.source}</span></li> : null}
       {steps.map((entry) => <li key={entry.seq}>{timestamp(entry.at)}
         <span>{entry.kind === "trial" && entry.task
-          ? `${trialName(entry.task)} · pokus ${entry.attempt} ${trialStatus[entry.status] ?? entry.status}`
-          : stepLabel(entry.phase, entry.task, entry.attempt)}</span>
+          ? `${trialName(entry.task, startup)} · pokus ${entry.attempt} ${trialStatus[entry.status] ?? entry.status}`
+          : stepLabel(entry.phase, entry.task, entry.attempt, startup)}</span>
       </li>)}
     </ol> : !error ? <p className="px-5 py-4">{loading ? "Načítava sa denník…" : "Zatiaľ bez udalostí."}</p> : null}
     <details>
@@ -137,7 +137,7 @@ export function RunJournal({ runId, startedAt }: { runId: string; startedAt: str
       {technical.length ? <ul className="journal-list technical-journal">
         {technical.map((entry) => <li key={entry.seq}>{timestamp(entry.at)} <div>
           <strong>{diagnostics[entry.code]}</strong>{entry.value !== null ? ` · ${entry.value}` : ""}
-          <small>{stepLabel(entry.phase, entry.task, entry.attempt)}</small>
+          <small>{stepLabel(entry.phase, entry.task, entry.attempt, startup)}</small>
         </div></li>)}
       </ul> : <p className="px-5 pb-4 text-muted-foreground">Žiadne dostupné výňatky.</p>}
     </details>
