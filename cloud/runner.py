@@ -87,10 +87,10 @@ def download(client, base, job, work):
     destination.unlink()
 
 
-def source_heartbeat(client, base, work, done):
+def keepalive(client, base, work, done, phase=None):
     while not done.wait(HEARTBEAT_SECONDS):
         try:
-            touch(client, base, 'source', shutil.disk_usage(work).free)
+            touch(client, base, phase, shutil.disk_usage(work).free)
         except httpx.HTTPStatusError as error:
             if error.response.status_code < 500:
                 return
@@ -98,22 +98,29 @@ def source_heartbeat(client, base, work, done):
             pass
 
 
-def project_phase(work):
-    checkpoint = work / 'output/checkpoints' / (work.name + '--submitted.json')
-    if not checkpoint.exists():
-        return 'source'
-    record = json.loads(checkpoint.read_text())
-    active = record.get('active_run')
-    if not active:
-        return 'collecting'
-    directory = work / 'output' / active['directory']
-    if not (directory / 'build.log').exists():
-        return 'build'
-    if not (directory / 'startup.log').exists():
-        return 'startup'
-    if active['task'] == 'preflight':
-        return 'functional' if (directory / 'readiness.json').exists() else 'preflight'
-    return 'soak' if active['task'] == 'soak' else 'load'
+class Journal:
+    def __init__(self, path):
+        self.path = path
+        self.offset = 0
+
+    def send(self, client, base, free):
+        events = []
+        end = self.offset
+        if self.path.is_file():
+            with self.path.open('rb') as journal:
+                journal.seek(self.offset)
+                for _ in range(40):
+                    line = journal.readline()
+                    if not line.endswith(b'\n'):
+                        break
+                    events.append(json.loads(line))
+                    end = journal.tell()
+        cursor = touch(client, base, None, free, events)
+        if events:
+            if cursor is None or cursor < events[-1]['seq']:
+                raise RuntimeError('Portal did not acknowledge the analysis journal')
+            self.offset = end
+        return len(events) == 40
 
 
 def result_payload(work, analyzer_version):
@@ -156,7 +163,7 @@ def halt(process):
         process.wait(timeout=8)
 
 
-def measure(client, base, job, work, version, quick):
+def measure(client, base, job, work, version, quick, journal):
     write_json(work / 'adapter.json', job['adapter'])
     write_json(work / 'manifest.json', {
         'schema_version': 1, 'cohort': 'MAiS cloud pilot', 'projects': [{
@@ -173,6 +180,7 @@ def measure(client, base, job, work, version, quick):
     scratch.mkdir()
     environment.update(
         PSI_CLOUD_RUNNER='1', PSI_SEMESTER_LOCK_DIR=str(work.parent),
+        PSI_SEMESTER_PROGRESS=str(journal.path),
         TMPDIR=str(scratch), PYTHONUNBUFFERED='1',
     )
     args = [sys.executable, '-m', 'analysis.run_semester_analysis',
@@ -195,7 +203,7 @@ def measure(client, base, job, work, version, quick):
                 if free < MIN_FREE_BYTES:
                     return 'disk', None
                 try:
-                    touch(client, base, project_phase(work), free)
+                    journal.send(client, base, free)
                     last_seen = time.monotonic()
                 except httpx.HTTPStatusError as error:
                     if error.response.status_code == 409:
@@ -217,21 +225,20 @@ def measure(client, base, job, work, version, quick):
     return None, result_payload(work, version)
 
 
-def touch(client, base, phase, free):
-    client.post(base + '/heartbeat', json={'phase': phase, 'free_bytes': free}).raise_for_status()
+def touch(client, base, phase, free, events=()):
+    reply = client.post(base + '/heartbeat', json={'phase': phase, 'free_bytes': free, 'events': list(events)})
+    reply.raise_for_status()
+    return reply.json().get('cursor')
 
 
-def deliver(client, base, work, error, payload):
+def deliver(client, base, work, error, payload, journal):
     for attempt in range(4):
         try:
+            while journal.send(client, base, shutil.disk_usage(work).free):
+                pass
             if error:
                 sent = client.post(base + '/failure', json={'code': error})
             else:
-                try:
-                    touch(client, base, 'collecting', shutil.disk_usage(work).free)
-                except httpx.HTTPStatusError as rejected:
-                    if rejected.response.status_code != 409:
-                        raise
                 sent = client.post(base + '/result', content=payload, headers={'Content-Type': 'application/json'})
             if sent.status_code == 409:
                 return
@@ -241,6 +248,8 @@ def deliver(client, base, work, error, payload):
             sent.raise_for_status()
             return
         except httpx.HTTPStatusError as transfer:
+            if transfer.response.status_code == 409:
+                return
             if transfer.response.status_code < 500:
                 raise
         except httpx.RequestError:
@@ -256,19 +265,20 @@ def handle(client, job, root, version, fixture_quick, trusted_docker):
     client.headers['X-Attempt'] = job['attempt']
     work = root / job['id']
     work.mkdir(mode=0o700)
+    journal = Journal(work / 'journal.jsonl')
     error, payload = 'runner', None
     try:
         if not job['fixture'] and not trusted_docker:
             raise RuntimeError('Real submissions require the isolated runner configuration')
         done = Event()
-        keepalive = Thread(target=source_heartbeat, args=(client, base, work, done), daemon=True)
-        keepalive.start()
+        heartbeat = Thread(target=keepalive, args=(client, base, work, done, 'source'), daemon=True)
+        heartbeat.start()
         try:
             try:
                 download(client, base, job, work)
             finally:
                 done.set()
-                keepalive.join()
+                heartbeat.join()
         except InterruptedError:
             error = 'interrupted'
         except (OSError, ValueError, subprocess.SubprocessError, httpx.HTTPError) as problem:
@@ -276,13 +286,20 @@ def handle(client, job, root, version, fixture_quick, trusted_docker):
             LOG.warning('Source preparation failed for %s (%s)', work.name, type(problem).__name__)
         else:
             touch(client, base, 'source', shutil.disk_usage(work).free)
-            error, payload = measure(client, base, job, work, version, fixture_quick and job['fixture'])
+            error, payload = measure(client, base, job, work, version, fixture_quick and job['fixture'], journal)
     except (OSError, ValueError, RuntimeError, httpx.HTTPError) as problem:
         LOG.warning('Execution failed for %s (%s)', work.name, type(problem).__name__)
     # Cleanup failure leaves this workspace for the service restart to recover first.
-    cleanup(work)
+    done = Event()
+    heartbeat = Thread(target=keepalive, args=(client, base, work, done), daemon=True)
+    heartbeat.start()
     try:
-        deliver(client, base, work, error, payload)
+        cleanup(work)
+    finally:
+        done.set()
+        heartbeat.join()
+    try:
+        deliver(client, base, work, error, payload, journal)
     finally:
         shutil.rmtree(work)
         client.headers.pop('X-Attempt', None)

@@ -140,6 +140,16 @@ td strong { font-weight: 650; }
 .run-meta div, .compliance div { display: grid; align-content: start; gap: 5px; min-width: 0; }
 .run-meta span, .compliance span { display: flex; gap: 6px; color: var(--muted-foreground); font-size: .76rem; }
 .run-meta strong { font-size: .83rem; }
+.run-progress { display: grid; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); }
+.run-progress > p { display: flex; align-items: center; gap: 8px; color: var(--primary); }
+.run-progress-meter { display: flex; align-items: center; gap: 12px; font-size: .85rem; }
+.run-progress-meter progress { flex: 1; min-width: 0; height: 12px; accent-color: var(--primary); }
+.run-progress-times { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted-foreground); font-size: .82rem; }
+.run-progress-times strong { color: var(--foreground); }
+.journal-list { display: grid; gap: 8px; padding: 14px 20px; max-height: 22rem; overflow: auto; font-size: .84rem; }
+.journal-list li { display: flex; align-items: baseline; gap: 12px; }
+.journal-list time { color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.technical-journal small { display: block; color: var(--muted-foreground); }
 .compliance { border-bottom: 1px solid var(--border); }
 .compliance strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .evidence { display: block; color: var(--muted-foreground); margin-top: 4px; }

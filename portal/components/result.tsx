@@ -1,6 +1,7 @@
 "use client";
 
-import { Activity, ArrowLeft, Clock3, GitCommitHorizontal, Plus } from "lucide-react";
+import { ArrowLeft, Clock3, GitCommitHorizontal, Plus } from "lucide-react";
+import { RunJournal, RunProgress, runPollInterval } from "@/components/run-progress";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loading, Notice, RunStatus } from "@/components/view-parts";
@@ -71,7 +72,7 @@ function Metrics({ result }: { result: Result }) {
 const processing = ({ state }: RunDetail) => state === "queued" || state === "running";
 
 export function AnalysisDetail({ id }: { id: string }) {
-  const { data, error, retry } = useRemote<RunDetail>("/runs/" + id, 3800, processing);
+  const { data, error, retry } = useRemote<RunDetail>("/runs/" + id, runPollInterval, processing);
   if (!data) return error ? <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice> : <Loading />;
   const result = data.result;
   return <>
@@ -91,10 +92,10 @@ export function AnalysisDetail({ id }: { id: string }) {
         {data.preparation_minutes !== null && <div><span>Príprava adaptéra</span><strong>{number(data.preparation_minutes)} min</strong></div>}
         {result && <div><span>Čas spracovania</span><strong>{number(result.processing_seconds)} s</strong></div>}
       </div>
-      {data.state === "queued" && <div className="phase-strip"><Clock3 size={17} /> Čaká na voľný runner.</div>}
-      {data.state === "running" && <div className="phase-strip" role="status"><Activity size={17} /> {phases[data.phase ?? "source"]}</div>}
+      <RunProgress run={data} />
       {data.error && <div className="px-5 pb-5"><Notice>{data.error}</Notice></div>}
     </section>
+    <RunJournal key={data.id} runId={data.id} startedAt={data.started_at} />
     {result && <>
       {result.quick && <div className="phase-strip">Skrátený technický beh na vzorovom projekte.</div>}
       <Checks result={result} />

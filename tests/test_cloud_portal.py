@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -25,6 +26,55 @@ ADAPTER = ROOT / 'examples/semester/adapter.example.json'
 
 @unittest.skipUnless(CLOUD_DEPS, 'requires [cloud-portal,cloud-runner]')
 class SourceTests(unittest.TestCase):
+    def test_build_output_is_projected_before_process_exit(self):
+        from threading import Event, Thread
+        from analysis.performance.semester_compose import ComposeFailure, stream_build
+        from analysis.performance.semester_config import protocol_config
+        from analysis.performance.semester_progress import Progress
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            progress = Progress(root / 'journal.jsonl', protocol_config(quick=True), True)
+            progress.task, progress.attempt = 'preflight', 1
+            progress.stage('build')
+            noticed = Event()
+            build_line = progress.build_line
+
+            def observe(line):
+                build_line(line)
+                if line.startswith(b'#12 DONE'):
+                    noticed.set()
+
+            progress.build_line = observe
+            release = root / 'release'
+            code = (
+                'import sys,time,pathlib; '
+                'print("#12 DONE password=sentinel-secret", flush=True)\n'
+                'while not pathlib.Path(sys.argv[1]).exists(): time.sleep(0.02)\n'
+                'print("#13 ERROR token=sentinel-secret", flush=True); sys.exit(7)'
+            )
+            failures = []
+
+            def build():
+                try:
+                    stream_build([sys.executable, '-c', code, str(release)], 8, root / 'build.log', progress)
+                except ComposeFailure as error:
+                    failures.append(error)
+
+            thread = Thread(target=build)
+            thread.start()
+            try:
+                self.assertTrue(noticed.wait(5))
+                self.assertTrue(thread.is_alive())
+                self.assertIn('build_done', progress.path.read_text())
+            finally:
+                release.touch()
+                thread.join()
+            self.assertEqual(len(failures), 1)
+            journal = progress.path.read_text()
+            self.assertIn('"code":"build_exit","value":7', journal)
+            self.assertNotIn('sentinel-secret', journal)
+
     def test_canonical_url_matches_only_allowed_https_project(self):
         from analysis.cloud.contracts import project_url
 
@@ -224,6 +274,96 @@ class PersistentFlowTests(unittest.TestCase):
         rejected = self.client.get('/api/runner/runs/' + run['id'] + '/source',
                                    headers=self.headers | {'X-Attempt': job['attempt']})
         self.assertEqual(rejected.status_code, 409)
+
+    def test_journal_retries_gaps_progress_auth_and_retention(self):
+        from fastapi.testclient import TestClient
+        from sqlalchemy import func, select
+        from analysis.cloud.db import Run, RunDiagnostic, now
+        from analysis.cloud.preparer import maintenance
+
+        self.login()
+        run = self.schedule(self.prepare()).json()
+        job = self.claim()
+        headers = self.headers | {'X-Attempt': job['attempt']}
+        endpoint = '/api/runner/runs/' + run['id'] + '/heartbeat'
+        detail = '/api/runs/' + run['id']
+        stamp = now().isoformat()
+        plan = {'seq': 1, 'kind': 'plan', 'at': stamp, 'protocol': '1' * 64, 'planned_seconds': 100}
+        step = {'seq': 2, 'kind': 'stage', 'at': stamp, 'phase': 'load', 'task': 'stages-1', 'attempt': 1,
+                'percent': 40, 'next_percent': 50, 'duration_seconds': 60, 'planned_before': 10}
+        diagnostic = {'seq': 3, 'kind': 'diagnostic', 'at': stamp, 'phase': 'load', 'task': 'stages-1',
+                      'attempt': 1, 'code': 'k6_http_5xx', 'value': 2}
+
+        def send(*events, identity=headers):
+            return self.client.post(endpoint, headers=identity, json={'free_bytes': 10 * 1024**3, 'events': events})
+
+        self.assertEqual(send(diagnostic).status_code, 422)
+        self.assertEqual(send(plan, identity=self.headers | {'X-Attempt': 'wrong'}).status_code, 409)
+        for _ in range(2):
+            self.assertEqual(send(plan, step, diagnostic).json()['cursor'], 3)
+        self.assertEqual(send(diagnostic | {'seq': 4, 'text': 'password=sentinel'}).status_code, 422)
+        self.assertEqual(send(diagnostic | {'seq': 4, 'code': 'raw-secret'}).status_code, 422)
+        status = self.client.get(detail).json()
+        self.assertEqual(status['phase'], 'load')
+        self.assertEqual(status['progress']['percent'], 40)
+        self.assertIsNone(status['progress']['eta'])
+        self.assertIsNotNone(status['progress']['phase_eta'])
+        with TestClient(self.client.app, base_url=self.settings.origin) as guest:
+            self.assertEqual(guest.get(detail + '/journal').status_code, 401)
+        self.assertEqual([row['seq'] for row in self.client.get(detail + '/journal').json()['events']], [2, 3])
+        incremental = self.client.get(detail + '/journal?after=2').json()
+        self.assertEqual((incremental['cursor'], [row['code'] for row in incremental['events']]), (3, ['k6_http_5xx']))
+
+        with self.sessions.begin() as db:
+            db.get(RunDiagnostic, (run['id'], 3)).received_at = now() - timedelta(days=31)
+            db.get(Run, run['id']).lease_until = now() - timedelta(seconds=1)
+        ended = self.client.get(detail).json()
+        self.assertEqual((ended['state'], ended['phase']), ('interrupted', 'load'))
+        self.assertIsNone(ended['progress']['phase_eta'])
+        page = self.client.get(detail + '/journal').json()
+        self.assertFalse(page['active'])
+        self.assertEqual([row['seq'] for row in page['events']], [2])
+        maintenance(self.settings, self.sessions)
+        with self.sessions.begin() as db:
+            self.assertEqual(db.scalar(select(func.count()).select_from(RunDiagnostic)), 0)
+
+    def test_eta_requires_three_matching_successes_and_hides_an_expired_estimate(self):
+        from analysis.cloud.db import Run, RunProgress, now
+
+        self.login()
+        first = self.schedule(self.prepare(), profile='functional').json()
+        stamp = now()
+        protocol = '2' * 64
+        for index in range(3):
+            run = first
+            if index:
+                draft = self.prepare()
+                run = self.schedule(draft, profile='functional', reuse_accounts_from=draft['saved_adapter_id']).json()
+            with self.sessions.begin() as db:
+                item = db.get(Run, run['id'])
+                item.state, item.outcome = 'finished', 'prepared'
+                item.started_at, item.finished_at = stamp - timedelta(seconds=140), stamp - timedelta(seconds=20)
+                db.add(RunProgress(run_id=item.id, protocol=protocol, planned_seconds=0))
+        draft = self.prepare()
+        run = self.schedule(draft, profile='functional', reuse_accounts_from=draft['saved_adapter_id']).json()
+        job = self.claim()
+        stamp = now()
+        plan = {'seq': 1, 'kind': 'plan', 'at': stamp.isoformat(), 'protocol': protocol, 'planned_seconds': 0}
+        step = {'seq': 2, 'kind': 'stage', 'at': stamp.isoformat(), 'phase': 'build', 'task': 'preflight',
+                'attempt': 1, 'percent': 20, 'next_percent': 30, 'duration_seconds': None, 'planned_before': 0}
+        accepted = self.client.post('/api/runner/runs/' + run['id'] + '/heartbeat',
+                                    headers=self.headers | {'X-Attempt': job['attempt']},
+                                    json={'free_bytes': 10 * 1024**3, 'events': [plan, step]})
+        self.assertEqual(accepted.status_code, 200)
+        detail = '/api/runs/' + run['id']
+        self.assertIsNotNone(self.client.get(detail).json()['progress']['eta'])
+        with self.sessions.begin() as db:
+            db.get(RunProgress, first['id']).protocol = '3' * 64
+        self.assertIsNone(self.client.get(detail).json()['progress']['eta'])
+        with self.sessions.begin() as db:
+            db.get(RunProgress, first['id']).protocol = protocol
+            db.get(Run, run['id']).started_at = now() - timedelta(seconds=180)
+        self.assertIsNone(self.client.get(detail).json()['progress']['eta'])
 
     def test_disallowed_and_inaccessible_private_projects(self):
         from fastapi.testclient import TestClient

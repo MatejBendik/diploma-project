@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import select
 import shutil
 import subprocess
 import time
@@ -40,6 +42,47 @@ def execute(args, timeout=60, log=None, check=True):
     if result.returncode and check:
         raise ComposeFailure('docker_command', f'Docker exit {result.returncode}; see local command log')
     return result
+
+
+def stream_build(args, timeout, log, progress):
+    deadline = time.monotonic() + timeout
+    with log.open('wb') as output, subprocess.Popen(
+        args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=docker_environment(),
+    ) as process:
+        pending = b''
+        discarded = False
+        try:
+            while True:
+                ready, _, _ = select.select([process.stdout], [], [], max(0, deadline - time.monotonic()))
+                if not ready or time.monotonic() >= deadline:
+                    raise subprocess.TimeoutExpired(args, timeout)
+                chunk = os.read(process.stdout.fileno(), 16 * 1024)
+                if not chunk:
+                    break
+                output.write(chunk[:max(0, 8 * 1024**2 - output.tell())])
+                parts = re.split(rb'[\r\n]', chunk)
+                if len(parts) > 1:
+                    if not discarded:
+                        progress.build_line(pending + parts[0])
+                    for line in parts[1:-1]:
+                        progress.build_line(line)
+                    pending, discarded = b'', False
+                if not discarded:
+                    pending += parts[-1]
+                    if len(pending) > 4096:
+                        pending, discarded = b'', True
+            if pending:
+                progress.build_line(pending)
+            code = process.wait(timeout=max(0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired as error:
+            progress.diagnostic('build_timeout')
+            raise TimeoutError('Docker command exceeded its time budget') from error
+        finally:
+            if process.poll() is None:
+                process.kill()
+    progress.diagnostic('build_exit', code)
+    if code:
+        raise ComposeFailure('docker_command', f'Docker exit {code}; see local command log')
 
 
 def isolate_model(model, work, owner, roles, protocol):
@@ -156,6 +199,7 @@ class ComposeProject:
         self.local_env_present = False
         self.build_seconds = None
         self.startup_seconds = None
+        self.progress = None
         self.deadline = time.monotonic() + protocol['setup_seconds']
 
     def remaining(self):
@@ -213,12 +257,19 @@ class ComposeProject:
                 build_args += ['--build-arg', f'{name}={proxy}']
         started = time.monotonic()
         try:
-            execute([*self.args, 'build', *build_args], self.remaining(), self.run_dir / 'build.log')
+            if self.progress:
+                self.progress.stage('build')
+                stream_build([*self.args, '--progress', 'plain', 'build', *build_args],
+                             self.remaining(), self.run_dir / 'build.log', self.progress)
+            else:
+                execute([*self.args, 'build', *build_args], self.remaining(), self.run_dir / 'build.log')
         except ComposeFailure as error:
             raise ComposeFailure('build', str(error)) from error
         finally:
             self.build_seconds = time.monotonic() - started
         started = time.monotonic()
+        if self.progress:
+            self.progress.stage('startup')
         try:
             execute([*self.args, 'up', '-d', '--no-build'], self.remaining(), self.run_dir / 'startup.log')
         except ComposeFailure as error:
@@ -324,7 +375,18 @@ class ComposeProject:
 
     def finish(self):
         for service, cid in self.containers.items():
-            execute(['docker', 'logs', cid], check=False, log=self.run_dir / f'{service}.log')
+            args = ['docker', 'logs']
+            if self.progress:
+                args += ['--tail', '40']
+            logs = execute([*args, cid], check=False, log=self.run_dir / f'{service}.log')
+            if self.progress:
+                self.progress.service_log(logs.stdout + logs.stderr)
         if self.containers:
-            atomic_json(self.run_dir / 'container-states.json', self.states())
+            states = self.states()
+            atomic_json(self.run_dir / 'container-states.json', states)
+            for state in states.values() if self.progress else ():
+                if state.get('OOMKilled'):
+                    self.progress.diagnostic('service_oom')
+                if state.get('ExitCode'):
+                    self.progress.diagnostic('service_exit', state['ExitCode'])
         cleanup_owned(self.api, self.owner)

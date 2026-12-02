@@ -9,6 +9,7 @@ from pathlib import Path
 from .core import Collector, atomic_json, parse_k6, summarize_resource
 from .semester_compose import ComposeFailure, execute
 from .semester_config import HERE, OWNER_LABEL
+from .semester_progress import generator_started, load_seconds
 
 
 def counters(path):
@@ -81,6 +82,9 @@ def generate(project, phases, mode, directory, collector=None):
     cfg = {**project.cfg, 'base_url': project.base_url}
     atomic_json(directory / 'scenario.json', cfg)
     protocol = {**project.protocol, 'mode': mode, 'phases': phases}
+    progress = getattr(project, 'progress', None)
+    if progress and phases:
+        progress.stage('generator')
     name = project.owner + '-k6'
     args = ['docker', 'run', '-d', '--name', name, '--network', project.network,
             '--label', f'{OWNER_LABEL}={project.owner}', '--user', '0',
@@ -93,11 +97,19 @@ def generate(project, phases, mode, directory, collector=None):
     execute(args, 60)
     if collector:
         collector.roles['generator'] = name
-    deadline = time.monotonic() + sum(p['seconds'] + protocol['drain_seconds'] for p in phases) + max(
+    deadline = time.monotonic() + load_seconds(protocol, phases) + max(
         120, len(cfg['login']['users']) * protocol['request_seconds'] * 2 + 20) + 30
+    metrics = directory / 'metrics.jsonl'
+    timed = bool(progress and phases)
+    offset = 0
     try:
         while time.monotonic() < deadline:
             state = project.api.get(f'/containers/{name}/json')['State']
+            if timed:
+                offset, started = generator_started(metrics, offset, phases[0]['name'])
+                if started:
+                    progress.stage('soak' if phases[0]['name'] == 'soak' else 'load')
+                    timed = False
             if not state['Running']:
                 break
             reason = project.crash_reason()
@@ -112,9 +124,13 @@ def generate(project, phases, mode, directory, collector=None):
         execute(['docker', 'logs', name], check=False, log=directory / 'k6.log')
         # This exact helper name is scoped to the active, recorded owner.
         execute(['docker', 'rm', '-f', '-v', name], check=False)
-    metrics = directory / 'metrics.jsonl'
     result = functional_result(metrics, len(cfg['login']['users']))
     result['generator_exit_code'] = state['ExitCode']
+    if progress:
+        progress.diagnostic('k6_exit', state['ExitCode'])
+        for field in ('setup_http_429', 'setup_timeouts'):
+            if result[field]:
+                progress.diagnostic('k6_' + field, int(result[field]))
     result['status'] = 'passed' if result['login_ok'] and result['read_ok'] and state['ExitCode'] == 0 else 'failed'
     # OOM/executable failure is an instrument failure, not a failed student login.
     if state.get('OOMKilled') or state['ExitCode'] not in (0, 107):
@@ -125,6 +141,7 @@ def generate(project, phases, mode, directory, collector=None):
 
 def measure(project, phases, recovery=False):
     collector = Collector(project.api, project.roles(), project.run_dir / 'resources.jsonl', project.protocol['sample_seconds'])
+    progress = getattr(project, 'progress', None)
     def wait(seconds):
         try:
             collector.wait(seconds)
@@ -135,6 +152,8 @@ def measure(project, phases, recovery=False):
             raise
     try:
         collector.start()
+        if progress:
+            progress.stage('idle')
         wait(project.protocol['idle_seconds'])
         collector.phase = 'active'
         functional = generate(project, phases, 'load', project.run_dir / 'load', collector)
@@ -147,7 +166,11 @@ def measure(project, phases, recovery=False):
             return result
         if recovery:
             collector.phase = 'recovery'
+            if progress:
+                progress.stage('recovery')
             wait(project.protocol['recovery_seconds'])
+            if progress:
+                progress.stage('recovery_check')
             result['recovery'] = generate(project, [], 'validation', project.run_dir / 'recovery')
         reason = project.crash_reason()
         if reason:
@@ -155,6 +178,11 @@ def measure(project, phases, recovery=False):
         collector.close()
         result['phases'], result['resources'] = summarize(phases, project.run_dir / 'load/metrics.jsonl',
                                                           collector.rows, [*project.roles(), 'generator'], project.protocol)
+        if progress:
+            for field in ('http_429', 'http_5xx', 'timeouts'):
+                total = sum(row.get(field) or 0 for row in result['phases'])
+                if total:
+                    progress.diagnostic('k6_' + field, int(total))
         result['status'] = 'invalid' if any(p['status'] == 'invalid' for p in result['phases']) else 'completed'
         if result['status'] == 'invalid':
             result['reason'] = '; '.join(sorted({reason for phase in result['phases'] for reason in phase['quality_reasons']}))

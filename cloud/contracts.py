@@ -7,15 +7,17 @@ from tempfile import TemporaryDirectory
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from ..performance.semester_config import load_adapter
 from ..performance.semester_report import LABELS, MINIMUM, SUPPLEMENTARY, compliance
 
 SHA = re.compile(r'[a-f0-9]{40}(?:[a-f0-9]{24})?\Z')
 SEGMENT = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*\Z')
-Phase = Literal['source', 'preflight', 'build', 'startup', 'functional', 'load', 'soak', 'collecting']
+Phase = Literal['source', 'preflight', 'configuration', 'build', 'startup', 'readiness', 'functional',
+                'idle', 'generator', 'load', 'soak', 'recovery', 'recovery_check', 'cleanup', 'collecting']
 Stat = Annotated[float, Field(allow_inf_nan=False)]
+Task = Annotated[str, Field(pattern=r'^(preflight|stages-[1-9][0-9]?|soak)$')]
 
 
 def project_url(url, host, group=''):
@@ -80,8 +82,51 @@ class Claim(Strict):
     free_bytes: int = Field(ge=0, le=2**63 - 1)
 
 
-class Heartbeat(Claim):
+class JournalEvent(Strict):
+    seq: int = Field(strict=True, ge=1, le=10_000)
+    at: AwareDatetime
+
+
+class AnalysisPlan(JournalEvent):
+    kind: Literal['plan']
+    protocol: str = Field(pattern=r'^[a-f0-9]{64}$')
+    planned_seconds: float = Field(ge=0, le=18_000)
+
+
+class StepEvent(JournalEvent):
     phase: Phase
+    task: Task | None
+    attempt: int | None = Field(ge=1, le=2)
+
+
+class StageEvent(StepEvent):
+    kind: Literal['stage']
+    percent: int = Field(ge=0, le=99)
+    next_percent: int = Field(ge=0, le=100)
+    duration_seconds: float | None = Field(gt=0, le=18_000)
+    planned_before: float = Field(ge=0, le=18_000)
+
+
+class TrialEvent(StepEvent):
+    kind: Literal['trial']
+    status: Literal['completed', 'failed', 'invalid', 'unsupported', 'blocked', 'interrupted']
+
+
+class DiagnosticEvent(StepEvent):
+    kind: Literal['diagnostic']
+    code: Literal['build_done', 'build_cached', 'build_error', 'build_canceled', 'build_timeout',
+                  'build_exit', 'service_refused', 'service_timeout', 'service_traceback',
+                  'service_oom', 'service_exit', 'k6_exit', 'k6_setup_http_429', 'k6_setup_timeouts',
+                  'k6_http_429', 'k6_http_5xx', 'k6_timeouts']
+    value: int | None = Field(strict=True, ge=-255, le=100_000_000)
+
+
+Event = Annotated[AnalysisPlan | StageEvent | TrialEvent | DiagnosticEvent, Field(discriminator='kind')]
+
+
+class Heartbeat(Claim):
+    phase: Phase | None = None
+    events: list[Event] = Field(default_factory=list, max_length=40)
 
 
 class Criterion(Strict):

@@ -95,6 +95,34 @@ class Run(Base):
     result_digest: Mapped[str | None] = mapped_column(String(64))
 
 
+class RunProgress(Base):
+    __tablename__ = 'cloud_run_progress'
+
+    run_id: Mapped[str] = mapped_column(ForeignKey(Run.id, ondelete='CASCADE'), primary_key=True)
+    last_seq: Mapped[int] = mapped_column(default=0)
+    protocol: Mapped[str | None] = mapped_column(String(64))
+    planned_seconds: Mapped[float | None]
+    latest: Mapped[dict | None] = mapped_column(JSONB)
+    percent_floor: Mapped[int] = mapped_column(default=0)
+
+
+class RunEvent(Base):
+    __tablename__ = 'cloud_run_events'
+
+    run_id: Mapped[str] = mapped_column(ForeignKey(Run.id, ondelete='CASCADE'), primary_key=True)
+    seq: Mapped[int] = mapped_column(primary_key=True)
+    data: Mapped[dict] = mapped_column(JSONB)
+
+
+class RunDiagnostic(Base):
+    __tablename__ = 'cloud_run_diagnostics'
+
+    run_id: Mapped[str] = mapped_column(ForeignKey(Run.id, ondelete='CASCADE'), primary_key=True)
+    seq: Mapped[int] = mapped_column(primary_key=True)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    data: Mapped[dict] = mapped_column(JSONB)
+
+
 class RunnerState(Base):
     __tablename__ = 'cloud_runner_state'
 
@@ -120,7 +148,7 @@ def expire_leases(db):
     stamp = now()
     db.execute(
         update(Run).where(Run.state == 'running', Run.lease_until <= stamp).values(
-            state='interrupted', phase=None, finished_at=stamp,
+            state='interrupted', finished_at=stamp,
             error='Spojenie s runnerom sa prerušilo. V histórii môžeš pripraviť nový beh.',
         )
     )

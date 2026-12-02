@@ -9,7 +9,7 @@ from typing import Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -26,6 +26,7 @@ from .db import (
     AdapterVersion, LoginAttempt, Preparation, Project, Run, RunnerState, TeacherSession,
     connect, expire_leases, new_id, now, queue_summary,
 )
+from .progress import journal_page, progress_data, record_events
 
 PASSWORDS = PasswordHasher()
 LOGIN_WINDOW = timedelta(minutes=15)
@@ -308,7 +309,17 @@ def create_app(settings=None):
             run = db.get(Run, run_id)
             if not run:
                 raise HTTPException(404, 'Beh sa nenašiel.')
-            return {**run_data(run, detail=True), 'project': project_data(db.get(Project, run.project_id))}
+            return {**run_data(run, detail=True), 'project': project_data(db.get(Project, run.project_id)),
+                    'progress': progress_data(db, run, now())}
+
+    @app.get('/api/runs/{run_id}/journal', dependencies=[Depends(teacher)])
+    def get_journal(run_id: str, after: int = Query(default=0, ge=0, le=10_000)):
+        with sessions.begin() as db:
+            expire_leases(db)
+            run = db.get(Run, run_id)
+            if not run:
+                raise HTTPException(404, 'Beh sa nenašiel.')
+            return {**journal_page(db, run_id, after, now()), 'active': run.state in ('queued', 'running')}
 
     @app.post('/api/runner/claim', dependencies=[Depends(runner)])
     def claim(body: Claim):
@@ -351,8 +362,11 @@ def create_app(settings=None):
             require_live(run)
             state.last_seen, state.free_bytes = now(), body.free_bytes
             run.lease_until = state.last_seen + timedelta(seconds=LEASE_SECONDS)
-            run.phase = body.phase
-        return {'ok': True}
+            try:
+                cursor = record_events(db, run, body, state.last_seen)
+            except ValueError as error:
+                raise HTTPException(422, str(error)) from error
+        return {'ok': True, 'cursor': cursor}
 
     @app.post('/api/runner/runs/{run_id}/result', dependencies=[Depends(runner)])
     def result(run_id: str, body: Result, x_attempt: str = Header()):
@@ -371,7 +385,7 @@ def create_app(settings=None):
                 run.result = body.for_storage(prep.fixture)
             except ValueError as error:
                 raise HTTPException(422, str(error)) from error
-            run.state, run.outcome, run.phase = 'finished', body.outcome, None
+            run.state, run.outcome = 'finished', body.outcome
             run.finished_at, run.result_digest = now(), checksum
         return {'ok': True}
 
@@ -383,7 +397,7 @@ def create_app(settings=None):
                 return {'ok': True}
             require_live(run)
             run.state = 'interrupted' if body.code == 'interrupted' else 'infrastructure_error'
-            run.finished_at, run.phase, run.error = now(), None, WORKER_ERRORS[body.code]
+            run.finished_at, run.error = now(), WORKER_ERRORS[body.code]
         return {'ok': True}
 
     return app

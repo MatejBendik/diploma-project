@@ -18,6 +18,7 @@ from .performance.semester_config import (UnsupportedSubmission, code_digest, di
                                           load_manifest, protocol_config, snapshot)
 from .performance.semester_compose import ComposeFailure, ComposeProject, cleanup_owned, execute
 from .performance.semester_measure import generate, measure
+from .performance.semester_progress import Progress, load_phases
 from .performance.semester_report import MINIMUM, SUPPLEMENTARY, criterion, export_reports
 
 
@@ -97,7 +98,7 @@ def apply_preflight(record, result, evidence):
         set_check(record, 'local_configuration', 'failed', 'Chýba požadovaná .env.example alebo jej deklarovaná lokálna kópia.', evidence)
 
 
-def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt):
+def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt, progress=None):
     owner = 'psi-sem-' + uuid.uuid4().hex[:20]
     directory = output / 'runs' / record['key'] / f'{task}-{attempt}-{owner}'
     directory.mkdir(parents=True)
@@ -105,6 +106,7 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
     checkpoint = output / 'checkpoints' / (record['key'] + '.json')
     atomic_json(checkpoint, record)
     project = ComposeProject(api, cfg, protocol, snapshot_dir, directory, owner)
+    project.progress = progress
     started = time.monotonic()
     measurement_started = None
     result = {'task': task, 'attempt': attempt, 'started_at': utc(), 'status': 'invalid',
@@ -112,11 +114,18 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
     evidence = [str((directory / 'containers.json').relative_to(output)),
                 str((directory / 'readiness.json').relative_to(output))]
     try:
+        if progress:
+            progress.task, progress.attempt = task, attempt
+            progress.stage('configuration')
         project.prepare()
         project.start()
+        if progress:
+            progress.stage('readiness')
         project.wait_ready()
         measurement_started = time.monotonic()
         if task == 'preflight':
+            if progress:
+                progress.stage('functional')
             set_check(record, 'readiness_http', 'passed', 'Endpoint vrátil očakávaný HTTP status a deklarované obsahové podmienky.', evidence)
             result['functional'] = generate(project, [], 'validation', directory / 'validation')
             result['local_env_present'] = project.local_env_present
@@ -129,9 +138,7 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
                 result['database_readiness'] = probe
             result['status'] = 'completed' if result['functional']['status'] == 'passed' else result['functional']['status']
         else:
-            phases = ([{'name': 'warmup', 'rate': 1, 'seconds': protocol['warmup_seconds']}] +
-                      [{'name': f'load_{rate}', 'rate': rate, 'seconds': protocol['stage_seconds']} for rate in protocol['rates']]
-                      if task.startswith('stages-') else [{'name': 'soak', 'rate': 1, 'seconds': protocol['soak_seconds']}])
+            phases = load_phases(protocol, task)
             result.update(measure(project, phases, recovery=task == 'soak'))
             if result.get('recovery'):
                 r = result['recovery']
@@ -164,6 +171,8 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
             if value is not None:
                 result[key] = value
         try:
+            if progress and result['status'] == 'completed':
+                progress.stage('cleanup')
             project.finish()
             record.pop('active_run', None)
         except Exception as error:
@@ -176,10 +185,12 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
         atomic_json(directory / 'result.json', result)
         atomic_json(checkpoint, record)
         export_reports(output)
+        if progress:
+            progress.trial(result['status'], result.get('failure_stage'))
     return result
 
 
-def run_project(record, cfg, protocol, api, source, output, prepare_only):
+def run_project(record, cfg, protocol, api, source, output, prepare_only, progress=None):
     checkpoint = output / 'checkpoints' / (record['key'] + '.json')
     if record.get('active_run'):
         cleanup_owned(api, record['active_run']['owner'])
@@ -197,7 +208,8 @@ def run_project(record, cfg, protocol, api, source, output, prepare_only):
             break
         for attempt in range(len(previous) + 1, 3):
             print(f"[{record['key']}] {task}, pokus {attempt}", flush=True)
-            result = execute_task(record, cfg, protocol, api, source, output, task, attempt)
+            telemetry = {'progress': progress} if progress else {}
+            result = execute_task(record, cfg, protocol, api, source, output, task, attempt, **telemetry)
             if result['status'] != 'invalid' or record.get('active_run'):
                 break
         if result['status'] != 'completed':
@@ -228,6 +240,8 @@ def main_run(args):
         raise ValueError('--manifest is required unless --report-only is used')
     cohort, projects = load_manifest(args.manifest)
     protocol = protocol_config(args.protocol, args.quick)
+    progress = Progress.from_env(protocol, args.prepare_only)
+    progress = progress if progress.path else None
     for project in projects:
         source = Path(project['source'])
         if output.is_relative_to(source) or source.is_relative_to(output):
@@ -235,6 +249,8 @@ def main_run(args):
     metadata_path = output / 'semester_metadata.json'
     if output.exists() and any(output.iterdir()) and not metadata_path.exists():
         raise ValueError('Refusing to reuse an unrelated nonempty output directory')
+    if progress:
+        progress.stage('preflight')
     with tempfile.TemporaryDirectory(prefix='psi-semester-inputs-') as temporary:
         evaluated = []
         for project in projects:
@@ -282,7 +298,10 @@ def main_run(args):
             atomic_json(checkpoint, record)
             export_reports(output)
             if not error and not env_error and not args.validate_only:
-                run_project(record, cfg, protocol, api, staged, output, args.prepare_only)
+                run_project(record, cfg, protocol, api, staged, output, args.prepare_only, progress)
+                if progress and record['status'] in {'prepared', 'completed'}:
+                    progress.task, progress.attempt = None, None
+                    progress.stage('collecting')
         print(f'Karty a súhrn: {output / "REPORT_SEMESTER_SK.md"}', flush=True)
 
 

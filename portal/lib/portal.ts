@@ -40,7 +40,18 @@ export type Result = {
   }[];
   environment: Record<string, string | number | null>;
 };
-export type RunDetail = Run & { project: Project; result: Result | null; preparation_minutes: number | null };
+export type RunDetail = Run & {
+  project: Project; result: Result | null; preparation_minutes: number | null;
+  progress: { percent: number; task: string | null; attempt: number | null; eta: string | null;
+    phase_eta: string | null; observed_at: string };
+};
+export type JournalEntry = {
+  seq: number; at: string; phase: string; task: string | null; attempt: number | null;
+} & (
+  { kind: "stage" } | { kind: "trial"; status: string } |
+  { kind: "diagnostic"; code: string; value: number | null }
+);
+export type JournalPage = { events: JournalEntry[]; cursor: number; more: boolean; active: boolean };
 export type Adapter = {
   schema_version: 1;
   scenario_id: string;
@@ -131,9 +142,12 @@ export const number = (value: number | null | undefined) => value == null ? "—
 export const gib = (value: number | null) => value == null ? "—" : number(value / 1024 ** 3) + " GiB";
 export const profile = (value: Profile) => value === "full" ? "Plná analýza" : "Funkčné overenie";
 export const phases: Record<string, string> = {
-  source: "Overenie zdroja", preflight: "Kontrola pripravenosti", build: "Zostavenie obrazov",
-  startup: "Spustenie služieb", functional: "Funkčné kontroly", load: "Záťažové meranie",
-  soak: "Stabilita a zotavenie", collecting: "Uloženie výsledku",
+  source: "Overenie zdroja", preflight: "Príprava analyzátora", configuration: "Kontrola konfigurácie",
+  build: "Zostavenie obrazov", startup: "Spustenie služieb", readiness: "Kontrola pripravenosti",
+  functional: "Funkčné kontroly", idle: "Meranie v pokoji", generator: "Príprava generátora záťaže",
+  load: "Záťažové meranie", soak: "Meranie stability", recovery: "Zotavenie",
+  recovery_check: "Overenie po zotavení", cleanup: "Upratanie pracovného prostredia",
+  collecting: "Uloženie výsledku",
 };
 export const trialName = (task: string) => task === "preflight" ? "Funkčné kontroly"
   : task === "soak" ? "Stabilita a zotavenie" : "Záťaž " + task.replace("stages-", "");

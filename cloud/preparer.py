@@ -12,8 +12,9 @@ from sqlalchemy import delete, exists, select, text, update
 
 from ..paths import PROJECT_ROOT
 from .config import DRAFT_HOURS, MIN_FREE_BYTES, Settings
-from .db import LoginAttempt, Preparation, Run, TeacherSession, connect, now
+from .db import LoginAttempt, Preparation, Run, RunDiagnostic, TeacherSession, connect, now
 from .git_source import prepare_bundle
+from .progress import RETENTION
 
 LOG = logging.getLogger(__name__)
 
@@ -62,6 +63,7 @@ def maintenance(settings, sessions):
     with sessions.begin() as db:
         db.execute(delete(TeacherSession).where(TeacherSession.expires_at <= stamp))
         db.execute(delete(LoginAttempt).where(LoginAttempt.resets_at <= stamp))
+        db.execute(delete(RunDiagnostic).where(RunDiagnostic.received_at <= stamp - RETENTION))
         expired = db.scalars(
             select(Preparation).where(
                 Preparation.state == 'ready',

@@ -65,9 +65,15 @@ MAIS_LOCAL_API=http://127.0.0.1:8300 npm --prefix portal run dev -- --hostname 1
 
 Otvor [lokálny portál](http://127.0.0.1:3300/) a priprav vzorový projekt. Oba profily idú cez skutočný Docker a PostgreSQL. `CLOUD_RUNNER_FIXTURE_QUICK=0` použije aj pre syntetický projekt normálne trvanie meracieho protokolu.
 
+Detail behu zobrazuje stav radu, fázu, uplynutý čas a orientačný priebeh podľa krokov protokolu. Po začiatku časovaného kroku ukáže odhad konca fázy. Celkový odhad používa aspoň tri úspešne dokončené behy toho istého projektu s rovnakým profilom a protokolom. Pri predčasnom ukončení ostane v detaile posledná dosiahnutá fáza a dôvod ukončenia.
+
+Denník ukladá časovú os a overené diagnostické údaje z Docker buildu, služieb a k6. Učiteľ môže technické výňatky rozbaliť v detaile. Technické výňatky sa odstraňujú po 30 dňoch. Časová os a karty výsledkov ostávajú dostupné aj po obnove zo zálohy.
+
 ## Nasadenie na TUKE Cloud
 
 Spoločné predpoklady sú prístup cez sieť TUKE alebo VPN, SSH so správou oboch VM, DNS názov portálu a release analyzátora obsahujúci semestrálny runner, balík `cloud`, `portal`, `deploy/cloud`, príklad adaptéra a syntetický projekt. Release bude na oboch VM v `/opt/mais-analysis`. Vyplň zástupné hodnoty v konfiguráciách podľa údajov VM. [TUKE Cloud](https://cloud.tuke.sk/en/) · [SSH a životnosť VM](https://wiki.cloud.tuke.sk/en/cloud-portal/faq/)
+
+Pri aktualizácii nechaj dobehnúť rad a zastav runner. Nasaď a spusti portál s API, ktoré vytvorí nové tabuľky pre priebeh a denník, potom spusti runner z rovnakej verzie. Pri dočasnom návrate k terminálovému režimu nechaj tiež vyprázdniť rad a zastav službu `mais-runner` pred spustením `mais-analyza`.
 
 ### VM s portálom
 
@@ -97,7 +103,7 @@ Na schválené zálohovacie úložisko pripojené ako samostatný mount nastav `
 sudo systemctl start mais-backup.service
 sudo -u postgres createdb -O mais-portal mais_restore_check
 sudo -u mais-portal pg_restore --exit-on-error --no-owner --no-acl -d mais_restore_check /mnt/mais-backup/mais-DATUM.dump
-sudo -u mais-portal psql -d mais_restore_check -c 'SELECT profile, state, outcome FROM cloud_runs ORDER BY created_at;'
+sudo -u mais-portal psql -d mais_restore_check -c 'SELECT profile, state, outcome FROM cloud_runs ORDER BY created_at; SELECT count(*) FROM cloud_run_events; SELECT count(*) FROM cloud_run_diagnostics;'
 ```
 
 Pre obnovu portálu potrebuješ okrem databázy aj pôvodný `CLOUD_ADAPTER_KEY` zo schváleného úložiska tajomstiev. Pracovné Git balíky sú dočasné. Po obnove na inej VM učiteľ pripraví novú úlohu pre nedokončené behy. Skontroluj prístup a životnosť oboch VM nezávisle.
