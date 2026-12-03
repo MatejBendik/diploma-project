@@ -15,7 +15,7 @@ from ..performance.semester_report import LABELS, MINIMUM, SUPPLEMENTARY, compli
 SHA = re.compile(r'[a-f0-9]{40}(?:[a-f0-9]{24})?\Z')
 SEGMENT = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*\Z')
 Phase = Literal['source', 'preflight', 'configuration', 'build', 'startup', 'readiness', 'functional',
-                'idle', 'generator', 'load', 'soak', 'recovery', 'recovery_check', 'cleanup', 'collecting']
+                'idle', 'generator', 'load', 'soak', 'recovery', 'recovery_check', 'database_probe', 'cleanup', 'collecting']
 Stat = Annotated[float, Field(allow_inf_nan=False)]
 Task = Annotated[str, Field(pattern=r'^(preflight|stages-[1-9][0-9]?|soak)$')]
 

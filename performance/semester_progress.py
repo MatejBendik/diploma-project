@@ -47,10 +47,12 @@ class Progress:
         for task in tasks:
             stages = ['configuration', 'build', 'startup', 'readiness']
             if task == 'preflight' and automatic:
+                if readiness:
+                    stages.append('functional')
                 stages.append('idle')
                 self.timed[task, 'idle'] = protocol['idle_seconds']
                 if readiness:
-                    stages.extend(['generator', 'load', 'recovery'])
+                    stages.extend(['generator', 'load', 'recovery', 'recovery_check', 'database_probe'])
                     self.timed[task, 'load'] = load_seconds(protocol, readiness_phases(protocol))
                     self.timed[task, 'recovery'] = protocol['recovery_seconds']
             elif task == 'preflight':
@@ -65,7 +67,7 @@ class Progress:
                     self.timed[task, 'recovery'] = protocol['recovery_seconds']
             self.steps[-1:-1] = [(task, step) for step in (*stages, 'cleanup')]
         from .semester_config import digest
-        self.emit('plan', protocol=digest({'progress': 1, 'protocol': protocol}),
+        self.emit('plan', protocol=digest({'progress': 2 if automatic else 1, 'protocol': protocol}),
                   planned_seconds=sum(self.timed.values()))
 
     @classmethod

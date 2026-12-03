@@ -12,7 +12,7 @@ import time
 from sqlalchemy import case, delete, exists, select, text, update
 
 from ..paths import PROJECT_ROOT
-from .auto_prepare import startup_adapter
+from .auto_prepare import add_reviewed_contract, startup_adapter
 from .config import DRAFT_HOURS, MIN_FREE_BYTES, Settings
 from .contracts import validate_adapter
 from .db import LoginAttempt, Preparation, Run, RunDiagnostic, TeacherSession, connect, now
@@ -65,6 +65,9 @@ def handle(settings, sessions, item):
                 discovery.update(automatic=True, auto_issue=issue)
                 if adapter:
                     adapter['mode'] = 'automatic'
+                    registry = os.getenv('CLOUD_REVIEWED_CONTRACTS_FILE')
+                    if registry:
+                        add_reviewed_contract(adapter, Path(registry), item.path, commit)
                     adapter = validate_adapter(adapter, discovery, work)
             bundle.chmod(0o600)
             bundle.replace(settings.bundle(item.id))

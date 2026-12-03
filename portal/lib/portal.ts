@@ -155,7 +155,8 @@ export const phases: Record<string, string> = {
   build: "Zostavenie obrazov", startup: "Spustenie služieb", readiness: "Kontrola pripravenosti",
   functional: "Funkčné kontroly", idle: "Meranie v pokoji", generator: "Príprava generátora záťaže",
   load: "Záťažové meranie", soak: "Meranie stability", recovery: "Zotavenie",
-  recovery_check: "Overenie po zotavení", cleanup: "Upratanie pracovného prostredia",
+  recovery_check: "Overenie po zotavení", database_probe: "Skúška výpadku databázy",
+  cleanup: "Upratanie pracovného prostredia",
   collecting: "Uloženie výsledku",
 };
 export const trialName = (task: string, startup = false) => task === "preflight" ? (startup ? "Overenie štartu" : "Funkčné kontroly")

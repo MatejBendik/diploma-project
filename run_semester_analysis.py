@@ -80,8 +80,7 @@ def set_check(record, key, status, reason, evidence):
     record['criteria'][key] = criterion(status, reason, evidence)
 
 
-def apply_preflight(record, result, evidence):
-    f = result['functional']
+def apply_functional(record, f, evidence):
     for key, passed, attempted in (('login', f['login_passes'], f['login_attempts']),
                                    ('read', f['preflight_read_passes'], f['preflight_read_attempts'])):
         status = 'passed' if passed == f['accounts_expected'] else 'failed' if passed < attempted else 'not_verified'
@@ -95,6 +94,12 @@ def apply_preflight(record, result, evidence):
         set_check(record, 'automatic_data', 'passed',
                   'V nových volumes fungovalo prihlásenie a očakávané dáta bez exec, vlastného seedu alebo opravy schémy. '
                   'Overuje použiteľný čistý stav, nie interný algoritmus tvorby tabuliek.', evidence)
+
+
+def apply_preflight(record, result, evidence):
+    f = result['functional']
+    apply_functional(record, f, evidence)
+    if f['status'] == 'passed':
         if record['snapshot']['snapshot_mode'] == 'git_head':
             set_check(record, 'clean_start', 'passed', 'Funkčný štart zo sledovaných súborov HEAD iba cez dodaný Compose.', evidence)
         else:
@@ -103,6 +108,49 @@ def apply_preflight(record, result, evidence):
             set_check(record, 'local_configuration', 'passed', 'Funkčný štart s kópiou .env.example, bez zdedených aplikačných premenných a externej runtime siete.', evidence)
     if not result['local_env_present']:
         set_check(record, 'local_configuration', 'failed', 'Chýba požadovaná .env.example alebo jej deklarovaná lokálna kópia.', evidence)
+
+
+def run_automatic_checks(record, project, output):
+    progress = project.progress
+    work = project.run_dir
+    functional = 'login' in project.cfg
+    if functional:
+        if progress:
+            progress.stage('functional')
+        validation = generate(project, [], 'validation', work / 'validation')
+        apply_functional(record, validation, [str((work / 'validation/functional.json').relative_to(output))])
+    else:
+        for key in ('automatic_data', 'login', 'read'):
+            set_check(record, key, 'not_verified', 'Pre tento commit chýba overený testovací kontrakt.', [])
+    result = automatic_measurement(project)
+    status = result.get('stability')
+    if status:
+        reason = {
+            'passed': 'Počas platného merania sa pri sledovaných službách nezaznamenal pád ani OOM.',
+            'failed': 'Počas merania sa zastavila služba alebo jej došla pamäť.',
+            'not_verified': 'Meranie neposkytlo dostatočné pokrytie stavu všetkých služieb.',
+        }[status]
+        set_check(record, 'stability', status, reason, [str((work / 'stability.json').relative_to(output))])
+    if status == 'failed':
+        result['status'] = 'failed'
+    if result['status'] == 'completed' and result['phases'] and functional:
+        if progress:
+            progress.stage('recovery_check')
+        recovery = generate(project, [], 'validation', work / 'recovery')
+        reason = 'Po záťaži sa overilo prihlásenie aj obsah čítacej operácie.'
+        if recovery['status'] != 'passed':
+            reason = 'Po záťaži zlyhala kontrola prihlásenia, dát alebo meracieho nástroja.'
+        set_check(record, 'recovery', recovery['status'], reason,
+                  [str((work / 'recovery/functional.json').relative_to(output))])
+    elif not functional:
+        set_check(record, 'recovery', 'not_verified', 'Pre tento commit chýba overená funkčná kontrola po záťaži.', [])
+    if project.cfg.get('readiness', {}).get('database_service'):
+        if progress:
+            progress.stage('database_probe')
+        probe = project.database_probe(restore=True)
+        set_check(record, 'readiness_database', probe['status'], probe['reason'],
+                  [str((work / 'database-readiness.json').relative_to(output))])
+    return result
 
 
 def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt, progress=None):
@@ -145,7 +193,7 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
             result['status'] = 'completed'
             if cfg['mode'] == 'automatic':
                 measurement_started = time.monotonic()
-                result.update(automatic_measurement(project))
+                result.update(run_automatic_checks(record, project, output))
             return result
         project.wait_ready()
         measurement_started = time.monotonic()
@@ -178,7 +226,7 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
     except ComposeFailure as error:
         result.update(status='failed', reason=str(error), failure_stage=error.stage)
         log = directory / {'build': 'build.log', 'startup': 'startup.log', 'readiness': 'readiness.json'}.get(error.stage, 'compose-config.log')
-        if task == 'preflight':
+        if task == 'preflight' and error.stage != 'measurement':
             key = 'readiness_http' if error.stage == 'readiness' else 'clean_start'
             set_check(record, key, 'failed', f'{error.stage}: {error}',
                       [str((log if log.exists() else directory / 'result.json').relative_to(output))])

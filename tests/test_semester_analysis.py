@@ -124,6 +124,20 @@ class IsolationTests(unittest.TestCase):
                 result = project.database_probe()
             self.assertEqual(result['status'], 'failed')
 
+    def test_database_probe_restores_the_service_and_verifies_readiness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = ComposeProject(Mock(), load_adapter(ADAPTER), protocol_config(),
+                                     Path(tmp), Path(tmp), 'psi-sem-12345678901234567890')
+            project.args = ['docker', 'compose']
+            project.readiness = Mock(return_value={'ready': False, 'transport_ok': True, 'status': 503})
+            project.wait_ready = Mock(return_value={'ready': True, 'status': 200})
+            with patch('analysis.performance.semester_compose.execute') as command:
+                report = project.database_probe(restore=True)
+            self.assertEqual(report['status'], 'passed')
+            self.assertTrue(report['restored'])
+            self.assertEqual([call.args[0][2] for call in command.call_args_list], ['stop', 'start'])
+            project.wait_ready.assert_called_once_with(log_name='database-restored.json')
+
     def test_malformed_200_during_outage_is_not_a_successful_readiness_rejection(self):
         with tempfile.TemporaryDirectory() as tmp:
             cfg = load_adapter(ADAPTER)

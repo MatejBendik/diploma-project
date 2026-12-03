@@ -26,6 +26,22 @@ ADAPTER = ROOT / 'examples/semester/adapter.example.json'
 
 @unittest.skipUnless(CLOUD_DEPS, 'requires [cloud-portal,cloud-runner]')
 class SourceTests(unittest.TestCase):
+    def test_reviewed_contract_is_pinned_and_cannot_override_compose(self):
+        from analysis.cloud.auto_prepare import add_reviewed_contract
+
+        with TemporaryDirectory() as tmp:
+            registry = Path(tmp) / 'contracts.json'
+            path, commit = 'group/project', 'a' * 40
+            contract = {'scenario_id': 'reviewed', 'login': {'users': []}, 'read': {'path': '/course'}}
+            registry.write_text(json.dumps({path: contract | {'commit': commit, 'port': 9999}}))
+            launch = {'port': 8080, 'readiness': {'path': '/health/ready'}}
+            add_reviewed_contract(launch, registry, path, 'b' * 40)
+            self.assertNotIn('login', launch)
+            add_reviewed_contract(launch, registry, path, commit)
+            self.assertEqual(launch['scenario_id'], 'reviewed')
+            self.assertEqual(launch['read'], contract['read'])
+            self.assertEqual(launch['port'], 8080)
+
     def test_auto_compose_selects_base_and_evidence_without_credentials(self):
         from analysis.cloud.auto_prepare import startup_adapter
 

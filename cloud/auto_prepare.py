@@ -1,5 +1,6 @@
 """Discover a conservative Compose launch from submitted files without executing them."""
 from pathlib import PurePosixPath
+import json
 import re
 
 import yaml
@@ -11,6 +12,18 @@ BACKENDS = {'backend', 'api', 'server', 'app', 'mais'}
 DATABASES = {'db', 'database', 'postgres', 'postgresql', 'mysql', 'mariadb'}
 FRONTENDS = {'frontend', 'web', 'ui'}
 HTTP_CHECK = re.compile(r'https?://(?:127\.0\.0\.1|localhost):([0-9]{1,5})(/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
+
+
+def add_reviewed_contract(adapter, registry, project_path, commit):
+    """Apply operator-reviewed checks only to the exact submitted revision."""
+    data = json.loads(registry.read_bytes())
+    entry = data.get(project_path) if isinstance(data, dict) else None
+    if not isinstance(entry, dict) or entry.get('commit') != commit or not adapter.get('readiness'):
+        return
+    fields = ('scenario_id', 'login', 'read')
+    if any(field not in entry for field in fields):
+        raise ValueError('Overený testovací kontrakt nemá všetky povinné polia.')
+    adapter.update({field: entry[field] for field in fields})
 
 
 def local_path(directory, value):
@@ -86,4 +99,7 @@ def startup_adapter(discovery, read_file):
         if len(paths) == 1:
             port, path = paths.pop()
             cfg.update(port=port, readiness={'path': path, 'status': 200, 'assertions': []})
+            databases = [name for name, role in roles.items() if role == 'database']
+            if len(databases) == 1:
+                cfg['readiness']['database_service'] = databases[0]
     return cfg, None

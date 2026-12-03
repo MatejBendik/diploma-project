@@ -32,6 +32,7 @@ EVIDENCE = {
     'readiness.json': 'Odpoveď readiness endpointu',
     'functional.json': 'Súhrn funkčných kontrol',
     'database-readiness.json': 'Skúška nedostupnej databázy',
+    'stability.json': 'Záznam o stabilite služieb počas merania',
     'result.json': 'Výsledok pokusu',
     'compose-config.log': 'Vyhodnotenie Docker Compose',
     'build.log': 'Zostavenie obrazu',

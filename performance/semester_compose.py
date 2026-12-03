@@ -345,7 +345,7 @@ class ComposeProject:
                 'assertions': assertions,
                 'ready': result.returncode == 0 and status == config['status'] and all(assertions)}
 
-    def wait_ready(self):
+    def wait_ready(self, log_name='readiness.json'):
         deadline = time.monotonic() + min(self.protocol['ready_seconds'], self.remaining())
         attempts = []
         while time.monotonic() < deadline:
@@ -353,7 +353,7 @@ class ComposeProject:
             if reason:
                 raise ComposeFailure('startup', reason)
             probe = self.readiness(); attempts.append(probe)
-            atomic_json(self.run_dir / 'readiness.json', attempts)
+            atomic_json(self.run_dir / log_name, attempts)
             if probe['ready']:
                 return probe
             time.sleep(1)
@@ -379,7 +379,7 @@ class ComposeProject:
             time.sleep(1)
         raise ComposeFailure('startup', 'The Compose service health checks did not settle before the deadline.')
 
-    def database_probe(self):
+    def database_probe(self, restore=False):
         database = self.cfg['readiness'].get('database_service')
         if not database:
             return {'status': 'not_verified', 'reason': 'Bez samostatnej DB služby nemožno vykonať test jej nedostupnosti.'}
@@ -397,6 +397,15 @@ class ComposeProject:
             result = {'status': 'failed' if probes and all(p['ready'] for p in probes) else 'not_verified',
                       'reason': 'Endpoint aj bez DB hlásil pripravenosť.' if probes and all(p['ready'] for p in probes)
                       else 'Po odstavení DB chýbala interpretovateľná HTTP odpoveď pripravenosti.', 'probes': probes}
+        if restore:
+            try:
+                execute([*self.args, 'start', database], 30)
+                self.wait_ready(log_name='database-restored.json')
+                result['restored'] = True
+                if result['status'] == 'passed':
+                    result['reason'] = 'Po odstavení DB endpoint vrátil HTTP 503. Po jej spustení vrátil HTTP 200.'
+            except (ComposeFailure, TimeoutError):
+                result.update(status='failed', restored=False, reason='Po opätovnom spustení DB sa pripravenosť neobnovila.')
         atomic_json(self.run_dir / 'database-readiness.json', result)
         return result
 

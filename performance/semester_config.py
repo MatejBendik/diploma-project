@@ -96,11 +96,12 @@ def load_adapter(path):
         inside(Path('/adapter-project'), mapping['example'])
         inside(Path('/adapter-project'), mapping['target'])
     startup = cfg.get('mode') in ('startup', 'automatic')
-    if not startup or 'readiness' in cfg:
+    functional = not startup or (cfg.get('mode') == 'automatic' and ('login' in cfg or 'read' in cfg))
+    if functional or 'readiness' in cfg:
         if not isinstance(cfg.get('port'), int) or not 1 <= cfg['port'] <= 65535:
             raise ValueError('port must be an integer between 1 and 65535')
     endpoints = ('readiness',) if 'readiness' in cfg else ()
-    for name in endpoints if startup else ('readiness', 'login', 'read'):
+    for name in ('readiness', 'login', 'read') if functional else endpoints:
         section = cfg.get(name, {})
         route = section.get('path', '')
         if not isinstance(route, str) or not route.startswith('/') or route.startswith('//') or '\n' in route:
@@ -108,7 +109,13 @@ def load_adapter(path):
         status = section.get('status')
         if not isinstance(status, int) or not 200 <= status < 300:
             raise ValueError(f'{name}.status must be a successful HTTP status')
-    if startup:
+    readiness = cfg.get('readiness', {})
+    for assertion in readiness.get('assertions', []):
+        if not isinstance(assertion, dict) or 'path' not in assertion or 'equals' not in assertion:
+            raise ValueError('Readiness assertions require path and equals')
+    if readiness.get('database_service') and compose['roles'].get(readiness['database_service']) != 'database':
+        raise ValueError('readiness.database_service must identify a database role')
+    if not functional:
         return cfg
     login = cfg['login']
     if login.get('mode', 'bearer') not in ('bearer', 'cookie'):
@@ -135,11 +142,6 @@ def load_adapter(path):
         raise ValueError('read.expected_items must be a list of field/value objects')
     if not cfg.get('scenario_id') or not read.get('fixture_description'):
         raise ValueError('scenario_id and read.fixture_description are required for interpretation')
-    for assertion in cfg['readiness'].get('assertions', []):
-        if not isinstance(assertion, dict) or 'path' not in assertion or 'equals' not in assertion:
-            raise ValueError('Readiness assertions require path and equals')
-    if cfg['readiness'].get('database_service') and compose['roles'].get(cfg['readiness']['database_service']) != 'database':
-        raise ValueError('readiness.database_service must identify a database role')
     return cfg
 
 

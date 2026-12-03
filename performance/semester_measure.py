@@ -81,6 +81,8 @@ def summarize(phases, metrics_path, rows, roles, protocol):
 def generate(project, phases, mode, directory, collector=None):
     directory = Path(directory); directory.mkdir(parents=True, exist_ok=True)
     cfg = {**project.cfg, 'base_url': project.base_url}
+    if mode == 'readiness':
+        cfg = {key: cfg[key] for key in ('base_url', 'readiness')}
     atomic_json(directory / 'scenario.json', cfg)
     protocol = {**project.protocol, 'mode': mode, 'phases': phases}
     progress = getattr(project, 'progress', None)
@@ -188,6 +190,21 @@ def automatic_measurement(project):
     if any(not row['sample_count'] or row.get('cpu_percent_mean') is None or row.get('working_set_bytes_mean') is None
            for row in result['resources'] if row['phase'] == 'idle'):
         result.update(status='invalid', load_issue='Chýbajú spoľahlivé vzorky CPU alebo pamäte.')
+    problem = project.crash_reason()
+    if problem:
+        raise ComposeFailure('measurement', problem)
+    if phases:
+        samples = [row for row in collector.rows if row['role'] in roles]
+        stopped = any(row.get('running') is False or row.get('oom_killed') for row in samples)
+        coverage = result['status'] == 'completed' and all(
+            sum(row['role'] == role and row['phase'] == phase and row.get('running') is True for row in samples)
+            >= max(1, protocol[f'{phase}_seconds'] / protocol['sample_seconds'] * .8)
+            for role in roles for phase in ('idle', 'recovery')
+        )
+        status = 'failed' if stopped else 'passed' if coverage else 'not_verified'
+        result['stability'] = status
+        atomic_json(project.run_dir / 'stability.json', {'status': status, 'services': sorted(roles),
+                    'observed_samples': len(samples), 'load_phases': len(phases)})
     return result
 
 
