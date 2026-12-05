@@ -1,36 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, GitCommitHorizontal, LoaderCircle, Play, RefreshCw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { go, Loading, Notice, RunStatus } from "@/components/view-parts";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, SearchField } from "@/components/view-parts";
 import {
-  api, ApiError, date, message, profile, relativeDate, useRemote,
+  api, ApiError, date, message, relativeDate, useRemote,
   type Artifact, type ArtifactHistory, type CourseGroup, type MainCommit,
 } from "@/lib/portal";
 
-export function CourseOverview() {
-  const { data, error, retry } = useRemote<{ groups: CourseGroup[] }>("/course");
-  if (error) return <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice>;
-  if (!data) return <Loading />;
-  if (!data.groups.length) return <StudentProfile />;
-  return <>
-    <div className="page-heading"><div><h1>Cvičebné skupiny PSI</h1><p>Ročník 2026</p></div></div>
-    <section className="work-panel">
-      <div className="table-scroll"><table>
-        <thead><tr><th>Skupina</th><th><span className="sr-only">Otvoriť skupinu</span></th></tr></thead>
-        <tbody>{data.groups.map((group) => <tr key={group.id}>
-          <td><a className="text-link" href={`#/course/groups/${group.id}`}>{group.name}</a></td>
-          <td><a className="icon-link" aria-label={`Otvoriť ${group.name}`} href={`#/course/groups/${group.id}`}><ArrowRight size={16} /></a></td>
-        </tr>)}</tbody>
-      </table></div>
-    </section>
-  </>;
-}
-
 function searchText(value: string) {
   return value.toLocaleLowerCase("sk").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+}
+
+export function CourseOverview() {
+  const { data, error, retry } = useRemote<{ groups: CourseGroup[] }>("/course");
+  const [query, setQuery] = useState("");
+  if (error) return <RetryNotice error={error} retry={retry} />;
+  if (!data) return <Loading />;
+  if (!data.groups.length) return <StudentProfile />;
+  const groups = data.groups.filter(({ name }) => searchText(name).includes(searchText(query.trim())));
+  return <>
+    <PageHeading title="Cvičebné skupiny PSI" description="Akademický rok 2026/2027">
+      <SearchField className="w-full sm:w-64" aria-label="Vyhľadať skupinu" placeholder="Vyhľadať skupinu" value={query} onChange={(event) => setQuery(event.target.value)} />
+    </PageHeading>
+    <Card className="gap-0 py-0">
+      <CardHeader className="flex items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
+        <CardTitle><h2>Dostupné skupiny</h2></CardTitle>
+        <span className="text-sm text-muted-foreground tabular-nums">{groups.length} / {data.groups.length}</span>
+      </CardHeader>
+      {groups.length ? <ItemGroup className="divide-y divide-border">
+        {groups.map((group) => <div key={group.id} role="listitem">
+          <Item asChild className="min-h-14 flex-nowrap gap-3 rounded-none border-none px-4 py-2.5 hover:bg-accent/70 focus-visible:ring-inset sm:px-5">
+            <a href={`#/course/groups/${group.id}`}>
+              <ItemMedia variant="icon" className="rounded-md border-none bg-accent text-primary">
+                <CalendarDays aria-hidden="true" />
+              </ItemMedia>
+              <ItemContent className="min-w-0"><ItemTitle className="font-medium">{group.name}</ItemTitle></ItemContent>
+              <ItemActions className="ml-auto"><ArrowRight className="size-4 text-muted-foreground" aria-hidden="true" /></ItemActions>
+            </a>
+          </Item>
+        </div>)}
+      </ItemGroup> : <EmptyState icon={<Search aria-hidden="true" />} title="Žiadna zodpovedajúca skupina" description="Skús vyhľadať deň, čas alebo meno učiteľa." />}
+    </Card>
+  </>;
 }
 
 export function GroupRoster({ id }: { id: string }) {
@@ -38,38 +56,37 @@ export function GroupRoster({ id }: { id: string }) {
   const [query, setQuery] = useState("");
   const projects = data?.projects.filter(({ student_name }) => searchText(student_name).includes(searchText(query.trim())));
   return <>
-    <a className="back-link" href="#/"><ArrowLeft size={16} /> Cvičebné skupiny</a>
-    {error ? <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice> : !data ? <Loading /> : <>
-      <div className="page-heading"><div><h1>{data.name}</h1></div></div>
-      <section className="work-panel">
-        <div className="panel-head"><h2>Študenti</h2><Input aria-label="Vyhľadať študenta" placeholder="Vyhľadať študenta" value={query} onChange={(event) => setQuery(event.target.value)} className="max-w-64" /></div>
-        {projects?.length ? <div className="table-scroll"><table>
-          <thead><tr><th>Študent</th><th>Projekt</th></tr></thead>
-          <tbody>{projects.map((project) => <tr key={project.gitlab_id}>
-            <td><a className="text-link" href={`#/course/projects/${project.gitlab_id}`}>{project.student_name}</a></td>
-            <td>Artifacts</td>
-          </tr>)}</tbody>
-        </table></div> : <p className="px-5 py-5 text-muted-foreground">{query ? "Nenašiel sa žiadny študent." : "Skupina nemá dostupné projekty Artifacts."}</p>}
-      </section>
+    <BackLink href="#/">Cvičebné skupiny</BackLink>
+    {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : <>
+      <PageHeading title={data.name}>
+        <SearchField className="w-full sm:w-64" aria-label="Vyhľadať študenta" placeholder="Vyhľadať študenta" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </PageHeading>
+      <Card className="gap-0 py-0">
+        <CardHeader className="flex items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
+          <CardTitle><h2>Študenti</h2></CardTitle>
+          <span className="text-sm text-muted-foreground tabular-nums">{projects?.length ?? 0} / {data.projects.length}</span>
+        </CardHeader>
+        {projects?.length ? <Table>
+          <TableHeader className="bg-muted/55">
+            <TableRow><TableHead className="pl-4 sm:pl-5">Študent</TableHead><TableHead className="hidden sm:table-cell">Projekt</TableHead>
+              <TableHead className="w-12"><span className="sr-only">Otvoriť projekt</span></TableHead></TableRow>
+          </TableHeader>
+          <TableBody>{projects.map((project) => <TableRow key={project.gitlab_id}>
+            <TableCell className="py-2.5 pl-4 sm:pl-5"><a className="ui-link flex items-center gap-2.5 font-medium" href={`#/course/projects/${project.gitlab_id}`}>
+              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"><UserRound className="size-4" aria-hidden="true" /></span>
+              <span className="whitespace-normal">{project.student_name}</span>
+            </a></TableCell>
+            <TableCell className="hidden sm:table-cell"><Badge variant="outline"><FolderGit2 aria-hidden="true" />Artifacts</Badge></TableCell>
+            <TableCell className="pr-3 sm:pr-4"><Button asChild size="icon-sm" variant="ghost">
+              <a aria-label={`Otvoriť projekt: ${project.student_name}`} href={`#/course/projects/${project.gitlab_id}`}><ArrowUpRight /></a>
+            </Button></TableCell>
+          </TableRow>)}</TableBody>
+        </Table> : <EmptyState icon={query ? <Search aria-hidden="true" /> : <FolderGit2 aria-hidden="true" />}
+          title={query ? "Nenašiel sa žiadny študent" : "Skupina nemá dostupné projekty Artifacts"}
+          description={query ? "Skús vyhľadať priezvisko alebo časť mena." : undefined} />}
+      </Card>
     </>}
   </>;
-}
-
-function CourseHistory({ project }: { project: ArtifactHistory }) {
-  return <section className="work-panel">
-    <div className="panel-head"><h2>História analýz</h2></div>
-    {project.history_pending ? <p className="px-5 py-5 text-muted-foreground">Priradenie starších výsledkov čaká na preverenie.</p>
-      : !project.runs.length ? <p className="px-5 py-5 text-muted-foreground">Zatiaľ tu nie sú žiadne výsledky analýzy.</p>
-      : <div className="table-scroll"><table>
-        <thead><tr><th>Zaradenie</th><th>Analýza</th><th>Commit</th><th>Stav</th></tr></thead>
-        <tbody>{project.runs.map((run) => <tr key={run.id}>
-          <td><a className="text-link" href={`#/runs/${run.id}`}>{date(run.created_at)}</a></td>
-          <td>{profile(run.profile)}</td>
-          <td><code title={run.commit}>{run.commit.slice(0, 9)}</code></td>
-          <td><RunStatus run={run} /></td>
-        </tr>)}</tbody>
-      </table></div>}
-  </section>;
 }
 
 type TeacherProject = ArtifactHistory & { main: MainCommit | null; group: CourseGroup; can_clone: boolean };
@@ -101,32 +118,46 @@ export function CourseProject({ id }: { id: string }) {
     }
   }
 
-  if (error) return <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice>;
+  if (error) return <RetryNotice error={error} retry={retry} />;
   if (!data) return <Loading />;
   const commit = data.main;
   const last = data.runs.find((run) => run.state === "finished");
   return <>
-    <a className="back-link" href={`#/course/groups/${data.group.id}`}><ArrowLeft size={16} /> {data.group.name}</a>
-    <div className="page-heading"><div><h1>{data.student_name}</h1><p>Projekt Artifacts</p></div>
-      <Button asChild variant="outline"><a href={data.web_url} target="_blank" rel="noreferrer">Otvoriť v GitLabe<ExternalLink /></a></Button>
-    </div>
-    <section className="work-panel">
-      <div className="panel-head"><h2>Posledný commit na main</h2><Button variant="outline" onClick={retry} disabled={busy}><RefreshCw />Obnoviť</Button></div>
-      <div className="form-body">
+    <BackLink href={`#/course/groups/${data.group.id}`}>{data.group.name}</BackLink>
+    <PageHeading title={data.student_name} description="Projekt Artifacts">
+      <Button asChild variant="outline"><a href={data.web_url} target="_blank" rel="noreferrer">Otvoriť v GitLabe<ExternalLink aria-hidden="true" /></a></Button>
+    </PageHeading>
+    <Card className="gap-4 py-0">
+      <CardHeader className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5 sm:py-4">
+        <CardTitle className="flex items-center gap-2"><h2>Posledný commit</h2>
+          <Badge variant="secondary" className="font-mono"><GitBranch aria-hidden="true" /> main</Badge>
+        </CardTitle>
+        <Button size="sm" variant="ghost" onClick={retry} disabled={busy}><RefreshCw aria-hidden="true" />Obnoviť</Button>
+      </CardHeader>
+      <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
         {commit ? <>
-          <div className="source-strip"><GitCommitHorizontal size={17} /><strong>{commit.title}</strong>
-            <a className="text-link" href={commit.web_url} target="_blank" rel="noreferrer"><code>{commit.sha.slice(0, 9)}</code></a>
-            <time dateTime={commit.date} title={date(commit.date)}>{relativeDate(commit.date)}</time>
+          <Item variant="muted" size="sm" className="flex-nowrap items-start">
+            <ItemMedia variant="icon" className="rounded-md border-none bg-card text-primary"><GitCommitHorizontal aria-hidden="true" /></ItemMedia>
+            <ItemContent className="min-w-0">
+              <ItemTitle className="wrap-anywhere">{commit.title}</ItemTitle>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <a className="ui-link" href={commit.web_url} target="_blank" rel="noreferrer"><code className="commit-hash">{commit.sha.slice(0, 9)}</code></a>
+                <time dateTime={commit.date} title={date(commit.date)}>{relativeDate(commit.date)}</time>
+              </div>
+            </ItemContent>
+          </Item>
+          {last && <p className="text-sm text-muted-foreground">Posledný analyzovaný commit <a className="ui-link ml-1" href={`#/runs/${last.id}`}><code className="commit-hash">{last.commit.slice(0, 9)}</code></a></p>}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button onClick={() => void start(data, commit)} disabled={busy || data.history_pending}>
+              {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}{data.can_clone ? "Spustiť analýzu" : "Povoliť čítanie repozitára"}
+            </Button>
+            {!data.can_clone && <p className="text-xs text-muted-foreground">GitLab si pri prvom spustení v relácii vyžiada súhlas.</p>}
           </div>
-          {last && <p className="text-muted-foreground">Posledný analyzovaný commit <a className="text-link" href={`#/runs/${last.id}`}><code>{last.commit.slice(0, 9)}</code></a></p>}
-          <div><Button onClick={() => void start(data, commit)} disabled={busy || data.history_pending}>
-            {busy ? <LoaderCircle className="spin" /> : <Play />}Spustiť analýzu
-          </Button></div>
-        </> : <p className="text-muted-foreground">Vetva main v tomto projekte nie je dostupná.</p>}
+        </> : <Notice error={false}>Vetva main v tomto projekte nie je dostupná.</Notice>}
         {actionError && <Notice>{actionError}</Notice>}
-      </div>
-    </section>
-    <CourseHistory project={data} />
+      </CardContent>
+    </Card>
+    <RunHistory runs={data.runs} pending={data.history_pending} />
   </>;
 }
 
@@ -134,12 +165,12 @@ export function StudentProfile() {
   const { data, error, retry } = useRemote<{ project: ArtifactHistory | null; ambiguous: boolean }>("/course/me", 30_000);
   const project = data?.project;
   return <>
-    <div className="page-heading"><div><h1>{project?.student_name ?? "Môj profil"}</h1>{project && <p>Projekt Artifacts</p>}</div>
-      {project && <Button asChild variant="outline"><a href={project.web_url} target="_blank" rel="noreferrer">Otvoriť v GitLabe<ExternalLink /></a></Button>}
-    </div>
-    {error ? <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice>
-      : !data ? <Loading /> : project ? <CourseHistory project={project} />
-      : <Notice>{data.ambiguous ? "Priradenie projektu nie je jednoznačné. Obráť sa na učiteľa."
-        : "Pre tento účet sa nenašiel priradený projekt Artifacts v PSI."}</Notice>}
+    <PageHeading title={project?.student_name ?? "Môj profil"} description={project ? "Projekt Artifacts" : undefined}>
+      {project && <Button asChild variant="outline"><a href={project.web_url} target="_blank" rel="noreferrer">Otvoriť v GitLabe<ExternalLink aria-hidden="true" /></a></Button>}
+    </PageHeading>
+    {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : project ? <RunHistory runs={project.runs} pending={project.history_pending} />
+      : <Card className="py-0"><EmptyState icon={<FolderGit2 aria-hidden="true" />}
+        title={data.ambiguous ? "Nejednoznačné priradenie projektu" : "Zatiaľ bez priradeného projektu"}
+        description={data.ambiguous ? "Priradenie projektu môže overiť učiteľ." : "Pre tento účet sa nenašiel projekt Artifacts v PSI."} /></Card>}
   </>;
 }
