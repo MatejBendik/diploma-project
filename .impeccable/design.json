@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T14:41:57Z",
+  "title": "Design System — Portál MAiS",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.030 167.4)",
+          "oklch(25% 0.053 167.4)",
+          "oklch(38% 0.071 167.4)",
+          "oklch(51% 0.086 167.4)",
+          "oklch(64% 0.077 167.4)",
+          "oklch(77% 0.056 167.4)",
+          "oklch(88% 0.034 167.4)",
+          "oklch(95% 0.015 167.4)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(25% 0.000 89.9)",
+          "oklch(38% 0.000 89.9)",
+          "oklch(51% 0.000 89.9)",
+          "oklch(64% 0.000 89.9)",
+          "oklch(77% 0.000 89.9)",
+          "oklch(88% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.032 170.7)",
+          "oklch(25% 0.057 170.7)",
+          "oklch(38% 0.077 170.7)",
+          "oklch(51% 0.092 170.7)",
+          "oklch(64% 0.083 170.7)",
+          "oklch(77% 0.060 170.7)",
+          "oklch(88% 0.036 170.7)",
+          "oklch(95% 0.016 170.7)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.001 145.5)",
+          "oklch(25% 0.002 145.5)",
+          "oklch(38% 0.003 145.5)",
+          "oklch(51% 0.003 145.5)",
+          "oklch(64% 0.003 145.5)",
+          "oklch(77% 0.002 145.5)",
+          "oklch(88% 0.001 145.5)",
+          "oklch(95% 0.001 145.5)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.009 165.5)",
+          "oklch(25% 0.016 165.5)",
+          "oklch(38% 0.021 165.5)",
+          "oklch(51% 0.025 165.5)",
+          "oklch(64% 0.023 165.5)",
+          "oklch(77% 0.016 165.5)",
+          "oklch(88% 0.010 165.5)",
+          "oklch(95% 0.004 165.5)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(25% 0.000 89.9)",
+          "oklch(38% 0.000 89.9)",
+          "oklch(51% 0.000 89.9)",
+          "oklch(64% 0.000 89.9)",
+          "oklch(77% 0.000 89.9)",
+          "oklch(88% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.003 151.9)",
+          "oklch(25% 0.005 151.9)",
+          "oklch(38% 0.006 151.9)",
+          "oklch(51% 0.007 151.9)",
+          "oklch(64% 0.007 151.9)",
+          "oklch(77% 0.005 151.9)",
+          "oklch(88% 0.003 151.9)",
+          "oklch(95% 0.001 151.9)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.010 162.2)",
+          "oklch(25% 0.017 162.2)",
+          "oklch(38% 0.023 162.2)",
+          "oklch(51% 0.028 162.2)",
+          "oklch(64% 0.025 162.2)",
+          "oklch(77% 0.018 162.2)",
+          "oklch(88% 0.011 162.2)",
+          "oklch(95% 0.005 162.2)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.003 155.1)",
+          "oklch(25% 0.006 155.1)",
+          "oklch(38% 0.008 155.1)",
+          "oklch(51% 0.010 155.1)",
+          "oklch(64% 0.009 155.1)",
+          "oklch(77% 0.006 155.1)",
+          "oklch(88% 0.004 155.1)",
+          "oklch(95% 0.002 155.1)"
+        ]
+      },
+      "secondary-foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.014 165.3)",
+          "oklch(25% 0.025 165.3)",
+          "oklch(38% 0.033 165.3)",
+          "oklch(51% 0.040 165.3)",
+          "oklch(64% 0.036 165.3)",
+          "oklch(77% 0.026 165.3)",
+          "oklch(88% 0.016 165.3)",
+          "oklch(95% 0.007 165.3)"
+        ]
+      },
+      "accent": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.005 159.9)",
+          "oklch(25% 0.008 159.9)",
+          "oklch(38% 0.011 159.9)",
+          "oklch(51% 0.013 159.9)",
+          "oklch(64% 0.012 159.9)",
+          "oklch(77% 0.009 159.9)",
+          "oklch(88% 0.005 159.9)",
+          "oklch(95% 0.002 159.9)"
+        ]
+      },
+      "accent-foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.017 166.9)",
+          "oklch(25% 0.031 166.9)",
+          "oklch(38% 0.041 166.9)",
+          "oklch(51% 0.050 166.9)",
+          "oklch(64% 0.045 166.9)",
+          "oklch(77% 0.032 166.9)",
+          "oklch(88% 0.019 166.9)",
+          "oklch(95% 0.008 166.9)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.004 157.0)",
+          "oklch(25% 0.008 157.0)",
+          "oklch(38% 0.010 157.0)",
+          "oklch(51% 0.013 157.0)",
+          "oklch(64% 0.011 157.0)",
+          "oklch(77% 0.008 157.0)",
+          "oklch(88% 0.005 157.0)",
+          "oklch(95% 0.002 157.0)"
+        ]
+      },
+      "input": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.007 161.1)",
+          "oklch(25% 0.012 161.1)",
+          "oklch(38% 0.015 161.1)",
+          "oklch(51% 0.019 161.1)",
+          "oklch(64% 0.017 161.1)",
+          "oklch(77% 0.012 161.1)",
+          "oklch(88% 0.007 161.1)",
+          "oklch(95% 0.003 161.1)"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.003 151.9)",
+          "oklch(25% 0.005 151.9)",
+          "oklch(38% 0.006 151.9)",
+          "oklch(51% 0.007 151.9)",
+          "oklch(64% 0.007 151.9)",
+          "oklch(77% 0.005 151.9)",
+          "oklch(88% 0.003 151.9)",
+          "oklch(95% 0.001 151.9)"
+        ]
+      },
+      "sidebar-foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.012 161.9)",
+          "oklch(25% 0.021 161.9)",
+          "oklch(38% 0.028 161.9)",
+          "oklch(51% 0.034 161.9)",
+          "oklch(64% 0.031 161.9)",
+          "oklch(77% 0.022 161.9)",
+          "oklch(88% 0.013 161.9)",
+          "oklch(95% 0.006 161.9)"
+        ]
+      },
+      "sidebar-accent": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.006 161.1)",
+          "oklch(25% 0.011 161.1)",
+          "oklch(38% 0.015 161.1)",
+          "oklch(51% 0.018 161.1)",
+          "oklch(64% 0.016 161.1)",
+          "oklch(77% 0.012 161.1)",
+          "oklch(88% 0.007 161.1)",
+          "oklch(95% 0.003 161.1)"
+        ]
+      },
+      "sidebar-accent-foreground": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.018 162.9)",
+          "oklch(25% 0.032 162.9)",
+          "oklch(38% 0.043 162.9)",
+          "oklch(51% 0.052 162.9)",
+          "oklch(64% 0.047 162.9)",
+          "oklch(77% 0.034 162.9)",
+          "oklch(88% 0.020 162.9)",
+          "oklch(95% 0.009 162.9)"
+        ]
+      },
+      "sidebar-border": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.005 155.6)",
+          "oklch(25% 0.009 155.6)",
+          "oklch(38% 0.012 155.6)",
+          "oklch(51% 0.014 155.6)",
+          "oklch(64% 0.013 155.6)",
+          "oklch(77% 0.009 155.6)",
+          "oklch(88% 0.006 155.6)",
+          "oklch(95% 0.002 155.6)"
+        ]
+      },
+      "destructive": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.044 15.5)",
+          "oklch(25% 0.077 15.5)",
+          "oklch(38% 0.104 15.5)",
+          "oklch(51% 0.125 15.5)",
+          "oklch(64% 0.113 15.5)",
+          "oklch(77% 0.081 15.5)",
+          "oklch(88% 0.049 15.5)",
+          "oklch(95% 0.021 15.5)"
+        ]
+      },
+      "positive-surface": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.007 157.9)",
+          "oklch(25% 0.012 157.9)",
+          "oklch(38% 0.016 157.9)",
+          "oklch(51% 0.019 157.9)",
+          "oklch(64% 0.017 157.9)",
+          "oklch(77% 0.012 157.9)",
+          "oklch(88% 0.007 157.9)",
+          "oklch(95% 0.003 157.9)"
+        ]
+      },
+      "positive-ink": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.030 162.1)",
+          "oklch(25% 0.053 162.1)",
+          "oklch(38% 0.070 162.1)",
+          "oklch(51% 0.085 162.1)",
+          "oklch(64% 0.076 162.1)",
+          "oklch(77% 0.055 162.1)",
+          "oklch(88% 0.033 162.1)",
+          "oklch(95% 0.014 162.1)"
+        ]
+      },
+      "pending-surface": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.004 190.4)",
+          "oklch(25% 0.007 190.4)",
+          "oklch(38% 0.010 190.4)",
+          "oklch(51% 0.012 190.4)",
+          "oklch(64% 0.011 190.4)",
+          "oklch(77% 0.008 190.4)",
+          "oklch(88% 0.005 190.4)",
+          "oklch(95% 0.002 190.4)"
+        ]
+      },
+      "pending-ink": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.021 188.8)",
+          "oklch(25% 0.036 188.8)",
+          "oklch(38% 0.049 188.8)",
+          "oklch(51% 0.059 188.8)",
+          "oklch(64% 0.053 188.8)",
+          "oklch(77% 0.038 188.8)",
+          "oklch(88% 0.023 188.8)",
+          "oklch(95% 0.010 188.8)"
+        ]
+      },
+      "warning-surface": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.012 87.1)",
+          "oklch(25% 0.022 87.1)",
+          "oklch(38% 0.029 87.1)",
+          "oklch(51% 0.035 87.1)",
+          "oklch(64% 0.031 87.1)",
+          "oklch(77% 0.023 87.1)",
+          "oklch(88% 0.014 87.1)",
+          "oklch(95% 0.006 87.1)"
+        ]
+      },
+      "warning-ink": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.032 74.5)",
+          "oklch(25% 0.056 74.5)",
+          "oklch(38% 0.075 74.5)",
+          "oklch(51% 0.090 74.5)",
+          "oklch(64% 0.081 74.5)",
+          "oklch(77% 0.059 74.5)",
+          "oklch(88% 0.035 74.5)",
+          "oklch(95% 0.015 74.5)"
+        ]
+      },
+      "danger-surface": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.007 6.6)",
+          "oklch(25% 0.013 6.6)",
+          "oklch(38% 0.017 6.6)",
+          "oklch(51% 0.021 6.6)",
+          "oklch(64% 0.019 6.6)",
+          "oklch(77% 0.014 6.6)",
+          "oklch(88% 0.008 6.6)",
+          "oklch(95% 0.004 6.6)"
+        ]
+      },
+      "danger-ink": {
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.044 15.8)",
+          "oklch(25% 0.077 15.8)",
+          "oklch(38% 0.104 15.8)",
+          "oklch(51% 0.125 15.8)",
+          "oklch(64% 0.113 15.8)",
+          "oklch(77% 0.081 15.8)",
+          "oklch(88% 0.049 15.8)",
+          "oklch(95% 0.021 15.8)"
+        ]
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "motion": [
+      {
+        "name": "sidebar-resize",
+        "value": "200ms ease-linear",
+        "purpose": "Rozbalenie a zbalenie bočného panela"
+      },
+      {
+        "name": "row-hover",
+        "value": "100ms",
+        "purpose": "Odozva položky zoznamu pri prejdení kurzorom"
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Skrátenie animácií podľa preferencie používateľa"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Spustiť analýzu",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hlavná akcia na projekte",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Spustiť analýzu</button>",
+      "css": ".ds-btn-primary{display:inline-flex;height:36px;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;padding:8px 16px;font:500 14px/20px \"Geist Variable\",Arial,sans-serif;cursor:pointer;transition:background-color 150ms;color:var(--primary-foreground,#ffffff);background:var(--primary,#17684f)} .ds-btn-primary:hover{background:color-mix(in srgb,var(--primary,#17684f) 90%,transparent)} .ds-btn-primary:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Otvoriť v GitLabe",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Vedľajšia akcia v detaile",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\">Otvoriť v GitLabe</button>",
+      "css": ".ds-btn-outline{display:inline-flex;height:36px;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;padding:8px 16px;font:500 14px/20px \"Geist Variable\",Arial,sans-serif;cursor:pointer;transition:background-color 150ms;color:var(--foreground,#192922);background:var(--background,#f7f9f7);border-color:var(--border,#dce5df);box-shadow:0 1px 2px 0 rgb(0 0 0 / 5%)} .ds-btn-outline:hover{background:var(--accent,#e5efe9)} .ds-btn-outline:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Načítať znova",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Druhotná akcia",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Načítať znova</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;height:36px;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;padding:8px 16px;font:500 14px/20px \"Geist Variable\",Arial,sans-serif;cursor:pointer;transition:background-color 150ms;color:var(--secondary-foreground,#284438);background:var(--secondary,#e8efea)} .ds-btn-secondary:hover{background:var(--accent,#e5efe9)} .ds-btn-secondary:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Obnoviť",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ovládanie v hlavičke panela",
+      "html": "<button type=\"button\" class=\"ds-btn-ghost\">Obnoviť</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;height:36px;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;padding:8px 16px;font:500 14px/20px \"Geist Variable\",Arial,sans-serif;cursor:pointer;transition:background-color 150ms;color:var(--foreground,#192922);background:transparent} .ds-btn-ghost:hover{background:var(--accent,#e5efe9)} .ds-btn-ghost:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Potvrdiť akciu",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Výrazný variant pre deštruktívnu akciu",
+      "html": "<button type=\"button\" class=\"ds-btn-destructive\">Potvrdiť akciu</button>",
+      "css": ".ds-btn-destructive{display:inline-flex;height:36px;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;padding:8px 16px;font:500 14px/20px \"Geist Variable\",Arial,sans-serif;cursor:pointer;transition:background-color 150ms;color:var(--primary-foreground,#ffffff);background:var(--destructive,#a52e42)} .ds-btn-destructive:hover{background:color-mix(in srgb,var(--destructive,#a52e42) 90%,transparent)} .ds-btn-destructive:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Otvoriť detail",
+      "kind": "button",
+      "refersTo": "button-link",
+      "description": "Tlačidlo s vzhľadom odkazu",
+      "html": "<button type=\"button\" class=\"ds-btn-link\">Otvoriť detail</button>",
+      "css": ".ds-btn-link{display:inline-flex;height:36px;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border:1px solid transparent;border-radius:8px;padding:8px 16px;font:500 14px/20px \"Geist Variable\",Arial,sans-serif;cursor:pointer;transition:background-color 150ms;color:var(--primary,#17684f);background:transparent} .ds-btn-link:hover{text-decoration:underline;text-underline-offset:4px} .ds-btn-link:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Vyhľadávanie skupín",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Pole s ikonou lupy a viditeľným fokusom",
+      "html": "<label class=\"ds-search\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input aria-label=\"Vyhľadať skupinu\" placeholder=\"Vyhľadať skupinu\" type=\"search\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border:1px solid var(--input,#cbd9d1);border-radius:8px;background:var(--card,#ffffff);color:var(--muted-foreground,#51645a)} .ds-search input{border:0;outline:0;min-width:0;background:transparent;color:var(--foreground,#192922);font:500 14px/20px \"Geist Variable\",Arial,sans-serif} .ds-search input::placeholder{color:var(--muted-foreground,#51645a)} .ds-search:focus-within{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Aktívna položka navigácie",
+      "kind": "nav",
+      "refersTo": "sidebar-item-active",
+      "description": "Zvolená stránka v bočnom paneli",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#/\" aria-current=\"page\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m22 10-10-5-10 5 10 5 10-5v6M6 12v5c3 3 9 3 12 0v-5\"/></svg>Cvičebné skupiny</a></nav>",
+      "css": ".ds-nav{background:var(--sidebar,#edf2ee);padding:8px} .ds-nav-item{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;text-decoration:none;background:var(--sidebar-accent,#dceae2);color:var(--sidebar-accent-foreground,#173c2c);font:500 14px/20px \"Geist Variable\",Arial,sans-serif} .ds-nav-item:focus-visible{outline:2px solid var(--ring,#2e866d);outline-offset:2px}"
+    },
+    {
+      "name": "Stav výsledku",
+      "kind": "chip",
+      "refersTo": "status-badge-positive",
+      "description": "Úspešný výsledok pomenovaný textom aj farbou",
+      "html": "<span class=\"ds-status\">Zmeraná</span>",
+      "css": ".ds-status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--positive-surface,#e4f2e9);color:var(--positive-ink,#1c6346);padding:2px 8px;font:500 12px/16px \"Geist Variable\",Arial,sans-serif} .ds-status::before{content:\"\";width:6px;height:6px;border-radius:50%;background:currentColor}"
+    },
+    {
+      "name": "Panel histórie",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Ohraničená plocha s vlastnou hlavičkou",
+      "html": "<section class=\"ds-panel\"><h3>História analýz</h3><p>Zatiaľ bez výsledkov</p></section>",
+      "css": ".ds-panel{border:1px solid var(--border,#dce5df);border-radius:14px;background:var(--card,#ffffff);color:var(--foreground,#192922);font:400 14px/20px \"Geist Variable\",Arial,sans-serif} .ds-panel h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--border,#dce5df);font-size:16px;font-weight:600} .ds-panel p{margin:0;padding:16px 20px;color:var(--muted-foreground,#51645a)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Prehľad učiteľa",
+    "overview": "Svetlé rozhranie portálu MAiS je pracovná plocha v režime Operate. Učiteľ začína v cvičebných skupinách PSI, vyberie študenta a pokračuje k projektu a výsledkom. Poradie obsahu sleduje tento postup.\n\nZáklad tvoria známe komponenty shadcn/ui New York s Radix UI a ikonami Lucide. Rozhranie používa slovenské označenia vrátane názvu „Dynamická analýza“ pri značke MAiS.",
+    "keyCharacteristics": [
+      "Biele panely, svetlá šalviová navigácia a tmavý zelený text.",
+      "Jedna hlavná akcia pri projekte, súvislé zoznamy a prehľadné tabuľky.",
+      "Kompaktné stavové odznaky s bodkou a textom."
+    ],
+    "rules": [],
+    "dos": [
+      "**Do** používaj existujúce varianty shadcn/ui a významové tokeny z `portal/app/globals.css`.",
+      "**Do** zobraz slovné označenie stavu, viditeľné zameranie a prístupný názov ikonovej akcie.",
+      "**Do** zachovaj čitateľnosť mien, stavov a hlavnej akcie na úzkej obrazovke."
+    ],
+    "donts": []
+  }
+}
