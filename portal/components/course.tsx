@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { go, Loading, Notice, RunStatus } from "@/components/view-parts";
 import {
-  api, ApiError, date, message, profile, useRemote,
+  api, ApiError, date, message, profile, relativeDate, useRemote,
   type Artifact, type ArtifactHistory, type CourseGroup, type MainCommit,
 } from "@/lib/portal";
 
@@ -116,7 +116,7 @@ export function CourseProject({ id }: { id: string }) {
         {commit ? <>
           <div className="source-strip"><GitCommitHorizontal size={17} /><strong>{commit.title}</strong>
             <a className="text-link" href={commit.web_url} target="_blank" rel="noreferrer"><code>{commit.sha.slice(0, 9)}</code></a>
-            <span>{date(commit.date)}</span>
+            <time dateTime={commit.date} title={date(commit.date)}>{relativeDate(commit.date)}</time>
           </div>
           {last && <p className="text-muted-foreground">Posledný analyzovaný commit <a className="text-link" href={`#/runs/${last.id}`}><code>{last.commit.slice(0, 9)}</code></a></p>}
           <div><Button onClick={() => void start(data, commit)} disabled={busy || data.history_pending}>

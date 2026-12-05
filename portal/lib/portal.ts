@@ -148,8 +148,25 @@ export function message(error: unknown) {
 
 const dates = new Intl.DateTimeFormat("sk-SK", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" });
 const decimals = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 1 });
+const relativeDates = new Intl.RelativeTimeFormat("sk-SK", { numeric: "always" });
+const relativeUnits: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 24 * 60 * 60],
+  ["month", 30 * 24 * 60 * 60],
+  ["day", 24 * 60 * 60],
+  ["hour", 60 * 60],
+  ["minute", 60],
+];
 
 export const date = (value: string | null) => value ? dates.format(new Date(value)) : "—";
+
+export function relativeDate(value: string, now = Date.now()) {
+  const seconds = (Date.parse(value) - now) / 1000;
+  if (!Number.isFinite(seconds)) return "—";
+  if (Math.abs(seconds) < 5) return "práve teraz";
+  const [unit, size] = relativeUnits.find(([, size]) => Math.abs(seconds) >= size) ?? ["second", 1];
+  return relativeDates.format(Math.trunc(seconds / size), unit);
+}
+
 export const number = (value: number | null | undefined) => value == null ? "—" : decimals.format(value);
 export const gib = (value: number | null) => value == null ? "—" : number(value / 1024 ** 3) + " GiB";
 export const profile = (value: Profile) => ({
