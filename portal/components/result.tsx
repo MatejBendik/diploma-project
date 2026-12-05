@@ -5,14 +5,21 @@ import { RunJournal, RunProgress, runPollInterval } from "@/components/run-progr
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackLink, Loading, MetricStrip, Notice, PageHeading, RetryNotice, RunStatus, StatusBadge } from "@/components/view-parts";
-import { date, number, phaseName, phases, profile, trialName, useRemote, type Result, type RunDetail } from "@/lib/portal";
+import { date, number, phaseName, phases, profile, trialName, useRemote, type Criterion, type Result, type RunDetail } from "@/lib/portal";
+
+function CheckStatus({ check }: { check: Criterion }) {
+  const tone = check.status === "passed" ? "good" : check.status === "failed" ? "bad" : check.status === "invalid" ? "warn" : "neutral";
+  return <StatusBadge tone={tone}>{check.status_label}</StatusBadge>;
+}
 
 function Checks({ result }: { result: Result }) {
   const compliance = result.compliance;
   const checkOrder = ["clean_start", "local_configuration", "automatic_data", "readiness_http",
     "readiness_database", "login", "read", "stability", "recovery"];
+  const checks = checkOrder.filter((key) => result.criteria[key]).map((key) => ({ key, ...result.criteria[key] }));
   return <Card className="gap-0 py-0">
     <CardHeader className="border-b px-4 py-4 sm:px-5"><CardTitle><h2>Kritériá a dôkazy</h2></CardTitle></CardHeader>
     {compliance.confirmed_percent !== null && <div className="grid gap-x-5 gap-y-2 border-b bg-muted/40 px-4 py-3 text-xs text-muted-foreground sm:grid-cols-3 sm:px-5 [&_strong]:mr-1.5 [&_strong]:text-sm [&_strong]:font-semibold [&_strong]:text-foreground">
@@ -20,16 +27,24 @@ function Checks({ result }: { result: Result }) {
       <div><strong>{number(compliance.verification_percent)} %</strong><span>Pokrytie overením</span></div>
       <div><strong>{number(compliance.confirmed_percent)}–{number(compliance.possible_percent)} %</strong><span>Rozsah po dooverení</span></div>
     </div>}
-    <div className="[&_td]:whitespace-normal"><Table>
-      <TableHeader className="bg-muted/55"><TableRow><TableHead>Kritérium</TableHead><TableHead>Výsledok</TableHead><TableHead>Zdôvodnenie</TableHead></TableRow></TableHeader>
-      <TableBody>{checkOrder.filter((key) => result.criteria[key]).map((key) => {
-        const check = result.criteria[key];
-        const tone = check.status === "passed" ? "good" : check.status === "failed" ? "bad" : check.status === "invalid" ? "warn" : "neutral";
-        return <TableRow key={key}><TableCell className="min-w-36 py-3 pl-4 sm:pl-5"><strong className="font-medium">{check.label}</strong></TableCell>
-          <TableCell><StatusBadge tone={tone}>{check.status_label}</StatusBadge></TableCell>
-          <TableCell className="min-w-52 pr-4 text-sm sm:pr-5">{check.reason}{check.evidence.length > 0 && <small className="mt-1 block text-xs text-muted-foreground">{check.evidence.join(" · ")}</small>}</TableCell>
-        </TableRow>;
-      })}</TableBody>
+    <ItemGroup className="divide-y divide-border md:hidden">
+      {checks.map((check) => <Item key={check.key} role="listitem" className="rounded-none border-none px-4 py-3">
+        <ItemContent className="min-w-0 gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <ItemTitle className="font-medium">{check.label}</ItemTitle><CheckStatus check={check} />
+          </div>
+          <ItemDescription className="line-clamp-none text-sm text-pretty">{check.reason}</ItemDescription>
+          {check.evidence.length > 0 && <small className="text-xs text-muted-foreground">{check.evidence.join(" · ")}</small>}
+        </ItemContent>
+      </Item>)}
+    </ItemGroup>
+    <div className="hidden md:block [&_td]:whitespace-normal"><Table>
+      <TableHeader className="bg-muted/55"><TableRow><TableHead className="pl-5">Kritérium</TableHead><TableHead>Výsledok</TableHead><TableHead>Zdôvodnenie</TableHead></TableRow></TableHeader>
+      <TableBody>{checks.map((check) => <TableRow key={check.key}>
+        <TableCell className="min-w-36 py-3 pl-5"><strong className="font-medium">{check.label}</strong></TableCell>
+        <TableCell><CheckStatus check={check} /></TableCell>
+        <TableCell className="min-w-52 pr-5 text-sm">{check.reason}{check.evidence.length > 0 && <small className="mt-1 block text-xs text-muted-foreground">{check.evidence.join(" · ")}</small>}</TableCell>
+      </TableRow>)}</TableBody>
     </Table></div>
   </Card>;
 }
@@ -93,7 +108,7 @@ function Metrics({ result, startup, automatic }: { result: Result; startup: bool
       {trial.failure_stage && <p className="px-5">Fáza zlyhania <strong>{phases[trial.failure_stage] ?? trial.failure_stage}</strong></p>}
       {trial.load_target && <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 text-xs text-muted-foreground sm:px-5 [&_strong]:ml-1 [&_strong]:text-foreground">Záťaž na <code>GET {trial.load_target}</code></p>}
       {trial.load_issue && <p className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 text-xs text-muted-foreground sm:px-5 [&_strong]:ml-1 [&_strong]:text-foreground">{trial.load_issue}</p>}
-      {trial.phases.length > 0 && <div className="border-t [&_th:first-child]:pl-4 [&_td:first-child]:pl-4 [&_th:last-child]:pr-4 [&_td:last-child]:pr-4 sm:[&_th:first-child]:pl-5 sm:[&_td:first-child]:pl-5"><Table>
+      {trial.phases.length > 0 && <div className="border-t [&_th:first-child]:pl-4 [&_td:first-child]:pl-4 [&_th:last-child]:pr-4 [&_td:last-child]:pr-4 sm:[&_th:first-child]:pl-5 sm:[&_td:first-child]:pl-5"><Table scrollLabel="Záťaž a odozva">
         <TableCaption className="caption-top border-b px-4 py-2 text-left font-medium text-foreground sm:px-5">Záťaž a odozva</TableCaption>
         <TableHeader className="bg-muted/55"><TableRow><TableHead>Fáza</TableHead><TableHead>Platnosť</TableHead><TableHead>Trvanie (s)</TableHead><TableHead>Plánované pož./s</TableHead><TableHead>Vykonané pož./s</TableHead>
           <TableHead>Úspechy/s</TableHead><TableHead>Požiadavky</TableHead><TableHead>Úspechy</TableHead><TableHead>Chybovosť</TableHead><TableHead>p50 (ms)</TableHead><TableHead>p95 (ms)</TableHead></TableRow></TableHeader>
@@ -108,7 +123,7 @@ function Metrics({ result, startup, automatic }: { result: Result; startup: bool
         {trial.phases.filter((phase) => phase.quality_reasons?.length).map((phase) =>
           <li key={phase.phase}>{phaseName(phase.phase)} · {phase.quality_reasons?.map(qualityReason).join(", ")}</li>)}
       </ul>}
-      {trial.phases.length > 0 && <div className="border-t [&_th:first-child]:pl-4 [&_td:first-child]:pl-4 [&_th:last-child]:pr-4 [&_td:last-child]:pr-4 sm:[&_th:first-child]:pl-5 sm:[&_td:first-child]:pl-5"><Table>
+      {trial.phases.length > 0 && <div className="border-t [&_th:first-child]:pl-4 [&_td:first-child]:pl-4 [&_th:last-child]:pr-4 [&_td:last-child]:pr-4 sm:[&_th:first-child]:pl-5 sm:[&_td:first-child]:pl-5"><Table scrollLabel="Chyby a HTTP prenos">
         <TableCaption className="caption-top border-b px-4 py-2 text-left font-medium text-foreground sm:px-5">Chyby a HTTP prenos</TableCaption>
         <TableHeader className="bg-muted/55"><TableRow><TableHead>Fáza</TableHead><TableHead>Celkom</TableHead><TableHead>HTTP 429</TableHead><TableHead>HTTP 5xx</TableHead><TableHead>Obsahové chyby</TableHead><TableHead>Iné HTTP chyby</TableHead>
           <TableHead>Timeouty</TableHead><TableHead>Nespustené iterácie</TableHead><TableHead>Prijaté (KiB)</TableHead><TableHead>Odoslané (KiB)</TableHead></TableRow></TableHeader>
@@ -119,7 +134,7 @@ function Metrics({ result, startup, automatic }: { result: Result; startup: bool
           <TableCell>{kib(item.http_received_bytes)}</TableCell><TableCell>{kib(item.http_sent_bytes)}</TableCell>
         </TableRow>)}</TableBody>
       </Table></div>}
-      {trial.resources.length > 0 && <div className="border-t [&_th:first-child]:pl-4 [&_td:first-child]:pl-4 [&_th:last-child]:pr-4 [&_td:last-child]:pr-4 sm:[&_th:first-child]:pl-5 sm:[&_td:first-child]:pl-5"><Table>
+      {trial.resources.length > 0 && <div className="border-t [&_th:first-child]:pl-4 [&_td:first-child]:pl-4 [&_th:last-child]:pr-4 [&_td:last-child]:pr-4 sm:[&_th:first-child]:pl-5 sm:[&_td:first-child]:pl-5"><Table scrollLabel="CPU, pamäť a sieť podľa služby">
         <TableCaption className="caption-top border-b px-4 py-2 text-left font-medium text-foreground sm:px-5">CPU, pamäť a sieť podľa služby</TableCaption>
         <TableHeader className="bg-muted/55"><TableRow><TableHead>Fáza</TableHead><TableHead>Rola</TableHead><TableHead>Priemerné CPU (%)</TableHead><TableHead>Maximum CPU (%)</TableHead><TableHead>CPU čas (s)</TableHead>
           <TableHead>Priemerná pamäť (MiB)</TableHead><TableHead>Maximum pamäte (MiB)</TableHead><TableHead>Prijaté (KiB)</TableHead><TableHead>Odoslané (KiB)</TableHead>
