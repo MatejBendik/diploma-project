@@ -79,6 +79,32 @@ Detail behu zobrazuje stav radu, fázu, uplynutý čas a orientačný priebeh po
 
 Denník ukladá časovú os a overené diagnostické údaje z Docker buildu, služieb a k6. Učiteľ môže technické výňatky rozbaliť v detaile. Technické výňatky sa odstraňujú po 30 dňoch. Časová os a karty výsledkov ostávajú dostupné aj po obnove zo zálohy.
 
+## KPI FEI TUKE SSO a ročník PSI
+
+Portál v režime SSO zobrazuje cvičebné skupiny z `psi-labs/2026`. Reporter, Developer, Maintainer a Owner na úrovni cvičebnej skupiny môžu prezerať jej projekty a spúšťať analýzy. Študentský profil sa priradí podľa jediného aktívneho priameho člena s rolou Maintainer na projekte `Artifacts`. Študent má prístup k vlastným hotovým kartám a metrikám. Učiteľ má aj denník a priebeh. Po odobratí členstva sa prístup zmení pri ďalšom overení v GitLabe.
+
+1. Na školskom GitLabe otvor **Avatar → Edit profile → Access → Applications → Add new application**. Použi názov `MAiS dynamická analýza – lokálne`, zapni **Confidential** a vyber `read_api` a `read_repository`. Zaregistruj presný callback `http://localhost:3000/api/auth/gitlab/callback`. Owner môže aplikáciu vytvoriť aj cez nastavenia skupiny. [GitLab OAuth aplikácie](https://docs.gitlab.com/integration/oauth_provider/)
+2. Priprav súkromný env súbor mimo Gitu s právami `0600`. Pridaj premenné nižšie k databáze, úložisku, `CLOUD_ADAPTER_KEY` a `CLOUD_RUNNER_TOKEN` z lokálneho nastavenia. Súbor načítaj v prostredí FastAPI aj služby prípravy. V režime SSO sa na klonovanie používa krátkodobý prístup účtu, ktorý spustil beh.
+
+| Premenná | Lokálna hodnota |
+| --- | --- |
+| `CLOUD_ORIGIN` | `http://localhost:3000` |
+| `CLOUD_LOCAL_LOOPBACK`, `CLOUD_FIXTURE_ONLY` | `1`, `0` |
+| `CLOUD_GIT_HOST`, `CLOUD_GIT_GROUP` | `git.kpi.fei.tuke.sk`, `psi-labs/2026` |
+| `CLOUD_GITLAB_CLIENT_ID`, `CLOUD_GITLAB_CLIENT_SECRET` | Application ID a Secret z tej istej registrácie |
+| `CLOUD_GITLAB_TOKEN_KEY` | Samostatný Fernet kľúč pre zašifrované OAuth relácie |
+
+Vygeneruj `CLOUD_GITLAB_TOKEN_KEY` pomocou tohto príkazu a ulož výstup do súkromného env súboru.
+
+```bash
+.venv/bin/python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'
+```
+
+3. Načítaj env, vykonaj migráciu a spusti portál a službu prípravy podľa lokálneho postupu vyššie. K príkazu pre Uvicorn pridaj `--no-access-log`, aby sa OAuth autorizačný kód z callbacku nezapisoval do prístupového logu. Portál otváraj cez [localhost:3000](http://localhost:3000/), aby `origin` aj callback zodpovedali registrácii.
+4. Prihlás sa cez **KPI FEI TUKE SSO**. Otvor cvičebnú skupinu a projekt `Artifacts`. Portál načíta aktuálny commit na `main`. Pri prvom spustení v relácii povoľ čítanie repozitára v GitLabe a po návrate potvrď beh. Pri zmene `main` portál načíta nový commit na potvrdenie. Po príprave zdroja môže beh pokračovať aj po odhlásení.
+
+GitLab ID sa k staršej histórii pripne po overení cesty aj commitu. Ak portál zobrazí stav preverenia, správca má porovnať uložený projekt s aktuálnym projektom GitLabu pred pripojením histórie. Pri cloudovom nasadení zaregistruj samostatnú OAuth aplikáciu s presnou HTTPS adresou portálu a vynechaj callback z prístupových logov proxy aj API.
+
 ## Nasadenie na TUKE Cloud
 
 Spoločné predpoklady sú prístup cez sieť TUKE alebo VPN, SSH so správou oboch VM, DNS názov portálu a release analyzátora obsahujúci semestrálny runner, balík `cloud`, `portal`, `deploy/cloud`, príklad adaptéra a syntetický projekt. Release bude na oboch VM v `/opt/mais-analysis`. Vyplň zástupné hodnoty v konfiguráciách podľa údajov VM. [TUKE Cloud](https://cloud.tuke.sk/en/) · [SSH a životnosť VM](https://wiki.cloud.tuke.sk/en/cloud-portal/faq/)
