@@ -1,4 +1,4 @@
-"""Durable preparation worker. Only this service reads the GitLab credential."""
+"""Prepare immutable repository bundles for the analysis runner."""
 from datetime import timedelta
 from functools import partial
 import logging
@@ -15,9 +15,12 @@ from ..paths import PROJECT_ROOT
 from .auto_prepare import add_reviewed_contract, startup_adapter
 from .config import DRAFT_HOURS, MIN_FREE_BYTES, Settings
 from .contracts import validate_adapter
-from .db import LoginAttempt, Preparation, Run, RunDiagnostic, TeacherSession, connect, now
+from .db import (GitLabPreparation, GitLabProject, GitLabSession, LoginAttempt, OAuthRequest,
+                 Preparation, Project, Run, RunDiagnostic, TeacherSession, connect, now)
+from .gitlab import Course, GitLab, GitLabError
 from .git_source import prepare_bundle, read_submission_file
 from .jobs import enqueue_run, lock_project
+from .oauth import OAuthSessions
 from .progress import RETENTION
 
 LOG = logging.getLogger(__name__)
@@ -49,11 +52,32 @@ def git_credentials(settings, url):
     return {'username': os.environ['CLOUD_GIT_USER'], 'secret': token_path.read_text().strip()}
 
 
+def delegated_source(settings, sessions, item):
+    with sessions() as db:
+        admission = db.get(GitLabPreparation, item.id)
+        session = db.get(GitLabSession, admission.session_digest) if admission else None
+    if not session or not item.commit:
+        raise ValueError('Relácia učiteľa už nie je dostupná. Spusť analýzu po prihlásení znova.')
+    with GitLab(settings) as gitlab:
+        grant = OAuthSessions(settings, sessions).grant(gitlab, session)
+        course = Course(gitlab, grant['access_token'], session.user_id)
+        artifact = course.project(admission.gitlab_id)
+        if (not artifact or artifact.url != item.url or 'read_repository' not in grant['scopes']
+                or not course.teaches(course.group(artifact.section))):
+            raise ValueError('Prístup k projektu Artifacts sa zmenil. Obnov prehľad a spusti analýzu znova.')
+    return admission, {'username': 'oauth2', 'secret': grant['access_token'], 'expected_commit': item.commit}
+
+
 def handle(settings, sessions, item):
+    admission = None
     try:
         if shutil.disk_usage(settings.storage).free < MIN_FREE_BYTES:
             raise ValueError('Portál má málo voľného miesta na prípravu zdroja.')
-        credentials = {} if item.fixture else git_credentials(settings, item.url)
+        credentials = {}
+        if settings.oauth:
+            admission, credentials = delegated_source(settings, sessions, item)
+        elif not item.fixture:
+            credentials = git_credentials(settings, item.url)
         with TemporaryDirectory(prefix='prep-', dir=settings.storage) as temporary:
             work = Path(temporary)
             fixture = PROJECT_ROOT / 'tests/fixtures/semester' if item.fixture else None
@@ -76,13 +100,19 @@ def handle(settings, sessions, item):
                 saved.commit, saved.discovery, saved.ready_at = commit, discovery, now()
                 saved.state = 'ready'
                 if adapter:
-                    enqueue_run(db, settings, saved, lock_project(db, saved), adapter, 'automatic')
+                    if admission:
+                        binding = db.get(GitLabProject, admission.gitlab_id)
+                        project = db.get(Project, binding.project_id)
+                    else:
+                        project = lock_project(db, saved)
+                    enqueue_run(db, settings, saved, project, adapter, 'automatic')
         return
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        error = 'GitLab projekt sa nepodarilo načítať. Skontroluj odkaz a prístup skupinového tokenu.'
+        error = ('Pripnutý zdroj z vetvy main sa nepodarilo načítať. Skontroluj prístup k projektu a obnov detail.'
+                 if settings.oauth else 'GitLab projekt sa nepodarilo načítať. Skontroluj odkaz a prístup skupinového tokenu.')
     except (OSError, KeyError, UnicodeError):
         error = 'Služba prípravy nemá k dispozícii potrebnú konfiguráciu alebo úložisko.'
-    except ValueError as problem:
+    except (ValueError, GitLabError) as problem:
         error = str(problem)
     with sessions.begin() as db:
         saved = db.get(Preparation, item.id)
@@ -93,6 +123,8 @@ def maintenance(settings, sessions):
     stamp = now()
     with sessions.begin() as db:
         db.execute(delete(TeacherSession).where(TeacherSession.expires_at <= stamp))
+        db.execute(delete(GitLabSession).where(GitLabSession.expires_at <= stamp))
+        db.execute(delete(OAuthRequest).where(OAuthRequest.expires_at <= stamp))
         db.execute(delete(LoginAttempt).where(LoginAttempt.resets_at <= stamp))
         db.execute(delete(RunDiagnostic).where(RunDiagnostic.received_at <= stamp - RETENTION))
         expired = db.scalars(

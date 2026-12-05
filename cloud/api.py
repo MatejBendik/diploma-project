@@ -12,7 +12,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, desc, func, select, text
 from sqlalchemy.orm import defer
@@ -20,15 +20,18 @@ from sqlalchemy.orm import defer
 from ..paths import PROJECT_ROOT
 from .config import BUNDLE_LIMIT, DRAFT_HOURS, LEASE_SECONDS, MIN_FREE_BYTES, Settings
 from .contracts import (
-    Claim, Heartbeat, Result, WorkerFailure, adapter_for_form, decode_adapter,
+    SHA, Claim, Heartbeat, Result, WorkerFailure, adapter_for_form, decode_adapter,
     project_url, validate_adapter,
 )
 from .db import (
-    AdapterVersion, LoginAttempt, Preparation, Project, Run, RunnerState, TeacherSession,
+    AdapterVersion, GitLabPreparation, GitLabProject, LoginAttempt, Preparation, Project, Run, RunnerState, TeacherSession,
     connect, expire_leases, new_id, now, queue_summary,
 )
 from .progress import journal_page, progress_data, record_events
 from .jobs import enqueue_run, lock_project
+from .course_portal import bind_project, project_access, require_teacher, start_analysis
+from .gitlab import Course, GitLab, GitLabError
+from .oauth import OAuthSessions
 
 PASSWORDS = PasswordHasher()
 LOGIN_WINDOW = timedelta(minutes=15)
@@ -58,6 +61,10 @@ class Start(BaseModel):
     adapter: dict
     reuse_accounts_from: str | None = Field(default=None, max_length=32)
     preparation_minutes: float | None = Field(default=None, ge=0, le=1440, allow_inf_nan=False)
+
+
+class StartMain(BaseModel):
+    sha: str = Field(pattern=SHA.pattern.replace(r'\Z', '$'))
 
 
 def digest(value):
@@ -90,11 +97,16 @@ def create_app(settings=None):
     _, sessions = connect(settings)
     secure = settings.origin.startswith('https://')
     cookie = '__Host-mais_session' if secure else ('mais_local_session' if settings.local_loopback else 'mais_fixture_session')
+    oauth = OAuthSessions(settings, sessions) if settings.oauth else None
     app = FastAPI(title='MAiS dynamická analýza', docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request, _error):
         return JSONResponse({'detail': 'Požiadavka nemá očakávaný formát.'}, status_code=422)
+
+    @app.exception_handler(GitLabError)
+    def gitlab_error(_request, error):
+        return JSONResponse({'detail': str(error)}, status_code=error.status)
 
     @app.middleware('http')
     async def private_responses(request, call_next):
@@ -111,6 +123,8 @@ def create_app(settings=None):
             raise HTTPException(403, 'Požiadavka musí pochádzať z portálu.')
 
     def teacher(request: Request):
+        if oauth:
+            raise HTTPException(404, 'Použi prihlásenie cez KPI FEI TUKE SSO.')
         key = request.cookies.get(cookie)
         if key and len(key) < 100:
             with sessions() as db:
@@ -121,6 +135,42 @@ def create_app(settings=None):
 
     def teacher_write(_origin=Depends(require_origin), session=Depends(teacher)):
         return session
+
+    def sso_session(request):
+        if not oauth:
+            raise HTTPException(404, 'GitLab SSO nie je zapnuté.')
+        return oauth.session(request.cookies.get(oauth.cookie))
+
+    def course_user(request: Request):
+        account = sso_session(request)
+        with GitLab(settings) as gitlab:
+            grant = oauth.grant(gitlab, account)
+            course = Course(gitlab, grant['access_token'], account.user_id)
+            yield course, account, grant
+
+    def browser_access(request: Request):
+        if oauth:
+            yield from course_user(request)
+        else:
+            teacher(request)
+            yield None
+
+    def bound_id(db, project_id):
+        gitlab_id = db.scalar(select(GitLabProject.gitlab_id).where(GitLabProject.project_id == project_id))
+        if gitlab_id is None:
+            raise HTTPException(404, 'Projekt sa nenašiel.')
+        return gitlab_id
+
+    def course_history(course, artifact, role):
+        project_id = bind_project(sessions, course, artifact)
+        with sessions.begin() as db:
+            query = select(Run).options(defer(Run.result), defer(Run.result_digest)).where(Run.project_id == project_id)
+            if role == 'student':
+                query = query.where(Run.state == 'finished', Run.result.is_not(None))
+            else:
+                expire_leases(db)
+            runs = [run_data(row) for row in db.scalars(query.order_by(desc(Run.created_at), desc(Run.id)))]
+        return {**artifact.data(), 'runs': runs, 'history_pending': project_id is None}
 
     def runner(authorization: str = Header(default='')):
         scheme, _, token = authorization.partition(' ')
@@ -146,6 +196,8 @@ def create_app(settings=None):
 
     @app.post('/api/login', dependencies=[Depends(require_origin)])
     def login(body: Login, request: Request, response: Response):
+        if oauth:
+            raise HTTPException(404, 'Použi prihlásenie cez KPI FEI TUKE SSO.')
         stamp = now()
         client = digest(request.client.host if request.client else 'unknown')
         key = secrets.token_urlsafe(32)
@@ -181,16 +233,101 @@ def create_app(settings=None):
         )
         return {'fixture_only': settings.fixture_only}
 
-    @app.post('/api/logout')
-    def logout(response: Response, session=Depends(teacher_write)):
+    @app.get('/api/auth/config')
+    def auth_config():
+        return {'gitlab': bool(oauth)}
+
+    @app.get('/api/auth/gitlab/start')
+    def oauth_start():
+        if not oauth:
+            raise HTTPException(404, 'GitLab SSO nie je zapnuté.')
+        response = RedirectResponse('/', status_code=303)
+        response.headers['Location'] = oauth.begin(response)
+        return response
+
+    @app.get('/api/auth/gitlab/callback')
+    def oauth_callback(request: Request, state: str = '', code: str = '', error: str = ''):
+        if not oauth:
+            raise HTTPException(404, 'GitLab SSO nie je zapnuté.')
+        attempt = oauth.consume(state, request.cookies.get(oauth.browser_cookie))
+        fragment = f'#/course/projects/{attempt.project_id}' if attempt and attempt.project_id else '#/'
+        response = RedirectResponse('/?auth=failed' + fragment, status_code=303,
+                                    headers={'Referrer-Policy': 'no-referrer'})
+        if attempt:
+            response.delete_cookie(oauth.browser_cookie, secure=oauth.secure, httponly=True, samesite='lax', path='/')
+        if not attempt or not code or error:
+            return response
+        try:
+            with GitLab(settings) as gitlab:
+                oauth.complete(gitlab, attempt, code, request.cookies.get(oauth.cookie), response)
+        except GitLabError:
+            return response
+        response.headers['Location'] = '/' + fragment
+        return response
+
+    @app.post('/api/auth/gitlab/repository/{project_id}', dependencies=[Depends(require_origin)])
+    def oauth_repository(project_id: int, response: Response, access=Depends(course_user)):
+        course, account, _ = access
+        require_teacher(course, course.project(project_id))
+        return {'authorize_url': oauth.begin(response, account, project_id)}
+
+    @app.post('/api/logout', dependencies=[Depends(require_origin)])
+    def logout(request: Request, response: Response):
+        if oauth:
+            oauth.logout(request.cookies.get(oauth.cookie), response)
+            return {'ok': True}
+        session = teacher(request)
         with sessions.begin() as db:
             db.execute(delete(TeacherSession).where(TeacherSession.digest == session))
         response.delete_cookie(cookie, path='/', secure=secure, httponly=True, samesite='strict')
         return {'ok': True}
 
-    @app.get('/api/session', dependencies=[Depends(teacher)])
-    def session():
+    @app.get('/api/session')
+    def session(request: Request):
+        if oauth:
+            account = sso_session(request)
+            return {'fixture_only': False, 'gitlab': {'name': account.name, 'username': account.username}}
+        teacher(request)
         return {'fixture_only': settings.fixture_only}
+
+    @app.get('/api/course')
+    def course_sections(access=Depends(course_user)):
+        course, _, _ = access
+        return {'groups': course.sections()}
+
+    @app.get('/api/course/groups/{group_id}')
+    def course_group(group_id: int, access=Depends(course_user)):
+        course, _, _ = access
+        group = course.group(group_id)
+        if not course.teaches(group):
+            raise HTTPException(404, 'Cvičebná skupina sa nenašla.')
+        return {'name': group['name'], 'projects': [row.data() for row in course.roster(group)]}
+
+    @app.get('/api/course/me')
+    def course_student(access=Depends(course_user)):
+        course, _, _ = access
+        artifact, ambiguous = course.own_project()
+        return {'project': course_history(course, artifact, 'student') if artifact else None, 'ambiguous': ambiguous}
+
+    @app.get('/api/course/projects/{project_id}')
+    def course_project(project_id: int, access=Depends(course_user)):
+        course, _, grant = access
+        artifact = require_teacher(course, course.project(project_id))
+        group = course.group(artifact.section)
+        return {**course_history(course, artifact, 'teacher'), 'main': course.main(artifact),
+                'group': {'id': group['id'], 'name': group['name']}, 'can_clone': 'read_repository' in grant['scopes']}
+
+    @app.post('/api/course/projects/{project_id}/runs', status_code=202, dependencies=[Depends(require_origin)])
+    def course_start(project_id: int, body: StartMain, access=Depends(course_user)):
+        course, account, grant = access
+        artifact = require_teacher(course, course.project(project_id))
+        latest = course.main(artifact)
+        if not latest or latest['sha'] != body.sha:
+            raise HTTPException(409, 'Commit na vetve main sa zmenil alebo už nie je dostupný. Skontroluj aktuálny stav.')
+        if 'read_repository' not in grant['scopes']:
+            raise HTTPException(403, 'Na spustenie analýzy povoľ čítanie repozitára v GitLabe.')
+        bound = bind_project(sessions, course, artifact)
+        return {'id': start_analysis(sessions, artifact, bound, account, body.sha)}
 
     @app.post('/api/preparations', status_code=202, dependencies=[Depends(teacher_write)])
     def prepare(body: Prepare):
@@ -218,12 +355,22 @@ def create_app(settings=None):
             db.flush()
             return preparation_data(item)
 
-    @app.get('/api/preparations/{preparation_id}', dependencies=[Depends(teacher)])
-    def get_preparation(preparation_id: str):
+    @app.get('/api/preparations/{preparation_id}')
+    def get_preparation(preparation_id: str, access=Depends(browser_access)):
         with sessions() as db:
             item = db.get(Preparation, preparation_id)
             if not item:
                 raise HTTPException(404, 'Príprava sa nenašla.')
+            if access:
+                admission = db.get(GitLabPreparation, item.id)
+                if not admission:
+                    raise HTTPException(404, 'Príprava sa nenašla.')
+                project_access(access[0], admission.gitlab_id, teacher_only=True)
+                data = preparation_data(item)
+                data['gitlab_id'] = admission.gitlab_id
+                if item.state == 'used':
+                    data['run_id'] = db.scalar(select(Run.id).where(Run.preparation_id == item.id))
+                return data
             data = preparation_data(item)
             if item.state == 'used':
                 data['run_id'] = db.scalar(select(Run.id).where(Run.preparation_id == item.id))
@@ -306,23 +453,35 @@ def create_app(settings=None):
                               .order_by(desc(Run.created_at), desc(Run.id)))
             return {**project_data(project), 'runs': [run_data(run) for run in runs]}
 
-    @app.get('/api/runs/{run_id}', dependencies=[Depends(teacher)])
-    def get_run(run_id: str):
+    @app.get('/api/runs/{run_id}')
+    def get_run(run_id: str, access=Depends(browser_access)):
         with sessions.begin() as db:
             expire_leases(db)
             run = db.get(Run, run_id)
             if not run:
                 raise HTTPException(404, 'Beh sa nenašiel.')
-            return {**run_data(run, detail=True), 'project': project_data(db.get(Project, run.project_id)),
-                    'progress': progress_data(db, run, now())}
+            data = {**run_data(run, detail=True), 'project': project_data(db.get(Project, run.project_id))}
+            if access:
+                gitlab_id = bound_id(db, run.project_id)
+                role = project_access(access[0], gitlab_id)
+                data.update(gitlab_id=gitlab_id, viewer=role)
+                if role == 'student':
+                    if run.state != 'finished' or not run.result:
+                        raise HTTPException(404, 'Výsledok analýzy sa nenašiel.')
+                    data.update(preparation_minutes=None, error=None, progress=None)
+                    return data
+            data['progress'] = progress_data(db, run, now())
+            return data
 
-    @app.get('/api/runs/{run_id}/journal', dependencies=[Depends(teacher)])
-    def get_journal(run_id: str, after: int = Query(default=0, ge=0, le=10_000)):
+    @app.get('/api/runs/{run_id}/journal')
+    def get_journal(run_id: str, after: int = Query(default=0, ge=0, le=10_000), access=Depends(browser_access)):
         with sessions.begin() as db:
             expire_leases(db)
             run = db.get(Run, run_id)
             if not run:
                 raise HTTPException(404, 'Beh sa nenašiel.')
+            if access:
+                project_access(access[0], bound_id(db, run.project_id), teacher_only=True)
             return {**journal_page(db, run_id, after, now()), 'active': run.state in ('queued', 'running')}
 
     @app.post('/api/runner/claim', dependencies=[Depends(runner)])

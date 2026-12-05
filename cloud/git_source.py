@@ -6,6 +6,7 @@ import shutil
 import subprocess
 
 from .config import BUNDLE_LIMIT
+from .contracts import SHA
 
 ASKPASS = """#!/bin/sh
 case "$1" in
@@ -71,7 +72,7 @@ def discover(repo, commit):
             'env_examples': sorted(env_examples, key=lambda p: (p.count('/'), p))}
 
 
-def prepare_bundle(work, url, fixture_source=None, username=None, secret=None):
+def prepare_bundle(work, url, fixture_source=None, username=None, secret=None, expected_commit=None):
     repo = work / 'repo'
     if fixture_source is None:
         env = git_environment()
@@ -82,7 +83,8 @@ def prepare_bundle(work, url, fixture_source=None, username=None, secret=None):
             askpass.write_text(ASKPASS)
             askpass.chmod(0o700)
             env.update(GIT_ASKPASS=str(askpass), CLOUD_GIT_USER=username, CLOUD_GIT_SECRET=secret)
-        git('clone', '--template=', '--bare', '--single-branch', '--no-tags', '--', url, repo, env=env)
+        branch = ['--branch', 'main'] if expected_commit else []
+        git('clone', '--template=', '--bare', '--single-branch', '--no-tags', *branch, '--', url, repo, env=env)
     else:
         shutil.copytree(fixture_source, repo, ignore=shutil.ignore_patterns('__pycache__', '.git'))
         git('init', '--template=', repo)
@@ -93,6 +95,14 @@ def prepare_bundle(work, url, fixture_source=None, username=None, secret=None):
         git('-C', repo, '-c', 'user.name=MAiS Fixture', '-c', 'user.email=fixture@example.invalid',
             'commit', '-m', 'MAiS synthetic project', env=env)
     commit = git('-C', repo, 'rev-parse', 'HEAD').decode().strip()
+    if expected_commit and SHA.fullmatch(expected_commit) and expected_commit != commit:
+        try:
+            git('-C', repo, 'merge-base', '--is-ancestor', expected_commit, commit)
+        except subprocess.CalledProcessError:
+            raise ValueError('Pripnutý commit už nie je dostupný na vetve main. Obnov detail projektu.') from None
+        commit = expected_commit
+    if expected_commit and expected_commit != commit:
+        raise ValueError('Pripravený zdroj nezodpovedá pripnutému commitu.')
     matches = discover(repo, commit)
     git('-C', repo, 'update-ref', 'refs/heads/analysis-submission', commit)
     bundle = work / 'submission.bundle'

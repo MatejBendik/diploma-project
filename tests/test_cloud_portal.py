@@ -156,6 +156,38 @@ services:
             self.assertEqual(discovery, {'compose_files': ['compose.yaml'], 'env_examples': ['.env.example']})
             self.assertFalse((checked_out / 'later.txt').exists())
 
+    def test_oauth_source_uses_the_confirmed_main_commit(self):
+        from analysis.cloud.git_source import checkout_bundle, git, prepare_bundle
+
+        with TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            first, _, _ = prepare_bundle(work, 'fixture:mais-demo', FIXTURE)
+            original = work / 'repo'
+            git('-C', original, 'branch', '-M', 'main')
+            (original / 'later.txt').write_text('later commit')
+            git('-C', original, 'add', 'later.txt')
+            git('-C', original, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Later')
+
+            def local_git(*args, **kwargs):
+                if args[0] == 'clone':
+                    self.assertIn('--branch', args)
+                    self.assertEqual(args[args.index('--branch') + 1], 'main')
+                    return git(*args[:-2], original.as_uri(), args[-1], **kwargs, file_protocol=True)
+                return git(*args, **kwargs)
+
+            staging = work / 'remote-prep'
+            staging.mkdir()
+            with patch('analysis.cloud.git_source.git', side_effect=local_git):
+                commit, _, bundle = prepare_bundle(staging, 'https://git.example.test/artifacts', expected_commit=first)
+                invalid = work / 'unavailable'
+                invalid.mkdir()
+                with self.assertRaisesRegex(ValueError, 'Pripnutý commit'):
+                    prepare_bundle(invalid, 'https://git.example.test/artifacts', expected_commit='d' * 40)
+            checked_out = work / 'checkout'
+            checkout_bundle(bundle, checked_out, commit)
+            self.assertEqual(commit, first)
+            self.assertFalse((checked_out / 'later.txt').exists())
+
     def test_cli_prepares_without_docker_and_rejects_modified_source_on_resume(self):
         from analysis.cloud.cli import main
 
@@ -334,6 +366,177 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(len(self.client.get('/api/projects/' + run['project_id']).json()['runs']), 2)
         self.assertEqual(self.client.post('/api/logout').status_code, 200)
         self.assertEqual(self.client.get('/api/dashboard').status_code, 401)
+
+    def test_gitlab_roles_and_pinned_run_share_only_finished_results(self):
+        from urllib.parse import parse_qs, unquote, urlsplit
+
+        from cryptography.fernet import Fernet
+        from fastapi.testclient import TestClient
+        from httpx import Response
+
+        from analysis.cloud.api import create_app
+        from analysis.cloud.config import GitLabOAuth
+        from analysis.cloud.db import GitLabSession, OAuthRequest, now
+        from analysis.cloud.gitlab import GitLab
+        from analysis.cloud.preparer import claim, handle
+        from analysis.performance.semester_report import MINIMUM, SUPPLEMENTARY
+
+        settings = replace(self.settings, fixture_only=False, oauth=GitLabOAuth(
+            'client-id', 'client-secret', Fernet(Fernet.generate_key()),
+        ))
+        app = create_app(settings)
+        sha = 'a' * 40
+        roles = {(10, 1): 20, (20, 2): 50, (20, 3): 20}
+        groups = {10: {'id': 10, 'name': 'Section A', 'full_path': 'teaching/mais/a'},
+                  20: {'id': 20, 'name': 'Section B', 'full_path': 'teaching/mais/b'}}
+        artifact = {'id': 300, 'path_with_namespace': 'teaching/mais/a/student/artifacts',
+                    'namespace': {'full_path': 'teaching/mais/a/student', 'name': 'Student'}}
+        student_members = [{'id': 4, 'state': 'active', 'access_level': 40}]
+
+        def upstream(_gitlab, method, path, *, missing=False, **kwargs):
+            if path == '/oauth/token':
+                body = kwargs['data']
+                code = body.get('code')
+                self.assertEqual(method, 'POST')
+                self.assertEqual(kwargs['auth'], ('client-id', 'client-secret'))
+                if code:
+                    self.assertGreater(len(body['code_verifier']), 40)
+                    user_id, access = code.split('-')
+                else:
+                    user_id, access = body['refresh_token'].split('-')
+                return Response(200, json={
+                    'scope': 'read_api read_repository' if access == 'repo' else 'read_api',
+                    'access_token': user_id + '-' + access, 'refresh_token': user_id + '-' + access,
+                    'expires_in': 7200,
+                })
+            user_id = int(kwargs['headers']['Authorization'].split()[1].split('-')[0])
+            route = path.removeprefix('/api/v4').strip('/').split('/')
+            if route == ['user']:
+                return Response(200, json={'id': user_id, 'username': 'tester', 'name': 'Tester', 'state': 'active'})
+            if route == ['groups']:
+                return Response(200, json=list(groups.values()))
+            if route[0] == 'groups' and route[1].isdigit():
+                group = groups[int(route[1])]
+                role = roles.get((group['id'], user_id))
+                if len(route) == 2:
+                    return Response(200, json=group)
+                if route[2] == 'members':
+                    return Response(200, json={'id': user_id, 'state': 'active', 'access_level': role}) if role else None
+                if route[2] == 'projects' and role:
+                    return Response(200, json=[artifact] if group['id'] == 10 else [])
+            if route[0] == 'groups':
+                group = next(group for group in groups.values() if group['full_path'] == unquote(route[1]))
+                return Response(200, json=group)
+            if route == ['projects']:
+                return Response(200, json=[artifact] if user_id in (1, 4) else [])
+            if route == ['projects', '300'] and user_id in (1, 4):
+                return Response(200, json=artifact)
+            if route == ['projects', '300', 'members', '4'] and user_id == 4:
+                return Response(200, json=student_members[0])
+            if route == ['projects', '300', 'members']:
+                return Response(200, json=student_members)
+            if route == ['projects', '300', 'repository', 'branches', 'main'] and user_id == 1:
+                return Response(200, json={'commit': {'id': sha, 'title': 'Submission', 'committed_date': '2026-12-05T10:00:00Z'}}) if sha else None
+            if missing:
+                return None
+            self.fail(f'Unexpected GitLab request: {route}')
+
+        def client():
+            browser = self.enterContext(TestClient(app, base_url=settings.origin, follow_redirects=False))
+            browser.headers['Origin'] = settings.origin
+            return browser
+
+        def callback(browser, location, user, scope='read'):
+            params = parse_qs(urlsplit(location).query)
+            self.assertEqual(params['code_challenge_method'], ['S256'])
+            response = browser.get('/api/auth/gitlab/callback', params={'state': params['state'][0], 'code': f'{user}-{scope}'})
+            self.assertNotIn('auth=failed', response.headers['location'])
+            return params['state'][0]
+
+        self.enterContext(patch.object(GitLab, 'request', upstream))
+        reviewer = client()
+        begin = reviewer.get('/api/auth/gitlab/start')
+        self.assertIn('HttpOnly', begin.headers['set-cookie'])
+        state = callback(reviewer, begin.headers['location'], 1)
+        self.assertIn('auth=failed', reviewer.get('/api/auth/gitlab/callback',
+                                               params={'state': state, 'code': '5-read'}).headers['location'])
+        expired = client()
+        state = parse_qs(urlsplit(expired.get('/api/auth/gitlab/start').headers['location']).query)['state'][0]
+        with self.sessions.begin() as db:
+            db.query(OAuthRequest).one().expires_at = now() - timedelta(seconds=1)
+        self.assertIn('auth=failed', expired.get('/api/auth/gitlab/callback',
+                                               params={'state': state, 'code': '1-read'}).headers['location'])
+        self.assertEqual(reviewer.get('/api/course').json()['groups'], [{'id': 10, 'name': 'Section A'}])
+        self.assertEqual(reviewer.get('/api/course/groups/10').json()['projects'][0]['gitlab_id'], 300)
+        self.assertEqual(reviewer.get('/api/course/groups/20').status_code, 404)
+        for user, authorized in ((2, [20]), (3, [20]), (5, [])):
+            browser = client()
+            callback(browser, browser.get('/api/auth/gitlab/start').headers['location'], user)
+            self.assertEqual([row['id'] for row in browser.get('/api/course').json()['groups']], authorized)
+            self.assertEqual(browser.get('/api/course/projects/300').status_code, 404)
+        student = client()
+        callback(student, student.get('/api/auth/gitlab/start').headers['location'], 4)
+        own = student.get('/api/course/me').json()
+        self.assertEqual(own['project']['gitlab_id'], 300)
+        self.assertEqual(own['project']['runs'], [])
+        student_members.append({'id': 6, 'state': 'active', 'access_level': 40})
+        self.assertEqual(student.get('/api/course/me').json(), {'project': None, 'ambiguous': True})
+        student_members.pop()
+        endpoint = '/api/course/projects/300/runs'
+        self.assertEqual(student.post(endpoint, json={'sha': sha}).status_code, 404)
+        self.assertEqual(reviewer.post(endpoint, json={'sha': 'b' * 40}).status_code, 409)
+        self.assertEqual(reviewer.post(endpoint, json={'sha': sha}).status_code, 403)
+        permission = reviewer.post('/api/auth/gitlab/repository/300').json()
+        state = parse_qs(urlsplit(permission['authorize_url']).query)['state'][0]
+        denied = reviewer.get('/api/auth/gitlab/callback', params={'state': state, 'error': 'access_denied'})
+        self.assertIn('auth=failed', denied.headers['location'])
+        self.assertFalse(reviewer.get('/api/course/projects/300').json()['can_clone'])
+        permission = reviewer.post('/api/auth/gitlab/repository/300').json()
+        callback(reviewer, permission['authorize_url'], 1, 'repo')
+        with self.sessions.begin() as db:
+            session = db.query(GitLabSession).filter_by(user_id=1).one()
+            self.assertNotIn('1-repo', session.encrypted_grant)
+        self.assertTrue(reviewer.get('/api/course/projects/300').json()['can_clone'])
+        admitted = reviewer.post(endpoint, json={'sha': sha})
+        self.assertEqual(admitted.status_code, 202)
+        self.assertEqual(admitted.json(), reviewer.post(endpoint, json={'sha': sha}).json())
+
+        def prepare(work, _url, fixture_source, *, expected_commit, username, secret):
+            self.assertEqual((expected_commit, username, secret), (sha, 'oauth2', '1-repo'))
+            self.assertIsNone(fixture_source)
+            bundle = work / 'submission.bundle'
+            bundle.write_bytes(b'fake bundle')
+            return sha, {'compose_files': ['compose.yaml'], 'env_examples': []}, bundle
+
+        with patch('analysis.cloud.preparer.prepare_bundle', side_effect=prepare), patch(
+            'analysis.cloud.preparer.read_submission_file', side_effect=lambda _repo, _commit, path, _limit: (FIXTURE / path).read_bytes(),
+        ):
+            handle(settings, self.sessions, claim(self.sessions))
+        draft = reviewer.get('/api/preparations/' + admitted.json()['id']).json()
+        self.assertEqual(draft['state'], 'used', draft.get('error'))
+        run_path = '/api/runs/' + draft['run_id']
+        self.assertEqual(student.get(run_path).status_code, 404)
+        self.assertEqual(student.get('/api/preparations/' + admitted.json()['id']).status_code, 404)
+        self.assertEqual(student.get(run_path + '/journal').status_code, 404)
+        job = self.claim()
+        self.assertEqual(job['commit'], sha)
+        headers = self.headers | {'X-Attempt': job['attempt']}
+        card = {'schema_version': 1, 'commit': sha, 'analyzer_version': 'test', 'fingerprint': 'test',
+                'quick': False, 'processing_seconds': 1, 'outcome': 'prepared', 'trials': [], 'environment': {},
+                'criteria': {key: {'status': 'passed', 'reason': 'fixture verification'}
+                             for key in MINIMUM | SUPPLEMENTARY}}
+        self.assertEqual(self.client.post('/api/runner/runs/' + job['id'] + '/result', headers=headers, json=card).status_code, 200)
+        student_result = student.get(run_path).json()
+        self.assertEqual(student_result['viewer'], 'student')
+        self.assertIsNone(student_result['progress'])
+        self.assertEqual(student_result['result'], reviewer.get(run_path).json()['result'])
+        confirmed_sha, sha = sha, None
+        self.assertIsNone(reviewer.get('/api/course/projects/300').json()['main'])
+        self.assertEqual(reviewer.post(endpoint, json={'sha': confirmed_sha}).status_code, 409)
+        roles.pop((10, 1))
+        self.assertEqual(reviewer.get(run_path).status_code, 404)
+        self.assertEqual(reviewer.post('/api/logout').status_code, 200)
+        self.assertEqual(reviewer.get('/api/course').status_code, 401)
 
     def test_expired_runner_lease_finishes_as_interrupted(self):
         from analysis.cloud.db import Run, now

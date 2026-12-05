@@ -37,6 +37,28 @@ class LoginAttempt(Base):
     resets_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class GitLabSession(Base):
+    __tablename__ = 'cloud_gitlab_sessions'
+
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger)
+    username: Mapped[str] = mapped_column(String(255))
+    name: Mapped[str] = mapped_column(String(255))
+    encrypted_grant: Mapped[str] = mapped_column(Text)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class OAuthRequest(Base):
+    __tablename__ = 'cloud_gitlab_oauth_requests'
+
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    browser: Mapped[str] = mapped_column(String(64))
+    verifier: Mapped[str] = mapped_column(String(128))
+    session_digest: Mapped[str | None] = mapped_column(String(64))
+    project_id: Mapped[int | None] = mapped_column(BigInteger)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 class Project(Base):
     __tablename__ = 'cloud_projects'
 
@@ -45,6 +67,13 @@ class Project(Base):
     path: Mapped[str] = mapped_column(String(800))
     student_name: Mapped[str] = mapped_column(String(160))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class GitLabProject(Base):
+    __tablename__ = 'cloud_gitlab_projects'
+
+    gitlab_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    project_id: Mapped[str] = mapped_column(ForeignKey(Project.id), unique=True)
 
 
 class Preparation(Base):
@@ -61,6 +90,14 @@ class Preparation(Base):
     error: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class GitLabPreparation(Base):
+    __tablename__ = 'cloud_gitlab_preparations'
+
+    preparation_id: Mapped[str] = mapped_column(ForeignKey(Preparation.id, ondelete='CASCADE'), primary_key=True)
+    gitlab_id: Mapped[int] = mapped_column(ForeignKey(GitLabProject.gitlab_id))
+    session_digest: Mapped[str] = mapped_column(String(64))
 
 
 class AdapterVersion(Base):

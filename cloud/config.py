@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import os
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
@@ -31,6 +32,13 @@ def rootless_with_limits(info):
 
 
 @dataclass(frozen=True)
+class GitLabOAuth:
+    client_id: str
+    client_secret: str
+    cipher: Fernet
+
+
+@dataclass(frozen=True)
 class Settings:
     database: str
     storage: Path
@@ -42,6 +50,7 @@ class Settings:
     git_host: str
     git_group: str
     local_loopback: bool = False
+    oauth: GitLabOAuth | None = None
 
     @classmethod
     def from_env(cls):
@@ -62,14 +71,21 @@ class Settings:
         git_group = os.getenv('CLOUD_GIT_GROUP', '').strip('/')
         if not fixture and (not git_host or not git_group):
             raise ValueError('Configure CLOUD_GIT_HOST and CLOUD_GIT_GROUP for real projects')
-        password_hash = os.environ['CLOUD_PASSWORD_HASH']
+        client_id = os.getenv('CLOUD_GITLAB_CLIENT_ID')
+        client_secret = os.getenv('CLOUD_GITLAB_CLIENT_SECRET')
+        oauth = None
+        if client_id or client_secret:
+            if fixture or not client_id or not client_secret or not re.fullmatch(r'[a-z0-9.-]+', git_host):
+                raise ValueError('GitLab OAuth requires both credentials, a GitLab host and real projects')
+            oauth = GitLabOAuth(client_id, client_secret, Fernet(os.environ['CLOUD_GITLAB_TOKEN_KEY'].encode()))
+        password_hash = os.getenv('CLOUD_PASSWORD_HASH', '')
         token = os.environ['CLOUD_RUNNER_TOKEN']
-        if not password_hash.startswith('$argon2id$') or len(token) < 32:
-            raise ValueError('Configure an Argon2id password hash and a random runner token')
+        if len(token) < 32 or (not oauth and not password_hash.startswith('$argon2id$')):
+            raise ValueError('Configure a random runner token and either GitLab OAuth or an Argon2id password hash')
         return cls(
             os.environ['CLOUD_DATABASE_URL'], Path(os.environ['CLOUD_STORAGE']).resolve(),
             origin, password_hash, token, Fernet(os.environ['CLOUD_ADAPTER_KEY'].encode()),
-            fixture, git_host, git_group, local,
+            fixture, git_host, git_group, local, oauth,
         )
 
     def bundle(self, preparation_id):
