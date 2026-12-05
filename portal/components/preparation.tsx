@@ -68,11 +68,11 @@ export function PreparationView({ id }: { id: string }) {
     if (automaticRun) window.location.replace("#/runs/" + automaticRun);
   }, [automaticRun]);
   return <>
-    <a href="#/new" className="back-link"><ArrowLeft size={16} /> Nová analýza</a>
+    <a href={data?.gitlab_id ? `#/course/projects/${data.gitlab_id}` : "#/new"} className="back-link"><ArrowLeft size={16} />{data?.gitlab_id ? "Projekt Artifacts" : "Nová analýza"}</a>
     <div className="page-heading"><div><h1>Príprava analýzy</h1><p>{data ? data.student_name + " · " + data.path : "Načítavam stav zdrojového projektu."}</p></div></div>
     {error && <Notice>{error} <button className="text-link" onClick={retry}>Načítať znova</button></Notice>}
     {!data && !error && <Loading />}
-    {data?.error && <Notice>{data.error} <a className="text-link" href="#/new">Pripraviť znova</a></Notice>}
+    {data?.error && <Notice>{data.error} <a className="text-link" href={data.gitlab_id ? `#/course/projects/${data.gitlab_id}` : "#/new"}>Pripraviť znova</a></Notice>}
     {data && (data.state === "queued" || data.state === "preparing") && <Loading>Načítavam repozitár a zisťujem konfiguráciu…</Loading>}
     {data?.state === "used" && data.run_id && <Button asChild><a href={"#/runs/" + data.run_id}>Otvoriť analýzu<ArrowRight /></a></Button>}
     {data?.state === "ready" && data.discovery && <>

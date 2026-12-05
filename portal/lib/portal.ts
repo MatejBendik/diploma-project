@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export type Session = { fixture_only: boolean };
+export type Session = { fixture_only: boolean; gitlab?: { name: string; username: string } };
 export type Profile = "automatic" | "full" | "functional" | "startup";
 export type Project = { id: string; url: string; path: string; student_name: string };
 export type Run = {
@@ -19,6 +19,10 @@ export type Dashboard = {
   };
 };
 export type History = Project & { runs: Run[] };
+export type CourseGroup = { id: number; name: string };
+export type Artifact = { gitlab_id: number; path: string; student_name: string; web_url: string };
+export type ArtifactHistory = Artifact & { runs: Run[]; history_pending: boolean };
+export type MainCommit = { sha: string; title: string; date: string; web_url: string };
 export type Criterion = { label: string; status: string; status_label: string; reason: string; evidence: string[] };
 export type Metric = {
   phase: string; status: string; successful_rps: number | null; latency_p95_ms: number | null;
@@ -49,8 +53,9 @@ export type Result = {
 };
 export type RunDetail = Run & {
   project: Project; result: Result | null; preparation_minutes: number | null;
+  gitlab_id?: number; viewer?: "teacher" | "student";
   progress: { percent: number; task: string | null; attempt: number | null; eta: string | null;
-    phase_eta: string | null; observed_at: string };
+    phase_eta: string | null; observed_at: string } | null;
 };
 export type JournalEntry = {
   seq: number; at: string; phase: string; task: string | null; attempt: number | null;
@@ -80,7 +85,7 @@ export type Preparation = {
   id: string; url: string; path: string; student_name: string; state: string; fixture: boolean;
   commit: string | null; error: string | null;
   discovery: { compose_files: string[]; env_examples: string[]; automatic?: boolean; auto_issue?: string | null } | null;
-  adapter?: Adapter; saved_adapter_id?: string; run_id?: string;
+  adapter?: Adapter; saved_adapter_id?: string; run_id?: string; gitlab_id?: number;
 };
 
 export class ApiError extends Error {

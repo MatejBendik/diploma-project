@@ -138,15 +138,17 @@ export function AnalysisDetail({ id }: { id: string }) {
   const result = data.result;
   const startup = data.profile === "startup";
   const automatic = data.profile === "automatic";
+  const student = data.viewer === "student";
+  const projectLink = student ? "#/me" : data.gitlab_id ? `#/course/projects/${data.gitlab_id}` : `#/projects/${data.project_id}`;
   return <>
-    <a className="back-link" href={"#/projects/" + data.project_id}><ArrowLeft size={16} /> História projektu</a>
+    <a className="back-link" href={projectLink}><ArrowLeft size={16} /> {student ? "Môj profil" : "História projektu"}</a>
     <div className="page-heading">
       <div><h1>{data.project.student_name}</h1><p>{profile(data.profile)} · {data.project.path}</p></div>
-      <Button asChild variant="outline"><a href={"#/new/" + data.project_id}><Plus />Pripraviť nový beh</a></Button>
+      {!student && <Button asChild variant="outline"><a href={data.gitlab_id ? projectLink : "#/new/" + data.project_id}><Plus />Pripraviť nový beh</a></Button>}
     </div>
     {error && <Notice>{error}</Notice>}
     <section className="work-panel run-overview">
-      <div className="panel-head"><h2>Priebeh analýzy</h2><RunStatus run={data} /></div>
+      <div className="panel-head"><h2>{student ? "Výsledok analýzy" : "Priebeh analýzy"}</h2><RunStatus run={data} /></div>
       <div className="run-meta">
         <div><span><GitCommitHorizontal size={16} /> Commit</span><code className="break-anywhere">{data.commit}</code></div>
         <div><span><Clock3 size={16} /> Zaradené</span><strong>{date(data.created_at)}</strong></div>
@@ -155,7 +157,7 @@ export function AnalysisDetail({ id }: { id: string }) {
         {data.preparation_minutes !== null && <div><span>Príprava adaptéra</span><strong>{number(data.preparation_minutes)} min</strong></div>}
         {result && <div><span>Čas spracovania</span><strong>{number(result.processing_seconds)} s</strong></div>}
       </div>
-      <RunProgress run={data} />
+      {data.progress && <RunProgress run={data} progress={data.progress} />}
       {data.error && <div className="px-5 pb-5"><Notice>{data.error}</Notice></div>}
     </section>
     {result && <>
@@ -179,6 +181,6 @@ export function AnalysisDetail({ id }: { id: string }) {
         </dl>
       </details></section>
     </>}
-    <RunJournal key={data.id} runId={data.id} startedAt={data.started_at} startup={startup || automatic} />
+    {!student && <RunJournal key={data.id} runId={data.id} startedAt={data.started_at} startup={startup || automatic} />}
   </>;
 }

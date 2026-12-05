@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import {
   Activity, ArrowDownRight, ArrowLeft, ArrowRight, ClipboardList,
-  FolderGit2, LayoutGrid, LoaderCircle, LockKeyhole, LogOut, Plus, Search,
+  FolderGit2, LayoutGrid, LoaderCircle, LockKeyhole, LogOut, Plus, Search, UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { go, Loading, Notice, RunStatus } from "@/components/view-parts";
 import { AnalysisLauncher, PreparationView, NewAnalysis } from "@/components/preparation";
 import { AnalysisDetail } from "@/components/result";
+import { CourseOverview, CourseProject, GroupRoster, StudentProfile } from "@/components/course";
 import { api, ApiError, date, gib, message, phases, profile, useRemote, type Dashboard, type History, type Session } from "@/lib/portal";
 
 function Brand() {
@@ -19,7 +20,7 @@ function Brand() {
   </div>;
 }
 
-function LoginView({ onLogin }: { onLogin: (session: Session) => void }) {
+function LoginView({ onLogin, gitlab, authError }: { onLogin: (session: Session) => void; gitlab: boolean; authError: string }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,15 +41,16 @@ function LoginView({ onLogin }: { onLogin: (session: Session) => void }) {
       <Brand />
       <div className="login-panel">
         <LockKeyhole className="login-icon" size={23} />
-        <h1>Prihlásenie učiteľa</h1>
+        <h1>{gitlab ? "Prihlásenie do portálu" : "Prihlásenie učiteľa"}</h1>
         <p>Prístup k analýzam študentských projektov.</p>
-        <form onSubmit={submit}>
+        {authError && <Notice>{authError}</Notice>}
+        {gitlab ? <Button asChild className="w-full"><a href="/api/auth/gitlab/start">Prihlásiť sa cez KPI FEI TUKE SSO<ArrowRight /></a></Button> : <form onSubmit={submit}>
           <label htmlFor="password">Heslo</label>
           <Input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)}
             required maxLength={512} autoComplete="current-password" />
           {error && <Notice>{error}</Notice>}
           <Button disabled={busy} className="w-full">{busy ? <LoaderCircle className="spin" /> : null}Prihlásiť sa<ArrowRight /></Button>
-        </form>
+        </form>}
       </div>
     </div>
     <div className="login-aside" aria-hidden="true"><div className="login-grid" /><div className="login-signal">
@@ -132,22 +134,35 @@ function ProjectView({ id }: { id: string }) {
 
 export function Portal() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [gitlab, setGitlab] = useState(false);
   const [route, setRoute] = useState("");
   const [error, setError] = useState("");
+  const [authError, setAuthError] = useState("");
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     const readRoute = () => setRoute(window.location.hash.replace(/^#\/?/, ""));
     const expired = () => setSession(null);
     readRoute();
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("auth") === "failed") {
+      setAuthError("Autorizácia v GitLabe sa nedokončila. Skús to znova pod svojím účtom.");
+      url.searchParams.delete("auth");
+      window.history.replaceState(window.history.state, "", url);
+    }
     window.addEventListener("hashchange", readRoute);
     window.addEventListener("mais-session-expired", expired);
-    void api<Session>("/session", { signal: controller.signal }).then((value) => {
-      if (!controller.signal.aborted) setSession(value);
-    }).catch((problem) => {
+    const options = { signal: controller.signal };
+    const auth = api<Session>("/session", options).catch((problem) => {
+      if (problem instanceof ApiError && problem.status === 401) return null;
+      throw problem;
+    });
+    void Promise.all([auth, api<{ gitlab: boolean }>("/auth/config", options)]).then(([value, config]) => {
       if (controller.signal.aborted) return;
-      if (problem instanceof ApiError && problem.status === 401) setSession(null);
-      else setError(message(problem));
+      setGitlab(config.gitlab);
+      setSession(value);
+    }).catch((problem) => {
+      if (!controller.signal.aborted) setError(message(problem));
     });
     return () => {
       controller.abort();
@@ -167,30 +182,39 @@ export function Portal() {
   if (session === undefined) return <main className="boot-panel">{error
     ? <Notice>{error} <button className="text-link" onClick={() => { setError(""); setRefresh(refresh + 1); }}>Skúsiť znova</button></Notice>
     : <Loading />}</main>;
-  if (!session) return <LoginView onLogin={setSession} />;
-  const [view, id] = route.split("/");
+  if (!session) return <LoginView onLogin={setSession} gitlab={gitlab} authError={authError} />;
+  const [view, id, third] = route.split("/");
   const validId = id && /^[a-f0-9]{32}$/.test(id) ? id : "";
-  let content = <DashboardView fixture={session.fixture_only} />;
-  if (view === "new") content = <NewAnalysis fixture={session.fixture_only} projectId={validId} />;
+  let content = session.gitlab ? <CourseOverview /> : <DashboardView fixture={session.fixture_only} />;
+  if (session.gitlab) {
+    if (view === "me") content = <StudentProfile />;
+    if (view === "course" && third && /^[1-9]\d*$/.test(third)) {
+      if (id === "groups") content = <GroupRoster id={third} />;
+      if (id === "projects") content = <CourseProject id={third} />;
+    }
+  } else {
+    if (view === "new") content = <NewAnalysis fixture={session.fixture_only} projectId={validId} />;
+    if (view === "projects" && validId) content = <ProjectView id={validId} />;
+  }
   if (view === "prepare" && validId) content = <PreparationView id={validId} />;
-  if (view === "projects" && validId) content = <ProjectView id={validId} />;
   if (view === "runs" && validId) content = <AnalysisDetail id={validId} />;
   const preparing = view === "new" || view === "prepare";
   return <div className="app-shell">
     <aside className="sidebar">
       <a className="brand-link" href="#/" aria-label="MAiS prehľad"><Brand /></a>
       <nav aria-label="Hlavná navigácia">
-        <a href="#/" aria-current={!preparing ? "page" : undefined}><LayoutGrid size={17} />Prehľad analýz</a>
-        <a href="#/new" aria-current={preparing ? "page" : undefined}><Plus size={18} />Nová analýza</a>
+        <a href="#/" aria-current={!preparing && view !== "me" ? "page" : undefined}><LayoutGrid size={17} />Prehľad analýz</a>
+        {session.gitlab ? <a href="#/me" aria-current={view === "me" ? "page" : undefined}><UserRound size={17} />Môj profil</a>
+          : <a href="#/new" aria-current={preparing ? "page" : undefined}><Plus size={18} />Nová analýza</a>}
       </nav>
       <div className="sidebar-footer">
-        <span className="teacher-icon"><LockKeyhole size={15} /></span><div><strong>Učiteľský účet</strong>
+        <span className="teacher-icon"><LockKeyhole size={15} /></span><div><strong>{session.gitlab?.name ?? "Učiteľský účet"}</strong>
           <button onClick={logout}><LogOut size={13} /> Odhlásiť sa</button></div>
       </div>
     </aside>
     <main className="main-area">
-      <div className="topbar"><span>Učiteľský portál</span>{session.fixture_only && <Badge className="neutral">Vzorový režim</Badge>}</div>
-      <div className="workspace" key={route}>{error && <Notice>{error}</Notice>}{content}</div>
+      <div className="topbar"><span>{session.gitlab ? "Portál MAiS" : "Učiteľský portál"}</span>{session.fixture_only && <Badge className="neutral">Vzorový režim</Badge>}</div>
+      <div className="workspace" key={route}>{(error || authError) && <Notice>{error || authError}{authError && <button className="text-link ml-2" onClick={() => setAuthError("")}>Zavrieť</button>}</Notice>}{content}</div>
     </main>
   </div>;
 }

@@ -38,10 +38,10 @@ const stepLabel = (phase: string, task: string | null, attempt: number | null, s
   return task ? `${label} · ${trialName(task, startup)}${attempt && attempt > 1 ? ` · pokus ${attempt}` : ""}` : label;
 };
 
-export function RunProgress({ run }: { run: RunDetail }) {
+export function RunProgress({ run, progress }: { run: RunDetail; progress: NonNullable<RunDetail["progress"]> }) {
   const queued = run.state === "queued";
   const running = run.state === "running";
-  const { task, attempt, percent, eta, phase_eta, observed_at } = run.progress;
+  const { task, attempt, percent, eta, phase_eta, observed_at } = progress;
   const now = useRunClock(observed_at, queued || running);
   const elapsed = run.started_at ? (run.finished_at ? Date.parse(run.finished_at) : now) - Date.parse(run.started_at) : null;
   const remaining = running && eta ? Date.parse(eta) - now : 0;
