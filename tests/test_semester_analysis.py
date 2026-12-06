@@ -113,6 +113,61 @@ class IsolationTests(unittest.TestCase):
             self.assertNotIn('DATABASE_URL', docker_environment())
             self.assertNotIn('TEST_PASSWORD', docker_environment())
 
+    def test_cloud_build_mounts_maven_proxy_only_for_build(self):
+        from xml.etree import ElementTree
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            backend = root / 'backend'
+            backend.mkdir()
+            dockerfile = backend / 'Dockerfile'
+            source = ('FROM maven:3.9-eclipse-temurin-25 AS build\n'
+                      'RUN mvn -B dependency:go-offline\n'
+                      'RUN mvn --global-settings project-settings.xml verify\n'
+                      'FROM eclipse-temurin:25-jre\nRUN echo ready\n')
+            dockerfile.write_text(source)
+            frontend = root / 'frontend'
+            frontend.mkdir()
+            (frontend / 'Dockerfile').write_text('FROM node:24-alpine\nRUN npm ci\n')
+            owner = 'psi-sem-12345678901234567890'
+            api = Mock()
+            api.get.return_value = {
+                'Config': {'Labels': {'psi.semester.owner': owner, 'com.docker.compose.service': 'backend'}},
+                'Image': 'image', 'HostConfig': {}, 'NetworkSettings': {'Networks': {'internal': {}}},
+            }
+            project = ComposeProject(api, {'compose': {'roles': {'backend': 'backend'}}}, protocol_config(),
+                                     root, root, owner)
+            project.model = {'services': {
+                'backend': {'build': {'context': str(backend)}},
+                'frontend': {'build': {'context': str(frontend)}},
+            }}
+            config = root / 'compose.resolved.json'
+            atomic_json(config, project.model)
+            project.args = ['docker', 'compose', '-f', str(config)]
+
+            def execute(args, *unused):
+                if 'build' in args:
+                    build_model = json.loads(Path(args[3]).read_text())
+                    contexts = build_model['services']['backend']['build']['additional_contexts']
+                    self.assertNotIn('additional_contexts', build_model['services']['frontend']['build'])
+                    self.assertEqual(len(contexts), 1)
+                    settings = ElementTree.parse(Path(next(iter(contexts.values()))) / 'settings.xml')
+                    self.assertEqual(settings.findtext('./proxies/proxy/host'), '192.0.2.10')
+                    actual = dockerfile.read_text()
+                    self.assertIn('RUN --mount=type=bind,from=', actual)
+                    self.assertIn('mvn --global-settings /run/mais-maven-settings.xml -B dependency:go-offline', actual)
+                    self.assertIn('RUN mvn --global-settings project-settings.xml verify', actual)
+                    self.assertIn('FROM eclipse-temurin:25-jre\nRUN echo ready\n', actual)
+                else:
+                    self.assertEqual(Path(args[3]), config)
+                    self.assertEqual(dockerfile.read_text(), source)
+                return SimpleNamespace(stdout='container-id\n' if 'ps' in args else '')
+
+            env = {'PSI_CLOUD_RUNNER': '1', 'PSI_CLOUD_BUILD_PROXY': 'http://192.0.2.10:3128'}
+            with patch.dict('os.environ', env), patch('analysis.performance.semester_compose.execute', side_effect=execute):
+                project.start()
+            self.assertEqual(project.containers, {'backend': 'container-id'})
+
     def test_ready_200_during_database_outage_is_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
             cfg = load_adapter(ADAPTER)

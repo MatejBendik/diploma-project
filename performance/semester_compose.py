@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from .core import atomic_json
 from .semester_config import OWNER_LABEL, UnsupportedSubmission, inside
+from .semester_maven import maven_build_config
 
 
 class ComposeFailure(RuntimeError):
@@ -263,12 +264,14 @@ class ComposeProject:
                 build_args += ['--build-arg', f'{name}={proxy}']
         started = time.monotonic()
         try:
-            if self.progress:
-                self.progress.stage('build')
-                stream_build([*self.args, '--progress', 'plain', 'build', *build_args],
-                             self.remaining(), self.run_dir / 'build.log', self.progress)
-            else:
-                execute([*self.args, 'build', *build_args], self.remaining(), self.run_dir / 'build.log')
+            with maven_build_config(self.model, self.run_dir, proxy) as config:
+                args = [*self.args[:-1], str(config)] if config else self.args
+                if self.progress:
+                    self.progress.stage('build')
+                    stream_build([*args, '--progress', 'plain', 'build', *build_args],
+                                 self.remaining(), self.run_dir / 'build.log', self.progress)
+                else:
+                    execute([*args, 'build', *build_args], self.remaining(), self.run_dir / 'build.log')
         except ComposeFailure as error:
             raise ComposeFailure('build', str(error)) from error
         finally:
