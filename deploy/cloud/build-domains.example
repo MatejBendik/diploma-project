@@ -3,3 +3,12 @@ registry-1.docker.io
 production.cloudflare.docker.com
 production.cloudfront.docker.com
 docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com
+quay.io
+cdn.quay.io
+cdn01.quay.io
+cdn02.quay.io
+cdn03.quay.io
+cdn04.quay.io
+cdn05.quay.io
+cdn06.quay.io
+repo.maven.apache.org
