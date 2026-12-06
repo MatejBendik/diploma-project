@@ -12,6 +12,12 @@ BACKENDS = {'backend', 'api', 'server', 'app', 'mais'}
 DATABASES = {'db', 'database', 'postgres', 'postgresql', 'mysql', 'mariadb'}
 FRONTENDS = {'frontend', 'web', 'ui'}
 HTTP_CHECK = re.compile(r'https?://(?:127\.0\.0\.1|localhost):([0-9]{1,5})(/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
+TCP_HTTP_CHECK = re.compile(
+    r'\bexec[ \t]+(?P<fd>[0-9]+)<>/dev/tcp/(?:127\.0\.0\.1|localhost)/(?P<port>[0-9]{1,5})'
+    r'[ \t]*(?:\r?\n|;)[ \t]*printf[ \t]+(?P<quote>[\x27\x22])(?:GET|HEAD) '
+    r'(?P<path>/[-a-zA-Z0-9_/.]+) HTTP/1\.[01]\\r\\n'
+    r'(?:(?!(?P=quote))[^\r\n])*(?P=quote)[ \t]*>&(?P=fd)(?=[\s;]|$)'
+)
 
 
 def add_reviewed_contract(adapter, registry, project_path, commit):
@@ -94,7 +100,9 @@ def startup_adapter(discovery, read_file):
     if isinstance(health, dict) and not health.get('disable'):
         check = health.get('test')
         command = ' '.join(map(str, check)) if isinstance(check, list) else str(check)
-        paths = {(int(port), path) for port, path in HTTP_CHECK.findall(command)
+        endpoints = HTTP_CHECK.findall(command)
+        endpoints.extend(match.group('port', 'path') for match in TCP_HTTP_CHECK.finditer(command))
+        paths = {(int(port), path) for port, path in endpoints
                  if 1 <= int(port) <= 65535 and path in {'/health/ready', '/api/health/ready', '/readyz'}}
         if len(paths) == 1:
             port, path = paths.pop()

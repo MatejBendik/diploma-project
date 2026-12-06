@@ -72,6 +72,33 @@ services:
         self.assertIsNone(adapter)
         self.assertIn('FROM', issue)
 
+    def test_auto_compose_reads_a_bash_http_probe_on_its_local_descriptor(self):
+        import yaml
+        from analysis.cloud.auto_prepare import startup_adapter
+
+        probe = ('exec 3<>/dev/tcp/127.0.0.1/8080\n'
+                 "printf 'HEAD /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3\n"
+                 'IFS= read -r status <&3\n')
+        discovery = {'compose_files': ['compose.yaml'], 'env_examples': []}
+        for script, expected_port in (
+            (probe, 8080),
+            (probe.replace('>&3', '>&4'), None),
+            (probe.replace('127.0.0.1', 'example.org'), None),
+            (probe + 'curl -f http://localhost:9000/readyz\n', None),
+        ):
+            with self.subTest(script=script):
+                document = {'services': {
+                    'backend': {'healthcheck': {'test': ['CMD', '/bin/bash', '-ec', script]}},
+                    'database': {'image': 'postgres:17'},
+                }}
+                source = yaml.safe_dump(document).encode()
+                adapter, issue = startup_adapter(discovery, lambda path, limit: source)
+                self.assertIsNone(issue)
+                self.assertEqual(adapter.get('port'), expected_port)
+                if expected_port:
+                    self.assertEqual(adapter['readiness']['path'], '/health/ready')
+                    self.assertEqual(adapter['readiness']['database_service'], 'database')
+
     def test_build_output_is_projected_before_process_exit(self):
         from threading import Event, Thread
         from analysis.performance.semester_compose import ComposeFailure, stream_build
