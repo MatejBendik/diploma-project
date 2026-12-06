@@ -1,7 +1,7 @@
 [Unit]
 Description=MAiS dynamic analysis runner
 Wants=network-online.target
-After=network-online.target
+After=network-online.target nftables.service
 
 [Service]
 User=mais-runner
@@ -12,6 +12,7 @@ LoadCredential=runner-token:/etc/mais-cloud/runner-token
 StateDirectory=mais-runner
 StateDirectoryMode=0700
 UMask=0077
+ExecStartPre=+/bin/sh -c 'if [ "$${CLOUD_RUNNER_ISOLATED:-0}" = 1 ]; then exec /usr/sbin/nft list table inet mais_runner_proxy >/dev/null; fi'
 ExecStart=/opt/mais-analysis/.venv/bin/python -m analysis.cloud.runner
 Restart=on-failure
 RestartSec=4
