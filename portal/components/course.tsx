@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, CalendarDays, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, SearchField } from "@/components/view-parts";
@@ -16,6 +18,17 @@ import {
 
 function searchText(value: string) {
   return value.toLocaleLowerCase("sk").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+}
+
+function GitLabLink({ href }: { href: string }) {
+  return <Button asChild className="bg-[#fc6d26] pl-2.5 pr-3 text-[#171321] hover:bg-[#ff8546]">
+    <a href={href} target="_blank" rel="noreferrer">
+      <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-[#fff7f2]">
+        <Image src="/gitlab-tanuki.svg" width={16} height={15} alt="" />
+      </span>
+      Otvoriť v GitLabe<ExternalLink aria-hidden="true" />
+    </a>
+  </Button>;
 }
 
 export function CourseOverview() {
@@ -93,7 +106,7 @@ type TeacherProject = ArtifactHistory & { main: MainCommit | null; group: Course
 
 export function CourseProject({ id }: { id: string }) {
   const path = "/course/projects/" + id;
-  const { data, error, retry } = useRemote<TeacherProject>(path, 30_000);
+  const { data, error, refreshing, retry } = useRemote<TeacherProject>(path, 30_000);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
 
@@ -125,35 +138,49 @@ export function CourseProject({ id }: { id: string }) {
   return <>
     <BackLink href={`#/course/groups/${data.group.id}`}>{data.group.name}</BackLink>
     <PageHeading title={data.student_name} description="Projekt Artifacts">
-      <Button asChild variant="outline"><a href={data.web_url} target="_blank" rel="noreferrer">Otvoriť v GitLabe<ExternalLink aria-hidden="true" /></a></Button>
+      <GitLabLink href={data.web_url} />
     </PageHeading>
     <Card className="gap-4 py-0">
       <CardHeader className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5 sm:py-4">
         <CardTitle className="flex items-center gap-2"><h2>Posledný commit</h2>
           <Badge variant="secondary" className="font-mono"><GitBranch aria-hidden="true" /> main</Badge>
         </CardTitle>
-        <Button size="sm" variant="ghost" onClick={retry} disabled={busy}><RefreshCw aria-hidden="true" />Obnoviť</Button>
+        <Button size="sm" variant="ghost" onClick={retry} disabled={busy || refreshing} className="disabled:opacity-70">
+          <RefreshCw className={refreshing ? "motion-safe:animate-spin" : undefined} aria-hidden="true" />Obnoviť
+        </Button>
       </CardHeader>
       <CardContent className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
-        {commit ? <>
-          <Item variant="muted" size="sm" className="flex-nowrap items-start">
-            <ItemMedia variant="icon" className="rounded-md border-none bg-card text-primary"><GitCommitHorizontal aria-hidden="true" /></ItemMedia>
+        <span className="sr-only" role="status">{refreshing ? "Obnovuje sa posledný commit…" : ""}</span>
+        <div className="relative" aria-busy={refreshing}>
+          <div className={refreshing ? "invisible" : undefined}>
+            {commit ? <Item variant="muted" size="sm" className="flex-nowrap items-start">
+              <ItemMedia variant="icon" className="rounded-md border-none bg-card text-primary"><GitCommitHorizontal aria-hidden="true" /></ItemMedia>
+              <ItemContent className="min-w-0">
+                <ItemTitle className="wrap-anywhere">{commit.title}</ItemTitle>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <a className="ui-link" href={commit.web_url} target="_blank" rel="noreferrer"><code className="commit-hash">{commit.sha.slice(0, 9)}</code></a>
+                  <time dateTime={commit.date} title={date(commit.date)}>{relativeDate(commit.date)}</time>
+                </div>
+              </ItemContent>
+            </Item> : <Notice error={false}>Vetva main v tomto projekte nie je dostupná.</Notice>}
+          </div>
+          {refreshing && <Item variant="muted" size="sm" className="absolute inset-0 flex-nowrap items-center" aria-hidden="true">
+            <Skeleton className="size-8 shrink-0 bg-card" />
             <ItemContent className="min-w-0">
-              <ItemTitle className="wrap-anywhere">{commit.title}</ItemTitle>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <a className="ui-link" href={commit.web_url} target="_blank" rel="noreferrer"><code className="commit-hash">{commit.sha.slice(0, 9)}</code></a>
-                <time dateTime={commit.date} title={date(commit.date)}>{relativeDate(commit.date)}</time>
-              </div>
+              <Skeleton className="h-3 w-3/4 max-w-72" />
+              {commit && <Skeleton className="h-2.5 w-32 max-w-full" />}
             </ItemContent>
-          </Item>
+          </Item>}
+        </div>
+        {commit && <>
           {last && <p className="text-sm text-muted-foreground">Posledný analyzovaný commit <a className="ui-link ml-1" href={`#/runs/${last.id}`}><code className="commit-hash">{last.commit.slice(0, 9)}</code></a></p>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Button onClick={() => void start(data, commit)} disabled={busy || data.history_pending}>
+            <Button onClick={() => void start(data, commit)} disabled={busy || refreshing || data.history_pending}>
               {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}{data.can_clone ? "Spustiť analýzu" : "Povoliť čítanie repozitára"}
             </Button>
             {!data.can_clone && <p className="text-xs text-muted-foreground">GitLab si pri prvom spustení v relácii vyžiada súhlas.</p>}
           </div>
-        </> : <Notice error={false}>Vetva main v tomto projekte nie je dostupná.</Notice>}
+        </>}
         {actionError && <Notice>{actionError}</Notice>}
       </CardContent>
     </Card>
@@ -166,7 +193,7 @@ export function StudentProfile() {
   const project = data?.project;
   return <>
     <PageHeading title={project?.student_name ?? "Môj profil"} description={project ? "Projekt Artifacts" : undefined}>
-      {project && <Button asChild variant="outline"><a href={project.web_url} target="_blank" rel="noreferrer">Otvoriť v GitLabe<ExternalLink aria-hidden="true" /></a></Button>}
+      {project && <GitLabLink href={project.web_url} />}
     </PageHeading>
     {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : project ? <RunHistory runs={project.runs} pending={project.history_pending} />
       : <Card className="py-0"><EmptyState icon={<FolderGit2 aria-hidden="true" />}

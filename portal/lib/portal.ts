@@ -119,6 +119,7 @@ export function useRemote<T>(path: string, interval = 0, keepPolling?: (value: T
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [completedRetry, setCompletedRetry] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -133,13 +134,15 @@ export function useRemote<T>(path: string, interval = 0, keepPolling?: (value: T
       } catch (problem) {
         if (controller.signal.aborted) return;
         setError(message(problem));
+      } finally {
+        if (!controller.signal.aborted) setCompletedRetry(retry);
       }
       if (interval && active) timer = setTimeout(load, interval);
     }
     void load();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [path, interval, keepPolling, retry]);
-  return { data, error, retry: () => setRetry((current) => current + 1) };
+  return { data, error, refreshing: completedRetry !== retry, retry: () => setRetry((current) => current + 1) };
 }
 
 export function message(error: unknown) {
