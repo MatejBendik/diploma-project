@@ -4,7 +4,7 @@
     "id": 0,
     "title": "MAiS · STRIDE model portálu a runnera",
     "owner": "",
-    "description": "Pracovný model v0.2 webového portálu MAiS pre diplomovú prácu. Referenčná architektúra je návrh nasadenia na dve TUKE Cloud VM podľa docs/CLOUD_PORTAL_SK.md a deploy/cloud/ v repozitári analýzy, revízia a890113. Lokálne overenie portálu je doložené v README_STANDUP_2026-12-03.md. Prevádzkové nastavenie dvoch VM, sieťové hranice a účinnosť opatrení vyžadujú potvrdenie na nasadení. V rozsahu sú portál, GitLab rozhrania, príprava, uloženie výsledkov a izolácia runnera. Správa infraštruktúry TUKE, interný dizajn GitLabu, zálohovacia topológia a funkčná bezpečnosť jednotlivých študentských aplikácií sú mimo rozsahu. Záznamy TM-01 až TM-11 vznikli posúdením podľa STRIDE a majú stav Open/TBD. Návrhy v poli Mitigations slúžia na validáciu a plánovanie."
+    "description": "Posúdenie STRIDE v0.3 pre zadanie č. 3 pokrýva webový portál MAiS, jeho rozhrania voči GitLabu, prípravu zdroja, výsledky a izoláciu runnera. Podkladom je návrh dvoch TUKE Cloud VM podľa docs/CLOUD_PORTAL_SK.md a deploy/cloud/ v revízii a890113. Máme doložené lokálne overenie portálu. Prevádzkové nastavenie dvoch VM a účinnosť opatrení treba potvrdiť pri nasadení. Závažnosť vychádza z kvalitatívnej matice dopad (D) × pravdepodobnosť (P), prispôsobenej portálu MAiS podľa všeobecného princípu OWASP Risk Rating Methodology. Dopad 1 znamená malú, ľahko napraviteľnú škodu, 2 narušenie konkrétneho behu, auditnej stopy alebo dočasnú nedostupnosť, 3 únik citlivých údajov, prevzatie privilégií alebo narušenie izolácie. Pravdepodobnosť 1 označuje nízku pri doložených kontrolách, 2 možný scenár pri zlyhaní kontroly alebo chybnom nasadení a 3 ľahko dosiahnuteľný scenár pri bežnom prístupe. Score uvádza súčin D × P. Opis každej hrozby uvádza hodnoty D a P a ich odôvodnenie. Skóre 1–2 je Low, 3–4 Medium, 6 High a 9 Critical. Pri odhade sa zohľadnili doložené kontroly v kóde a neoverené podmienky nasadenia. Stav Open znamená, že opatrenia ešte vyžadujú rozhodnutie alebo overenie."
   },
   "detail": {
     "contributors": [],
@@ -688,9 +688,10 @@
                   "type": "Spoofing",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Ak by zlyhalo viazanie OAuth odpovede na začatú reláciu alebo ochrana relácie, v portáli by sa dala zameniť identita učiteľa či študenta.",
-                  "mitigation": "Overiť viazanie OAuth state a callbacku na reláciu, HTTPS a príznaky cookies. Skontrolovať správanie neplatnej a ukončenej relácie."
+                  "severity": "Medium",
+                  "description": "D3, P1. Prevzatie učiteľskej relácie by sprístupnilo súkromné projekty a umožnilo spúšťať analýzy. Pravdepodobnosť znižuje jednorazový state viazaný na prehliadač, PKCE a ochrana cookies pri HTTPS (cloud/oauth.py).",
+                  "mitigation": "Overiť OAuth callback a príznaky cookies na HTTPS nasadení. Overiť odmietnutie expirovanej relácie a neplatnej alebo opakovanej OAuth odpovede.",
+                  "score": "3"
                 },
                 {
                   "id": "42ec0083-368e-567f-84b0-318573c0ffdb",
@@ -699,20 +700,22 @@
                   "type": "Elevation of privilege",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Chyba v kontrole členstva alebo vlastníctva behu by umožnila čítať cudzie výsledky či denník alebo spustiť analýzu mimo povolenej skupiny.",
-                  "mitigation": "Overovať aktuálne členstvo a prístup k objektu na serveri pre každý citlivý tok. Overiť maticu učiteľ, študent, iná skupina a odobraté členstvo."
+                  "severity": "High",
+                  "description": "D3, P2. Chyba v oprávneniach môže sprístupniť výsledky a denník inej skupiny. API už overuje rolu aj konkrétny projekt. Prístup sa posudzuje vo viacerých trasách a závisí od aktuálneho členstva v GitLabe (cloud/course_portal.py, cloud/api.py).",
+                  "mitigation": "Na citlivých trasách overovať oprávnenie na konkrétny projekt alebo beh. V regresných testoch pokryť cudziu skupinu, cudzí beh, denník a odobraté členstvo.",
+                  "score": "6"
                 },
                 {
                   "id": "9e37f5e7-e0a4-5663-8b98-d835397c846f",
                   "number": 3,
-                  "title": "TM-03 · Chýba väzba medzi úlohou a identitou",
+                  "title": "TM-03 · Nedostatočná auditná stopa spustenia",
                   "type": "Repudiation",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Bez dôveryhodného záznamu priradeného k používateľovi, projektu, commitu a času sa nedá spätne potvrdiť, kto spustil sporný beh.",
-                  "mitigation": "Overiť, či vzniká dohľadateľný auditný záznam s identitou, GitLab ID projektu, SHA, ID behu a časom. Obmedziť právo meniť záznamy a nezapisovať tajomstvá."
+                  "severity": "Medium",
+                  "description": "D2, P2. Pri spornom behu môže byť ťažké určiť, kto ho spustil. Príprava uchováva odtlačok relácie a identitu nesie záznam relácie, ktorý sa pri odhlásení alebo expirácii vymaže (cloud/course_portal.py, cloud/oauth.py, cloud/preparer.py).",
+                  "mitigation": "Pri spustení uložiť auditný záznam s GitLab ID používateľa a projektu, SHA, ID behu a časom. Obmedziť prístup k auditnej stope a vynechať tokeny. Overiť dohľadanie po odhlásení.",
+                  "score": "4"
                 },
                 {
                   "id": "1b2823ed-80a9-574d-84fa-7f2fdd4ad433",
@@ -721,9 +724,10 @@
                   "type": "Denial of service",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Nadmerný počet príprav a behov môže obsadiť kapacitu runnera, disk pre balíky alebo čas analýzy na úkor ostatných skupín.",
-                  "mitigation": "Overiť súbežnosť a limity veľkosti, času a retencie. Posúdiť kvóty pre používateľov a skupiny podľa výsledkov prevádzkového overenia."
+                  "severity": "Medium",
+                  "description": "D2, P2. Dlhý rad môže oddialiť výsledky pre viac skupín. Spustenie vyžaduje oprávnenie učiteľa a totožná aktívna úloha v relácii sa deduplikuje. Pri jednom aktívnom behu sa rozličné platné úlohy môžu nahromadiť (cloud/course_portal.py, cloud/api.py).",
+                  "mitigation": "Zaviesť kvóty pre počet čakajúcich úloh na používateľa alebo skupinu. Nastaviť upozornenie na dĺžku radu a overiť správanie pri súbežných požiadavkách.",
+                  "score": "4"
                 }
               ],
               "threatFrequency": {
@@ -867,9 +871,10 @@
                   "type": "Tampering",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Zámena projektu, commitu alebo pripraveného zdroja by priradila výsledok inému odovzdaniu.",
-                  "mitigation": "Pri príprave overiť hostiteľa, skupinu a identitu projektu. Overiť zhodu vybraného SHA s pripraveným zdrojom a tým, čo runner skutočne vyhodnotí."
+                  "severity": "Low",
+                  "description": "D2, P1. Zámena zdroja by znehodnotila výsledok konkrétneho odovzdania. Služba overuje projekt a oprávnenia, balík pripne k požadovanému SHA a runner skontroluje SHA po získaní zdroja (cloud/preparer.py, cloud/git_source.py).",
+                  "mitigation": "Zachovať väzbu medzi GitLab ID projektu, SHA, balíkom a behom. Overiť odmietnutie nesprávneho projektu alebo commitu aj pri zmene vetvy počas prípravy.",
+                  "score": "2"
                 }
               ],
               "threatFrequency": {
@@ -1014,9 +1019,10 @@
                   "type": "Information disclosure",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Príliš široký prístup k databáze, zálohám či diagnostike môže sprístupniť súkromné údaje o projektoch a reláciách.",
-                  "mitigation": "Overiť prístup k databáze a zálohám, oddelenú správu kľúčov, redakciu diagnostiky a dobu uchovávania. Overiť obnovu bez rozšírenia prístupov."
+                  "severity": "High",
+                  "description": "D3, P2. Databáza a jej zálohy zhromažďujú identity, údaje projektov a diagnostiku. Šifrovanie OAuth grantov a adaptérov obmedzuje dopad úniku týchto polí. Prístup k zálohám a rozsah diagnostiky stále závisia od konfigurácie (cloud/db.py, docs/CLOUD_PORTAL_SK.md).",
+                  "mitigation": "Obmedziť prístup k databáze a zálohám, spravovať kľúče oddelene a filtrovať citlivé údaje z diagnostiky. Overiť dobu uchovávania a obnovu zo zálohy s rovnakými oprávneniami.",
+                  "score": "6"
                 }
               ],
               "hasOpenThreats": true,
@@ -2461,9 +2467,10 @@
                   "type": "Elevation of privilege",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Neoverená alebo nesprávne nasadená izolácia môže dať študentskému projektu prístup k prostriedkom VM, iným behom alebo k údajom runnera.",
-                  "mitigation": "Na cieľovej VM overiť rootless Docker, politiku Compose, vyhradenú identitu a neprístupnosť hostiteľských súborov a tajomstiev pomocou syntetickej kontrolnej úlohy."
+                  "severity": "High",
+                  "description": "D3, P2. Narušenie izolácie ohrozuje údaje a ďalšie behy na runner VM. Runner spracúva nedôveryhodný kód pri bežnej úlohe. Účinok rootless Dockeru a obmedzení Compose treba overiť na cieľovej VM (cloud/runner.py).",
+                  "mitigation": "Na cieľovej VM overiť rootless režim, izoláciu sietí a blokovanie prístupu ku kritickým súborom a Docker socketu. Na skúšku použiť syntetické dáta a samostatný testovací beh.",
+                  "score": "6"
                 }
               ],
               "threatFrequency": {
@@ -2741,9 +2748,10 @@
                   "type": "Denial of service",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Nadmerné nároky zostavenia alebo behu môžu vyčerpať kapacitu VM a zablokovať nasledujúce úlohy.",
-                  "mitigation": "Overiť cgroups, časové a diskové limity, ukončenie a čistenie po prerušení. Zmerať, či po zastavení vie VM spracovať ďalší syntetický beh."
+                  "severity": "Medium",
+                  "description": "D2, P2. Náročný build môže zdržať ďalšie úlohy. Kód sleduje čas a voľné miesto na disku. Limity CPU a pamäte sú v návrhu nasadenia. Čistenie aj kapacitu disku treba overiť na VM (cloud/runner.py).",
+                  "mitigation": "Overiť limity CPU, pamäte, času a využitia disku. Po ukončení náročného syntetického behu skontrolovať čistenie prostriedkov a úspešný štart ďalšej úlohy.",
+                  "score": "4"
                 }
               ],
               "threatFrequency": {
@@ -3085,9 +3093,10 @@
                   "type": "Tampering",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Pri chybnom priradení identity runnera, lease alebo kontextu úlohy môže byť karta zapísaná pod nesprávny beh.",
-                  "mitigation": "Overiť TLS, kontrolu runner tokenu, platnosť lease, väzbu na ID úlohy a SHA a správanie pri oneskorenom alebo opakovanom výsledku."
+                  "severity": "Low",
+                  "description": "D2, P1. Zámena výsledku poškodí integritu jedného behu. FastAPI overuje token, identifikátor pokusu, lease a SHA. Pri opakovaní kontroluje aj zhodu odtlačku výsledku (cloud/api.py).",
+                  "mitigation": "Overiť odmietnutie cudzieho alebo expirovaného pokusu, nezhodného SHA a zmeneného opakovaného výsledku. Overiť úspešné potvrdenie identického opakovania.",
+                  "score": "2"
                 },
                 {
                   "id": "fd07cda1-2caf-5d4b-bdf0-e5f6c3e0da20",
@@ -3096,9 +3105,10 @@
                   "type": "Information disclosure",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Nesprávna autorizácia sťahovania alebo zapísanie citlivých údajov do diagnostiky môže sprístupniť súkromné odovzdanie, prihlasovacie údaje syntetických účtov alebo token runnera.",
-                  "mitigation": "Overiť priradenie sťahovania k platnému pokusu, ochranu adaptéra v pracovnom adresári, práva tokenového súboru a absenciu citlivých údajov v diagnostike."
+                  "severity": "High",
+                  "description": "D3, P2. Git balík obsahuje súkromný zdroj a adaptér môže obsahovať údaje syntetických účtov. HTTPS, kontrola pokusu a súkromný pracovný priečinok znižujú riziko. Chybná konfigurácia súborov či diagnostiky ho ponecháva (cloud/api.py, cloud/runner.py).",
+                  "mitigation": "Obmedziť prístup k balíku na platný pokus. Overiť práva a čistenie pracovného priečinka, uloženie tokenu mimo projektu a absenciu citlivých údajov v diagnostike.",
+                  "score": "6"
                 }
               ],
               "trustBoundaryIds": [
@@ -3248,7 +3258,7 @@
             "data": {
               "type": "tm.Flow",
               "name": "F13 · Požiadavky pri zostavení",
-              "description": "Sťahovanie obrazov a závislostí cez lokálnu HTTP proxy pri zostavení. Hodnota Encrypted zostáva vypnutá pre proxy hop. Šifrovanie konkrétnej tunelovanej relácie závisí od jej protokolu.",
+              "description": "Sťahovanie obrazov a závislostí počas buildu ide cez lokálnu HTTP proxy. Prípadné šifrovanie závisí od protokolu tunelovaného spojenia.",
               "outOfScope": false,
               "reasonOutOfScope": "",
               "hasOpenThreats": true,
@@ -3264,9 +3274,10 @@
                   "type": "Information disclosure",
                   "modelType": "STRIDE",
                   "status": "Open",
-                  "severity": "TBD",
-                  "description": "Chyba v politike výstupnej siete môže sprístupniť externým cieľom kód odovzdania alebo údaje z pracovného prostredia.",
-                  "mitigation": "Overiť deny-by-default pre build, konkrétne povolené domény a oddelenie runtime siete. Overiť iba povolené a zamietnuté ciele so syntetickým vstupom."
+                  "severity": "High",
+                  "description": "D3, P2. Únik by sprístupnil zdroj odovzdania. Build potrebuje sieť k závislostiam. Squid povoľuje vybrané domény a runtime používa internú sieť. Účinnosť pravidiel závisí od nasadenia (deploy/cloud/squid.conf).",
+                  "mitigation": "Vynútiť povolené ciele buildu cez proxy a internú runtime sieť. Syntetickou úlohou overiť povolený cieľ, odmietnutie neschváleného cieľa a neprístupnosť chránenej siete.",
+                  "score": "6"
                 }
               ],
               "trustBoundaryIds": []
