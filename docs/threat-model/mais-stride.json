@@ -1,0 +1,3713 @@
+{
+  "version": "2.6.2",
+  "summary": {
+    "id": 0,
+    "title": "MAiS · STRIDE model portálu a runnera",
+    "owner": "",
+    "description": "Pracovný model v0.2 webového portálu MAiS pre diplomovú prácu. Referenčná architektúra je návrh nasadenia na dve TUKE Cloud VM podľa docs/CLOUD_PORTAL_SK.md a deploy/cloud/ v repozitári analýzy, revízia a890113. Lokálne overenie portálu je doložené v README_STANDUP_2026-12-03.md. Prevádzkové nastavenie dvoch VM, sieťové hranice a účinnosť opatrení vyžadujú potvrdenie na nasadení. V rozsahu sú portál, GitLab rozhrania, príprava, uloženie výsledkov a izolácia runnera. Správa infraštruktúry TUKE, interný dizajn GitLabu, zálohovacia topológia a funkčná bezpečnosť jednotlivých študentských aplikácií sú mimo rozsahu. Záznamy TM-01 až TM-11 vznikli posúdením podľa STRIDE a majú stav Open/TBD. Návrhy v poli Mitigations slúžia na validáciu a plánovanie."
+  },
+  "detail": {
+    "contributors": [],
+    "reviewer": "",
+    "diagramTop": 2,
+    "threatTop": 11,
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "01 · Portál, identita a príprava zdroja",
+        "description": "Plánovaná topológia TUKE Cloud. Prehliadač komunikuje s portálom cez Nginx a s externým KPI FEI TUKE GitLabom. Druhý diagram nadväzuje na Nginx a FastAPI pri spracovaní úloh runnerom.",
+        "diagramType": "STRIDE",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [
+          {
+            "id": "ad8d2c92-3972-5cca-a439-2ee5443bf700",
+            "shape": "trust-boundary-box",
+            "visible": true,
+            "zIndex": -50,
+            "position": {
+              "x": 275,
+              "y": 60
+            },
+            "size": {
+              "width": 995,
+              "height": 710
+            },
+            "attrs": {
+              "label": {
+                "text": "B1 · VM s portálom",
+                "refX": 24,
+                "refY": 14,
+                "textAnchor": "start"
+              }
+            },
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "B1 · VM s portálom",
+              "description": "Plánovaná VM pod správou portálu. Nginx ukončuje externé HTTPS. FastAPI a Next.js počúvajú na loopbacku; PostgreSQL je lokálny.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "de246112-1048-585a-b45e-d291ddf6a61a",
+                "ddb4cf1e-41eb-51ae-8a20-e8b5db5730f1",
+                "9232d756-3c9c-5b99-8b22-d167089b8bab",
+                "f265528e-4405-5840-8129-ff8cb3a05f68",
+                "2299b328-e3bd-56e6-b5c4-6c3a57ff211b",
+                "414fc2ad-5ba7-5d75-8a8c-3c58006a4a15"
+              ],
+              "crossingFlows": [
+                "f2fa6ebb-21c1-52d0-9244-b59c0d131d4b",
+                "7ad8f18c-5b3b-56a3-9ed8-f45f1b47ef95",
+                "81cfc858-e03b-5c4a-8970-52e05a4f349e"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 26,
+              "y": 170
+            },
+            "size": {
+              "width": 170,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Učiteľ / študent\nprehliadač"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "83469789-76e8-575f-8a8c-adaf8f2a0807"
+                },
+                {
+                  "group": "right",
+                  "id": "ed5245f7-158c-582a-b2ff-30c6e8d0288b"
+                },
+                {
+                  "group": "bottom",
+                  "id": "4e7cba20-08f5-5b30-a713-0eb5ef926a8d"
+                },
+                {
+                  "group": "left",
+                  "id": "520da1db-35e8-52b6-a26c-545bfaee20ef"
+                }
+              ]
+            },
+            "id": "cda81d19-6143-5068-a856-a37ff88ecdcf",
+            "data": {
+              "name": "Učiteľ / študent prehliadač",
+              "description": "Učiteľ spúšťa behy a číta priebeh v rámci prístupných skupín; študent číta vlastné hotové výsledky. Rozdielne roly v spoločnom klientovi.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 26,
+              "y": 455
+            },
+            "size": {
+              "width": 170,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "KPI FEI TUKE\nGitLab"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "5710c67e-d884-5461-8161-ae5f36751dd6"
+                },
+                {
+                  "group": "right",
+                  "id": "6fc1dedb-79dc-590b-afd8-b0f89c78638b"
+                },
+                {
+                  "group": "bottom",
+                  "id": "e7ed8692-b4d1-5c96-8774-a26dc4cda358"
+                },
+                {
+                  "group": "left",
+                  "id": "9a95f7c8-2b50-5d8f-bb93-276465e601e3"
+                }
+              ]
+            },
+            "id": "8cb53763-6343-5b9b-a063-2e1e1f639e41",
+            "data": {
+              "name": "KPI FEI TUKE GitLab",
+              "description": "Externý poskytovateľ OAuth, identity, členstva a zdrojového kódu. Model zahŕňa rozhrania voči portálu.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": true
+            }
+          },
+          {
+            "position": {
+              "x": 326,
+              "y": 154
+            },
+            "size": {
+              "width": 112,
+              "height": 112
+            },
+            "attrs": {
+              "text": {
+                "text": "Nginx"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "9dbd3912-56d1-5e96-b294-d8b53524bf45"
+                },
+                {
+                  "group": "right",
+                  "id": "07d37422-9837-5786-b638-5ffb525e5c6c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a1a522c6-4eef-5259-a821-b3429cdd7658"
+                },
+                {
+                  "group": "left",
+                  "id": "c048a3f8-764e-5429-adf7-f9a0be82acb7"
+                }
+              ]
+            },
+            "id": "de246112-1048-585a-b45e-d291ddf6a61a",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Nginx",
+              "description": "TLS terminácia a smerovanie na web, API a runner API. Produkčná konfigurácia je vzor pre TUKE Cloud.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 642,
+              "y": 154
+            },
+            "size": {
+              "width": 112,
+              "height": 112
+            },
+            "attrs": {
+              "text": {
+                "text": "Next.js\nweb"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "ce0322db-6d23-52b8-8bd2-077f1f86b32c"
+                },
+                {
+                  "group": "right",
+                  "id": "4cdfae59-4565-51a2-853e-4ff4d0bca9f3"
+                },
+                {
+                  "group": "bottom",
+                  "id": "e8b9bfd6-da25-570c-83a3-c838949f702c"
+                },
+                {
+                  "group": "left",
+                  "id": "8ec8be12-2c3c-5489-9c5a-67e8faef56ac"
+                }
+              ]
+            },
+            "id": "ddb4cf1e-41eb-51ae-8a20-e8b5db5730f1",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Next.js web",
+              "description": "Poskytuje používateľské rozhranie. Volania prehliadača na /api smeruje Nginx priamo do FastAPI.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 642,
+              "y": 439
+            },
+            "size": {
+              "width": 112,
+              "height": 112
+            },
+            "attrs": {
+              "text": {
+                "text": "FastAPI"
+              },
+              "body": {
+                "stroke": "#d32f2f",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "d3a0dbec-95aa-52d3-8c56-873041b028fd"
+                },
+                {
+                  "group": "right",
+                  "id": "2911f55c-0001-5e3b-84fe-553872873979"
+                },
+                {
+                  "group": "bottom",
+                  "id": "213e4e8b-8e78-502e-925c-c46bd904bf45"
+                },
+                {
+                  "group": "left",
+                  "id": "7c3580fd-bf26-51ca-ac3a-375bdf1cb67a"
+                }
+              ]
+            },
+            "id": "9232d756-3c9c-5b99-8b22-d167089b8bab",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "FastAPI",
+              "description": "Prihlásenie, autorizácia, príprava a rad úloh, metriky a história. Rozhranie pre runner je v druhom diagrame.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "5bcfbe6d-f394-524b-b5e4-711ae3d41799",
+                  "number": 1,
+                  "title": "TM-01 · Zneužitie identity alebo relácie",
+                  "type": "Spoofing",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Ak by zlyhalo viazanie OAuth odpovede na začatú reláciu alebo ochrana relácie, v portáli by sa dala zameniť identita učiteľa či študenta.",
+                  "mitigation": "Overiť viazanie OAuth state a callbacku na reláciu, HTTPS a príznaky cookies. Skontrolovať správanie neplatnej a ukončenej relácie."
+                },
+                {
+                  "id": "42ec0083-368e-567f-84b0-318573c0ffdb",
+                  "number": 2,
+                  "title": "TM-02 · Prístup mimo priradeného projektu",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Chyba v kontrole členstva alebo vlastníctva behu by umožnila čítať cudzie výsledky či denník alebo spustiť analýzu mimo povolenej skupiny.",
+                  "mitigation": "Overovať aktuálne členstvo a prístup k objektu na serveri pre každý citlivý tok. Overiť maticu učiteľ, študent, iná skupina a odobraté členstvo."
+                },
+                {
+                  "id": "9e37f5e7-e0a4-5663-8b98-d835397c846f",
+                  "number": 3,
+                  "title": "TM-03 · Chýba väzba medzi úlohou a identitou",
+                  "type": "Repudiation",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Bez dôveryhodného záznamu priradeného k používateľovi, projektu, commitu a času sa nedá spätne potvrdiť, kto spustil sporný beh.",
+                  "mitigation": "Overiť, či vzniká dohľadateľný auditný záznam s identitou, GitLab ID projektu, SHA, ID behu a časom. Obmedziť právo meniť záznamy a nezapisovať tajomstvá."
+                },
+                {
+                  "id": "1b2823ed-80a9-574d-84fa-7f2fdd4ad433",
+                  "number": 4,
+                  "title": "TM-04 · Zaplnenie radu analýz",
+                  "type": "Denial of service",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Nadmerný počet príprav a behov môže obsadiť kapacitu runnera, disk pre balíky alebo čas analýzy na úkor ostatných skupín.",
+                  "mitigation": "Overiť súbežnosť a limity veľkosti, času a retencie. Posúdiť kvóty pre používateľov a skupiny podľa výsledkov prevádzkového overenia."
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 326,
+              "y": 439
+            },
+            "size": {
+              "width": 112,
+              "height": 112
+            },
+            "attrs": {
+              "text": {
+                "text": "Služba\nprípravy"
+              },
+              "body": {
+                "stroke": "#d32f2f",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "4fea60f4-9843-5ff6-b4d4-3d44a5527578"
+                },
+                {
+                  "group": "right",
+                  "id": "9aa0b76e-21b6-5573-b77a-4243456c4da7"
+                },
+                {
+                  "group": "bottom",
+                  "id": "9776cb15-fd9d-53e4-9f0d-45cb4440f736"
+                },
+                {
+                  "group": "left",
+                  "id": "36a6f63c-9f40-5b8f-9d87-73b5b6f32499"
+                }
+              ]
+            },
+            "id": "f265528e-4405-5840-8129-ff8cb3a05f68",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Služba prípravy",
+              "description": "Preberie úlohu, získa povolený zdroj, pripraví Git bundle pre konkrétny commit a aktualizuje stav prípravy.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "1b615305-5a59-5444-be23-8e5aa6c8961c",
+                  "number": 5,
+                  "title": "TM-05 · Zámena zdroja analyzovaného behu",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Zámena projektu, commitu alebo pripraveného zdroja by priradila výsledok inému odovzdaniu.",
+                  "mitigation": "Pri príprave overiť hostiteľa, skupinu a identitu projektu. Overiť zhodu vybraného SHA s pripraveným zdrojom a tým, čo runner skutočne vyhodnotí."
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 1023,
+              "y": 458
+            },
+            "size": {
+              "width": 185,
+              "height": 74
+            },
+            "attrs": {
+              "text": {
+                "text": "PostgreSQL"
+              },
+              "topLine": {
+                "stroke": "#d32f2f",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#d32f2f",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "4e4fb062-58dc-5e75-8d42-4a5056589b74"
+                },
+                {
+                  "group": "right",
+                  "id": "3aff64ba-82e7-5701-ae0b-355a6969d02c"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a73842df-f5d8-5a78-b930-8c1b9d8a8c05"
+                },
+                {
+                  "group": "left",
+                  "id": "976c5766-962d-5b95-9d20-9778b2180167"
+                }
+              ]
+            },
+            "id": "2299b328-e3bd-56e6-b5c4-6c3a57ff211b",
+            "data": {
+              "name": "PostgreSQL",
+              "description": "Relácie, stav radu, história, výsledky a diagnostika behov. Pole Stores Credentials označuje citlivé údaje vrátane uložených šifrovaných údajov relácií.",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [
+                {
+                  "id": "d1be920b-4db4-592e-99eb-e299902bda43",
+                  "number": 6,
+                  "title": "TM-06 · Sprístupnenie relácií alebo diagnostiky",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Príliš široký prístup k databáze, zálohám či diagnostike môže sprístupniť súkromné údaje o projektoch a reláciách.",
+                  "mitigation": "Overiť prístup k databáze a zálohám, oddelenú správu kľúčov, redakciu diagnostiky a dobu uchovávania. Overiť obnovu bez rozšírenia prístupov."
+                }
+              ],
+              "hasOpenThreats": true,
+              "isALog": false,
+              "storesCredentials": true,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "position": {
+              "x": 1023,
+              "y": 616
+            },
+            "size": {
+              "width": 185,
+              "height": 74
+            },
+            "attrs": {
+              "text": {
+                "text": "Dočasné Git balíky"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "56c4f011-78b2-5bc6-ba85-221c89b0c29b"
+                },
+                {
+                  "group": "right",
+                  "id": "24a51d22-0675-594c-b20c-b4cc4bee7198"
+                },
+                {
+                  "group": "bottom",
+                  "id": "7abbcb9e-353a-5edf-86d6-ebd1b11722bc"
+                },
+                {
+                  "group": "left",
+                  "id": "27efec37-b316-5942-9b77-1e94d9dc83a9"
+                }
+              ]
+            },
+            "id": "414fc2ad-5ba7-5d75-8a8c-3c58006a4a15",
+            "data": {
+              "name": "Dočasné Git balíky",
+              "description": "Lokálne súbory na VM s portálom a obmedzenou životnosťou. API sprístupňuje balík runnerovi v rámci platného behu.",
+              "type": "tm.Store",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": false,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F01 · Web a API",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": -12
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F01 · Web a API",
+              "description": "Web, relácia, akcie používateľa a výsledky. V návrhu je spojenie dostupné cez sieť TUKE alebo VPN.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "threats": [],
+              "trustBoundaryIds": [
+                "ad8d2c92-3972-5cca-a439-2ee5443bf700"
+              ]
+            },
+            "id": "f2fa6ebb-21c1-52d0-9244-b59c0d131d4b",
+            "source": {
+              "cell": "cda81d19-6143-5068-a856-a37ff88ecdcf",
+              "port": "ed5245f7-158c-582a-b2ff-30c6e8d0288b"
+            },
+            "target": {
+              "cell": "de246112-1048-585a-b45e-d291ddf6a61a",
+              "port": "c048a3f8-764e-5429-adf7-f9a0be82acb7"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F02 · Webové rozhranie",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F02 · Webové rozhranie",
+              "description": "Smerovanie webových požiadaviek na Next.js cez loopback.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "HTTP / loopback",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "9b4b274a-d664-53e1-8fe6-a539940cb30d",
+            "source": {
+              "cell": "de246112-1048-585a-b45e-d291ddf6a61a",
+              "port": "07d37422-9837-5786-b638-5ffb525e5c6c"
+            },
+            "target": {
+              "cell": "ddb4cf1e-41eb-51ae-8a20-e8b5db5730f1",
+              "port": "8ec8be12-2c3c-5489-9c5a-67e8faef56ac"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F03 · API a OAuth callback",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F03 · API a OAuth callback",
+              "description": "Smerovanie používateľského a runner API na FastAPI. Runner je zobrazený v diagrame 02.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "HTTP / loopback",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "b227baf3-1e43-525a-a766-b092713bc80c",
+            "source": {
+              "cell": "de246112-1048-585a-b45e-d291ddf6a61a",
+              "port": "a1a522c6-4eef-5259-a821-b3429cdd7658"
+            },
+            "target": {
+              "cell": "9232d756-3c9c-5b99-8b22-d167089b8bab",
+              "port": "d3a0dbec-95aa-52d3-8c56-873041b028fd"
+            },
+            "vertices": [
+              {
+                "x": 382,
+                "y": 320
+              },
+              {
+                "x": 698,
+                "y": 320
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F04 · OAuth v prehliadači",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F04 · OAuth v prehliadači",
+              "description": "Prihlásenie a súhlas v GitLabe. Autorizačný kód GitLab vracia cez prehliadač na adresu portálu (F01).",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS / OAuth 2.0",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "983ae705-3630-56a8-a231-18b57768b791",
+            "source": {
+              "cell": "cda81d19-6143-5068-a856-a37ff88ecdcf",
+              "port": "4e7cba20-08f5-5b30-a713-0eb5ef926a8d"
+            },
+            "target": {
+              "cell": "8cb53763-6343-5b9b-a063-2e1e1f639e41",
+              "port": "5710c67e-d884-5461-8161-ae5f36751dd6"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F05 · Identita a členstvo",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.28,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F05 · Identita a členstvo",
+              "description": "Backendová výmena autorizačného kódu za token a dopyty na identitu, členstvo a projekty cez GitLab API.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS",
+              "threats": [],
+              "trustBoundaryIds": [
+                "ad8d2c92-3972-5cca-a439-2ee5443bf700"
+              ]
+            },
+            "id": "7ad8f18c-5b3b-56a3-9ed8-f45f1b47ef95",
+            "source": {
+              "cell": "9232d756-3c9c-5b99-8b22-d167089b8bab",
+              "port": "7c3580fd-bf26-51ca-ac3a-375bdf1cb67a"
+            },
+            "target": {
+              "cell": "8cb53763-6343-5b9b-a063-2e1e1f639e41",
+              "port": "e7ed8692-b4d1-5c96-8774-a26dc4cda358"
+            },
+            "vertices": [
+              {
+                "x": 548,
+                "y": 495
+              },
+              {
+                "x": 548,
+                "y": 389
+              },
+              {
+                "x": 230,
+                "y": 389
+              },
+              {
+                "x": 230,
+                "y": 594
+              },
+              {
+                "x": 111,
+                "y": 594
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F06 · GitLab API a Git",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 13
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F06 · GitLab API a Git",
+              "description": "Pri SSO služba prípravy použije delegovaný OAuth prístup učiteľa. Cez GitLab API pred klonovaním overí projekt a členstvo učiteľa v skupine. Pri delegovanom prístupe skontroluje aj rozsah read_repository. Git cez HTTPS načíta zdroj na požadovanom commite a služba z neho pripraví Git balík.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS / GitLab REST API a Git",
+              "threats": [],
+              "trustBoundaryIds": [
+                "ad8d2c92-3972-5cca-a439-2ee5443bf700"
+              ]
+            },
+            "id": "81cfc858-e03b-5c4a-8970-52e05a4f349e",
+            "source": {
+              "cell": "f265528e-4405-5840-8129-ff8cb3a05f68",
+              "port": "36a6f63c-9f40-5b8f-9d87-73b5b6f32499"
+            },
+            "target": {
+              "cell": "8cb53763-6343-5b9b-a063-2e1e1f639e41",
+              "port": "6fc1dedb-79dc-590b-afd8-b0f89c78638b"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F07 · Relácie, úlohy, výsledky",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F07 · Relácie, úlohy, výsledky",
+              "description": "FastAPI číta a zapisuje stav, výsledky, relácie a históriu do PostgreSQL.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "PostgreSQL / Unix socket",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "22114926-fc38-5bb0-8043-88513218b956",
+            "source": {
+              "cell": "9232d756-3c9c-5b99-8b22-d167089b8bab",
+              "port": "2911f55c-0001-5e3b-84fe-553872873979"
+            },
+            "target": {
+              "cell": "2299b328-e3bd-56e6-b5c4-6c3a57ff211b",
+              "port": "976c5766-962d-5b95-9d20-9778b2180167"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F08 · Rad príprav a stav",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.62,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F08 · Rad príprav a stav",
+              "description": "Služba prípravy číta úlohy a pri SSO aj údaje potrebné pre delegovaný OAuth prístup. Ukladá metadáta a informácie o stave prípravy.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "PostgreSQL / Unix socket",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "e59cf368-ce93-5e5a-9b54-47009394cb0a",
+            "source": {
+              "cell": "f265528e-4405-5840-8129-ff8cb3a05f68",
+              "port": "4fea60f4-9843-5ff6-b4d4-3d44a5527578"
+            },
+            "target": {
+              "cell": "2299b328-e3bd-56e6-b5c4-6c3a57ff211b",
+              "port": "4e4fb062-58dc-5e75-8d42-4a5056589b74"
+            },
+            "vertices": [
+              {
+                "x": 382,
+                "y": 359
+              },
+              {
+                "x": 1115,
+                "y": 359
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F09 · Zápis Git balíka",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.44,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F09 · Zápis Git balíka",
+              "description": "Príprava zapíše súbor lokálne a sprístupní ho na stiahnutie v rámci relevantnej úlohy.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Lokálny súborový systém",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "5991f124-a995-5640-aa0a-f249547ed8c6",
+            "source": {
+              "cell": "f265528e-4405-5840-8129-ff8cb3a05f68",
+              "port": "9776cb15-fd9d-53e4-9f0d-45cb4440f736"
+            },
+            "target": {
+              "cell": "414fc2ad-5ba7-5d75-8a8c-3c58006a4a15",
+              "port": "7abbcb9e-353a-5edf-86d6-ebd1b11722bc"
+            },
+            "vertices": [
+              {
+                "x": 382,
+                "y": 731
+              },
+              {
+                "x": 1115,
+                "y": 731
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F10 · Čítanie Git balíka",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.58,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F10 · Čítanie Git balíka",
+              "description": "API číta lokálny balík pri obsluhe autorizovaného sťahovania runnerom.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Lokálny súborový systém",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "ccbee436-0a6c-5ea0-aee7-eb36186b8168",
+            "source": {
+              "cell": "9232d756-3c9c-5b99-8b22-d167089b8bab",
+              "port": "213e4e8b-8e78-502e-925c-c46bd904bf45"
+            },
+            "target": {
+              "cell": "414fc2ad-5ba7-5d75-8a8c-3c58006a4a15",
+              "port": "27efec37-b316-5942-9b77-1e94d9dc83a9"
+            },
+            "vertices": [
+              {
+                "x": 698,
+                "y": 653
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "title": "02 · Runner a izolácia študentského kódu",
+        "description": "Plánované oddelenie runner VM od portálu. Prevzatie úlohy s adaptérom a odoslanie výsledku prechádzajú cez HTTPS. Hranica B3 vymedzuje internú sieť behu, v ktorej sonda k6 komunikuje so študentskými službami. Hostiteľský Docker/Compose riadi izoláciu zvonka.",
+        "diagramType": "STRIDE",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [
+          {
+            "id": "8b9df8c9-2780-53e4-b21b-3b59e7a97a4f",
+            "shape": "trust-boundary-box",
+            "visible": true,
+            "zIndex": -50,
+            "position": {
+              "x": 347,
+              "y": 65
+            },
+            "size": {
+              "width": 1045,
+              "height": 650
+            },
+            "attrs": {
+              "label": {
+                "text": "B2 · VM s runnerom",
+                "refX": 24,
+                "refY": 14,
+                "textAnchor": "start"
+              }
+            },
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "B2 · VM s runnerom",
+              "description": "Vyhradená Linux VM pre behy. Zahŕňa riadiaci proces, rootless Docker, kontajnery jednotlivých behov a lokálnu proxy na sťahovanie povolených závislostí.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "0abb9b71-178c-5878-b430-c7cf8cd943a7",
+                "98546891-3ac0-508a-a541-da284782ae0a",
+                "a65e36fd-fe21-5d42-b68c-4c0a2809bcb9",
+                "8faa592c-dc96-5123-a8b9-b73f7f7d2fcf",
+                "7e616237-6ae7-5a33-b8ac-9e520e928f12",
+                "c6a7b365-fd8a-5633-a1d3-294f700f84cd"
+              ],
+              "crossingFlows": [
+                "e4b2e2eb-e036-5e6f-bc5d-86707d885d66",
+                "87feb53d-4630-5f3d-aead-0719eaf2222d"
+              ]
+            }
+          },
+          {
+            "id": "0abb9b71-178c-5878-b430-c7cf8cd943a7",
+            "shape": "trust-boundary-box",
+            "visible": true,
+            "zIndex": -50,
+            "position": {
+              "x": 966,
+              "y": 164
+            },
+            "size": {
+              "width": 376,
+              "height": 405
+            },
+            "attrs": {
+              "label": {
+                "text": "B3 · Interná sieť behu",
+                "refX": 24,
+                "refY": 14,
+                "textAnchor": "start"
+              }
+            },
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "B3 · Interná sieť behu",
+              "description": "Oddelená runtime sieť pre študentské služby a merací kontajner k6. Docker Compose nastaví sieť ako internú a odstráni publikovanie portov na hostiteľovi. Dostupnosť a účinnosť izolácie treba overiť na cieľovej VM.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "8faa592c-dc96-5123-a8b9-b73f7f7d2fcf",
+                "7e616237-6ae7-5a33-b8ac-9e520e928f12"
+              ],
+              "crossingFlows": [
+                "1523cd67-e93f-5864-87c3-bcd8c27f5b72",
+                "d82331ad-ff6f-5709-9897-da69874731e0",
+                "a8242b58-01f2-531c-bc55-bbe6fd4ee30b"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 22,
+              "y": 231
+            },
+            "size": {
+              "width": 138,
+              "height": 138
+            },
+            "attrs": {
+              "text": {
+                "text": "Nginx → FastAPI\nrunner API"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "7d550a78-a9fc-5ae4-a4db-4275adf13467"
+                },
+                {
+                  "group": "right",
+                  "id": "ac3b7eb2-4f00-58bf-8c77-2c620e3618a9"
+                },
+                {
+                  "group": "bottom",
+                  "id": "6f76dbf4-d3fd-510a-8e16-02eb783bda2f"
+                },
+                {
+                  "group": "left",
+                  "id": "a2446aa6-9c38-5ca8-8467-727e5cc4ce19"
+                }
+              ]
+            },
+            "id": "d411d669-6915-5464-aa52-b30b178ed857",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Nginx → FastAPI runner API",
+              "description": "Rozhranie VM s portálom z diagramu 01. Vzor Nginx vyhradzuje runner API pre IP runnera. FastAPI overuje Bearer token a pri krokoch konkrétneho pokusu kontroluje jeho identifikátor a platnosť lease.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 429,
+              "y": 231
+            },
+            "size": {
+              "width": 138,
+              "height": 138
+            },
+            "attrs": {
+              "text": {
+                "text": "Python runner\na analyzátor"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "de4fa6e7-771f-5ef9-91f8-5a230935affd"
+                },
+                {
+                  "group": "right",
+                  "id": "c6a45e76-774f-5d85-8a57-8074dd28cfc9"
+                },
+                {
+                  "group": "bottom",
+                  "id": "fbfaf2d2-8d12-5a68-b68e-669663c2e67e"
+                },
+                {
+                  "group": "left",
+                  "id": "dd86682d-937b-516e-b7a0-234ea1c0cbc5"
+                }
+              ]
+            },
+            "id": "98546891-3ac0-508a-a541-da284782ae0a",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Python runner a analyzátor",
+              "description": "Prevezme úlohu s adaptérom, stiahne Git balík a vyberie očakávaný commit. Adaptér uloží do pracovného priečinka behu. Analyzátor riadi Docker/Compose, pripraví scenár k6 a spracuje výstupy merania.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 741,
+              "y": 231
+            },
+            "size": {
+              "width": 138,
+              "height": 138
+            },
+            "attrs": {
+              "text": {
+                "text": "Rootless Docker\na Compose"
+              },
+              "body": {
+                "stroke": "#d32f2f",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "07fd4b1b-a67b-5974-b10b-f06c04fa5ca0"
+                },
+                {
+                  "group": "right",
+                  "id": "5c2faf35-85a4-5097-ac7a-9c68da90b41b"
+                },
+                {
+                  "group": "bottom",
+                  "id": "76288fa3-e8d2-5eb3-a2bc-566d0ab89ad7"
+                },
+                {
+                  "group": "left",
+                  "id": "e28b3777-9ad6-59d7-a8e3-e4671971c1f2"
+                }
+              ]
+            },
+            "id": "a65e36fd-fe21-5d42-b68c-4c0a2809bcb9",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Rootless Docker a Compose",
+              "description": "Hostiteľská riadiaca vrstva. Analyzátor overí politiku Compose. Docker zostaví obrazy, vytvorí internú sieť a spustí študentské služby aj samostatný kontajner k6.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "0be00f50-194b-5ee9-a5bd-abefa5d3bf03",
+                  "number": 9,
+                  "title": "TM-09 · Prekročenie izolácie vykonávania",
+                  "type": "Elevation of privilege",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Neoverená alebo nesprávne nasadená izolácia môže dať študentskému projektu prístup k prostriedkom VM, iným behom alebo k údajom runnera.",
+                  "mitigation": "Na cieľovej VM overiť rootless Docker, politiku Compose, vyhradenú identitu a neprístupnosť hostiteľských súborov a tajomstiev pomocou syntetickej kontrolnej úlohy."
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 1064,
+              "y": 221
+            },
+            "size": {
+              "width": 124,
+              "height": 124
+            },
+            "attrs": {
+              "text": {
+                "text": "k6\nmeracia sonda"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "421ff7ab-49b0-58b4-8e1d-c225aa66dfe7"
+                },
+                {
+                  "group": "right",
+                  "id": "d4d27e22-5021-58a5-8d0f-a0fd6c669cd1"
+                },
+                {
+                  "group": "bottom",
+                  "id": "aa8b2df7-c92d-5c49-a0a8-68f25732dfcb"
+                },
+                {
+                  "group": "left",
+                  "id": "fd4b7ecd-eb61-5241-be13-a6fe967d8b3f"
+                }
+              ]
+            },
+            "id": "8faa592c-dc96-5123-a8b9-b73f7f7d2fcf",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "k6 meracia sonda",
+              "description": "Samostatný kontajner pod kontrolou analyzátora na internej sieti projektu. Podľa profilu a dostupnosti cieľa vykonáva HTTP pripravenosť alebo meraný scenár. Sonda zapíše metriky do pracovného adresára pripojeného do kontajnera.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 1064,
+              "y": 416
+            },
+            "size": {
+              "width": 124,
+              "height": 124
+            },
+            "attrs": {
+              "text": {
+                "text": "Študentské\nslužby"
+              },
+              "body": {
+                "stroke": "#d32f2f",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "eeb07be8-6ea6-534b-b786-29cfb0c1a1c1"
+                },
+                {
+                  "group": "right",
+                  "id": "7df5e5aa-54d7-5f05-9134-1584d615ae64"
+                },
+                {
+                  "group": "bottom",
+                  "id": "4918f128-44e2-52b7-a54f-fc72538c5279"
+                },
+                {
+                  "group": "left",
+                  "id": "c81022c1-740a-59c0-bc7e-570ed6c88fe0"
+                }
+              ]
+            },
+            "id": "7e616237-6ae7-5a33-b8ac-9e520e928f12",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Študentské služby",
+              "description": "Kontajnery odovzdanej aplikácie v internej sieti konkrétneho behu. HTTP požiadavky sondy smerujú na vybranú službu projektu. Tu sú zoskupené služby jedného odovzdania.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [
+                {
+                  "id": "e9b966f1-f09c-5f32-9056-0cd5d2df6826",
+                  "number": 10,
+                  "title": "TM-10 · Vyčerpanie prostriedkov runner VM",
+                  "type": "Denial of service",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Nadmerné nároky zostavenia alebo behu môžu vyčerpať kapacitu VM a zablokovať nasledujúce úlohy.",
+                  "mitigation": "Overiť cgroups, časové a diskové limity, ukončenie a čistenie po prerušení. Zmerať, či po zastavení vie VM spracovať ďalší syntetický beh."
+                }
+              ],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 747,
+              "y": 550
+            },
+            "size": {
+              "width": 126,
+              "height": 126
+            },
+            "attrs": {
+              "text": {
+                "text": "Squid\nbuild proxy"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "9a34c4b3-ac97-5284-8911-56c40e91305c"
+                },
+                {
+                  "group": "right",
+                  "id": "bfb7555c-cec5-52a7-856b-1d8323b237d0"
+                },
+                {
+                  "group": "bottom",
+                  "id": "27721ea8-d8f0-53b1-b1cd-ee273b1a3c72"
+                },
+                {
+                  "group": "left",
+                  "id": "234713d4-6ce6-5881-a861-f6bcddf4cd45"
+                }
+              ]
+            },
+            "id": "c6a7b365-fd8a-5633-a1d3-294f700f84cd",
+            "zIndex": 2,
+            "data": {
+              "type": "tm.Process",
+              "name": "Squid build proxy",
+              "description": "Politika nasadenia povoľuje vybrané externé registry a repozitáre balíkov pre build. Pri runtime sa očakáva izolovaná interná sieť projektu.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": false,
+              "privilegeLevel": "",
+              "threats": [],
+              "threatFrequency": {
+                "spoofing": 0,
+                "tampering": 0,
+                "repudiation": 0,
+                "informationDisclosure": 2,
+                "denialOfService": 0,
+                "elevationOfPrivilege": 0
+              }
+            },
+            "tools": {
+              "items": [
+                "boundary",
+                "button-remove"
+              ],
+              "name": null
+            }
+          },
+          {
+            "position": {
+              "x": 1460,
+              "y": 573
+            },
+            "size": {
+              "width": 190,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Registry obrazov\na balíkov"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 2,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "64c91fb4-89ac-5b69-9065-2775cfdffb11"
+                },
+                {
+                  "group": "right",
+                  "id": "0a27bc83-090d-5049-9828-fb70286fb492"
+                },
+                {
+                  "group": "bottom",
+                  "id": "20aaacb4-7fb2-5439-b62c-e323aff32eb8"
+                },
+                {
+                  "group": "left",
+                  "id": "b77e004e-2d64-51e6-913f-0d6ce15e6926"
+                }
+              ]
+            },
+            "id": "b8f682fa-bab9-50d3-a92e-f0e4584025c5",
+            "data": {
+              "name": "Registry obrazov a balíkov",
+              "description": "Externé verejné zdroje zostavovacích závislostí. V modeli sú zahrnuté ich rozhrania voči runner VM.",
+              "type": "tm.Actor",
+              "isTrustBoundary": false,
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "threats": [],
+              "hasOpenThreats": false,
+              "providesAuthentication": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#d32f2f",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 2
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F11 · Úloha, adaptér a výsledok",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F11 · Úloha, adaptér a výsledok",
+              "description": "Runner iniciuje HTTPS požiadavky. Pri prevzatí dostane ID úlohy a pokusu, commit a adaptér, ktorý API dešifruje pred odoslaním. Adaptér môže obsahovať prihlasovacie údaje syntetických účtov. Runner stiahne aj Git balík a posiela heartbeat, diagnostiku a výsledok.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS / Bearer",
+              "threats": [
+                {
+                  "id": "8140aee6-1c8e-5b65-8056-2c932bdab322",
+                  "number": 7,
+                  "title": "TM-07 · Výsledok priradený nesprávnemu behu",
+                  "type": "Tampering",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Pri chybnom priradení identity runnera, lease alebo kontextu úlohy môže byť karta zapísaná pod nesprávny beh.",
+                  "mitigation": "Overiť TLS, kontrolu runner tokenu, platnosť lease, väzbu na ID úlohy a SHA a správanie pri oneskorenom alebo opakovanom výsledku."
+                },
+                {
+                  "id": "fd07cda1-2caf-5d4b-bdf0-e5f6c3e0da20",
+                  "number": 8,
+                  "title": "TM-08 · Únik balíka, adaptéra alebo tokenu",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Nesprávna autorizácia sťahovania alebo zapísanie citlivých údajov do diagnostiky môže sprístupniť súkromné odovzdanie, prihlasovacie údaje syntetických účtov alebo token runnera.",
+                  "mitigation": "Overiť priradenie sťahovania k platnému pokusu, ochranu adaptéra v pracovnom adresári, práva tokenového súboru a absenciu citlivých údajov v diagnostike."
+                }
+              ],
+              "trustBoundaryIds": [
+                "8b9df8c9-2780-53e4-b21b-3b59e7a97a4f"
+              ]
+            },
+            "id": "e4b2e2eb-e036-5e6f-bc5d-86707d885d66",
+            "source": {
+              "cell": "98546891-3ac0-508a-a541-da284782ae0a",
+              "port": "dd86682d-937b-516e-b7a0-234ea1c0cbc5"
+            },
+            "target": {
+              "cell": "d411d669-6915-5464-aa52-b30b178ed857",
+              "port": "ac3b7eb2-4f00-58bf-8c77-2c620e3618a9"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F12 · Riadenie a telemetria",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": -12
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F12 · Riadenie a telemetria",
+              "description": "Analyzátor spúšťa Docker/Compose príkazy a číta stav, výstupy a metriky kontajnerov. Zdroj sa používa v oddelenom pracovnom adresári.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Lokálne CLI / Docker socket",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "5bec43e4-d4a7-5d66-a4f9-8b27ff8e6f5d",
+            "source": {
+              "cell": "98546891-3ac0-508a-a541-da284782ae0a",
+              "port": "c6a45e76-774f-5d85-8a57-8074dd28cfc9"
+            },
+            "target": {
+              "cell": "a65e36fd-fe21-5d42-b68c-4c0a2809bcb9",
+              "port": "e28b3777-9ad6-59d7-a8e3-e4671971c1f2"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#d32f2f",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 2
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F13 · Požiadavky pri zostavení",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F13 · Požiadavky pri zostavení",
+              "description": "Sťahovanie obrazov a závislostí cez lokálnu HTTP proxy pri zostavení. Hodnota Encrypted zostáva vypnutá pre proxy hop. Šifrovanie konkrétnej tunelovanej relácie závisí od jej protokolu.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "HTTP proxy / CONNECT",
+              "threats": [
+                {
+                  "id": "87f86f7f-a92b-5f0b-84d5-79916f7186b5",
+                  "number": 11,
+                  "title": "TM-11 · Odoslanie údajov mimo schválených cieľov",
+                  "type": "Information disclosure",
+                  "modelType": "STRIDE",
+                  "status": "Open",
+                  "severity": "TBD",
+                  "description": "Chyba v politike výstupnej siete môže sprístupniť externým cieľom kód odovzdania alebo údaje z pracovného prostredia.",
+                  "mitigation": "Overiť deny-by-default pre build, konkrétne povolené domény a oddelenie runtime siete. Overiť iba povolené a zamietnuté ciele so syntetickým vstupom."
+                }
+              ],
+              "trustBoundaryIds": []
+            },
+            "id": "b8be45aa-0070-5dae-a68e-b2deaaa88340",
+            "source": {
+              "cell": "a65e36fd-fe21-5d42-b68c-4c0a2809bcb9",
+              "port": "76288fa3-e8d2-5eb3-a2bc-566d0ab89ad7"
+            },
+            "target": {
+              "cell": "c6a7b365-fd8a-5633-a1d3-294f700f84cd",
+              "port": "9a34c4b3-ac97-5284-8911-56c40e91305c"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F14 · Obrazy a balíky",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F14 · Obrazy a balíky",
+              "description": "Obsah zo schválených verejných zdrojov pre build. Vzor Squidu povoľuje porty 80 a 443, preto treba potvrdiť pravidlá šifrovania a zoznam domén na cieľovej VM.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": true,
+              "protocol": "HTTP / HTTPS cez CONNECT",
+              "threats": [],
+              "trustBoundaryIds": [
+                "8b9df8c9-2780-53e4-b21b-3b59e7a97a4f"
+              ]
+            },
+            "id": "87feb53d-4630-5f3d-aead-0719eaf2222d",
+            "source": {
+              "cell": "c6a7b365-fd8a-5633-a1d3-294f700f84cd",
+              "port": "bfb7555c-cec5-52a7-856b-1d8323b237d0"
+            },
+            "target": {
+              "cell": "b8f682fa-bab9-50d3-a92e-f0e4584025c5",
+              "port": "b77e004e-2d64-51e6-913f-0d6ce15e6926"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F15 · Spustenie k6",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.25,
+                  "offset": -12
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F15 · Spustenie k6",
+              "description": "Docker spustí kontajner sondy na internej sieti projektu a pripojí pripravený scenár a merací skript.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Docker / bind mount",
+              "threats": [],
+              "trustBoundaryIds": [
+                "0abb9b71-178c-5878-b430-c7cf8cd943a7"
+              ]
+            },
+            "id": "1523cd67-e93f-5864-87c3-bcd8c27f5b72",
+            "source": {
+              "cell": "a65e36fd-fe21-5d42-b68c-4c0a2809bcb9",
+              "port": "07fd4b1b-a67b-5974-b10b-f06c04fa5ca0"
+            },
+            "target": {
+              "cell": "8faa592c-dc96-5123-a8b9-b73f7f7d2fcf",
+              "port": "fd4b7ecd-eb61-5241-be13-a6fe967d8b3f"
+            },
+            "vertices": [
+              {
+                "x": 810,
+                "y": 202
+              },
+              {
+                "x": 925,
+                "y": 202
+              },
+              {
+                "x": 925,
+                "y": 283
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F16 · Kontajnery a stav",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.81,
+                  "offset": -13
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F16 · Kontajnery a stav",
+              "description": "Compose spustí študentské služby na izolovanej sieti. Docker poskytuje stav, zdravotné kontroly a telemetriu kontajnerov.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Docker / Compose",
+              "threats": [],
+              "trustBoundaryIds": [
+                "0abb9b71-178c-5878-b430-c7cf8cd943a7"
+              ]
+            },
+            "id": "d82331ad-ff6f-5709-9897-da69874731e0",
+            "source": {
+              "cell": "a65e36fd-fe21-5d42-b68c-4c0a2809bcb9",
+              "port": "5c2faf35-85a4-5097-ac7a-9c68da90b41b"
+            },
+            "target": {
+              "cell": "7e616237-6ae7-5a33-b8ac-9e520e928f12",
+              "port": "c81022c1-740a-59c0-bc7e-570ed6c88fe0"
+            },
+            "vertices": [
+              {
+                "x": 919,
+                "y": 300
+              },
+              {
+                "x": 919,
+                "y": 478
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F17 · HTTP v internej sieti",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F17 · HTTP v internej sieti",
+              "description": "Sonda k6 volá backend študentskej aplikácie a spracúva odpovede. Podľa zvoleného scenára ide o readiness alebo požiadavky so syntetickým účtom.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "HTTP / interná sieť Docker",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "id": "a94b19af-c76e-5830-b0a4-5fec253d45de",
+            "source": {
+              "cell": "8faa592c-dc96-5123-a8b9-b73f7f7d2fcf",
+              "port": "aa8b2df7-c92d-5c49-a0a8-68f25732dfcb"
+            },
+            "target": {
+              "cell": "7e616237-6ae7-5a33-b8ac-9e520e928f12",
+              "port": "eeb07be8-6ea6-534b-b786-29cfb0c1a1c1"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null,
+                "strokeWidth": 1.5
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "labels": [
+              {
+                "markup": [
+                  {
+                    "tagName": "ellipse",
+                    "selector": "labelBody"
+                  },
+                  {
+                    "tagName": "text",
+                    "selector": "labelText"
+                  }
+                ],
+                "attrs": {
+                  "labelText": {
+                    "text": "F18 · Metriky k6",
+                    "textAnchor": "middle",
+                    "textVerticalAnchor": "middle",
+                    "fontSize": 13
+                  },
+                  "labelBody": {
+                    "ref": "labelText",
+                    "refRx": "50%",
+                    "refRy": "60%",
+                    "fill": "#fff",
+                    "strokeWidth": 0
+                  }
+                },
+                "position": {
+                  "distance": 0.5,
+                  "offset": 0
+                }
+              }
+            ],
+            "connector": "rounded",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F18 · Metriky k6",
+              "description": "Sonda zapisuje metriky do zdieľaného priečinka behu. Hostiteľský analyzátor z neho číta súbor s metrikami.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "Lokálny súborový systém / bind mount",
+              "threats": [],
+              "trustBoundaryIds": [
+                "0abb9b71-178c-5878-b430-c7cf8cd943a7"
+              ]
+            },
+            "id": "a8242b58-01f2-531c-bc55-bbe6fd4ee30b",
+            "source": {
+              "cell": "8faa592c-dc96-5123-a8b9-b73f7f7d2fcf",
+              "port": "421ff7ab-49b0-58b4-8e1d-c225aa66dfe7"
+            },
+            "target": {
+              "cell": "98546891-3ac0-508a-a541-da284782ae0a",
+              "port": "de4fa6e7-771f-5ef9-91f8-5a230935affd"
+            },
+            "vertices": [
+              {
+                "x": 1126,
+                "y": 122
+              },
+              {
+                "x": 498,
+                "y": 122
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
