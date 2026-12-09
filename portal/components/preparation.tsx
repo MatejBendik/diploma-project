@@ -1,8 +1,9 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-import { ArrowRight, CircleCheck, FolderGit2, GitCommitHorizontal, Play } from "lucide-react";
+import { ArrowRight, CircleCheck, FolderGit2, TriangleAlert, GitCommitHorizontal, Play } from "lucide-react";
 import { CancelAnalysis } from "@/components/cancel-analysis";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -96,7 +97,11 @@ export function PreparationView({ id }: { id: string }) {
           {data.commit && <span className="flex items-center gap-2"><GitCommitHorizontal className="size-4 text-muted-foreground" aria-hidden="true" /><code className="commit-hash wrap-anywhere">{data.commit}</code></span>}
         </ItemContent>
       </Item>
-      <Notice error={false}>{data.discovery.auto_issue ?? "Táto príprava čaká na starší ručný postup. Spusť novú analýzu cez odkaz."}</Notice>
+      {data.discovery.auto_issue ? <Alert className="border-warning-ink/15 bg-warning-surface text-warning-ink" role="status">
+        <TriangleAlert aria-hidden="true" />
+        <AlertTitle>Automatická analýza sa nespustila</AlertTitle>
+        <AlertDescription className="text-inherit">{data.discovery.auto_issue}</AlertDescription>
+      </Alert> : <Notice error={false}>Táto príprava čaká na starší ručný postup. Spusť novú analýzu cez odkaz.</Notice>}
     </>}
   </>;
 }

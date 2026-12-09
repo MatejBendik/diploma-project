@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Square } from "lucide-react";
+import { X } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -41,7 +41,7 @@ export function CancelAnalysis({ endpoint, onCancelled, compact = false }: {
   }}>
     <AlertDialogTrigger asChild>
       <Button variant={compact ? "ghost" : "outline"} size={compact ? "xs" : "default"} className="text-destructive hover:text-destructive">
-        <Square aria-hidden="true" /> Zrušiť analýzu
+        <X aria-hidden="true" /> Zrušiť analýzu
       </Button>
     </AlertDialogTrigger>
     <AlertDialogContent>
