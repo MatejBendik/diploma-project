@@ -1,11 +1,16 @@
 """Persist group submissions and cancel only jobs admitted by that batch."""
+from collections import defaultdict
+from datetime import timedelta
+from statistics import median
+
 from fastapi import HTTPException
-from sqlalchemy import select, text
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import defer
 
 from .course_portal import bind_course_project, enqueue_analysis
-from .db import GroupBatch, GroupBatchJob, Preparation, RUN_OCCUPIES_SLOT, Run
+from .db import GitLabPreparation, GroupBatch, GroupBatchJob, Preparation, RUN_OCCUPIES_SLOT, Run, now
 from .jobs import cancel_preparation
+from .progress import SUCCESS, progress_data
 
 ACTIVE_PREPARATIONS = ('queued_auto', 'preparing_auto')
 ACTIVE_RUNS = ('queued', *RUN_OCCUPIES_SLOT)
@@ -31,11 +36,70 @@ def active_batch(db, group_id):
     if not batch:
         return None
     jobs = batch_jobs(db, batch.id)
-    remaining = sum(active_in_batch(item, run) for item, run in jobs)
-    if not remaining:
+    active = [(item, run) for item, run in jobs if active_in_batch(item, run)]
+    return (batch, len(jobs), active) if active else None
+
+
+def estimate_group_end(db, jobs, stamp):
+    outstanding_preparations = sum(run is None for _, run in jobs)
+    last_queued = max(((run.created_at, run.id) for _, run in jobs if run and run.state == 'queued'), default=None)
+    queue = db.execute(select(Run).options(defer(Run.result), defer(Run.result_digest))
+                       .where(Run.state.in_(ACTIVE_RUNS))).scalars()
+    ahead = [run for run in queue if run.state in RUN_OCCUPIES_SLOT or outstanding_preparations
+             or (last_queued is not None and (run.created_at, run.id) <= last_queued)]
+    samples = defaultdict(list)
+    for profile, started, finished in db.execute(
+        select(Run.profile, Run.started_at, Run.finished_at)
+        .where(Run.state == 'finished', Run.outcome.in_(SUCCESS), Run.started_at < Run.finished_at)
+        .order_by(Run.finished_at.desc()).limit(100)
+    ):
+        samples[profile].append((finished - started).total_seconds())
+    typical = {profile: median(values) for profile, values in samples.items() if len(values) >= 3}
+    if outstanding_preparations and 'automatic' not in typical:
         return None
-    return {'id': batch.id, 'state': 'cancelling' if batch.cancel_requested else 'running',
-            'started_at': batch.created_at, 'total': len(jobs), 'remaining': remaining}
+    remaining = outstanding_preparations * typical.get('automatic', 0)
+    for run in ahead:
+        expected = typical.get(run.profile)
+        if run.state == 'cancelling':
+            return None
+        if run.state == 'running':
+            progress = progress_data(db, run, stamp)
+            if progress['eta']:
+                expected = (progress['eta'] - stamp).total_seconds()
+            elif expected is not None:
+                elapsed = (stamp - run.started_at).total_seconds()
+                expected -= elapsed
+                if expected <= 0 and progress['percent'] > 0:
+                    expected = elapsed * (100 / progress['percent'] - 1)
+        if expected is None or expected <= 0:
+            return None
+        remaining += expected
+    return stamp + timedelta(seconds=remaining) if remaining else None
+
+
+def group_progress(db, group_id, artifact_ids):
+    tracked = active_batch(db, group_id)
+    if tracked:
+        batch, total, jobs = tracked
+        batch_id, started = batch.id, batch.created_at
+        status = 'cancelling' if batch.cancel_requested else 'running'
+    else:
+        # Previously admitted jobs have no trustworthy batch identity and keep their individual controls.
+        jobs = db.execute(
+            select(Preparation, Run).options(defer(Run.result), defer(Run.result_digest))
+            .join(GitLabPreparation, GitLabPreparation.preparation_id == Preparation.id)
+            .outerjoin(GroupBatchJob, GroupBatchJob.preparation_id == Preparation.id)
+            .outerjoin(Run, Run.preparation_id == Preparation.id)
+            .where(GitLabPreparation.gitlab_id.in_(artifact_ids), GroupBatchJob.preparation_id.is_(None),
+                   or_(Preparation.state.in_(ACTIVE_PREPARATIONS), Run.state.in_(ACTIVE_RUNS)))
+        ).all()
+        if not jobs:
+            return None
+        batch_id, total, status = None, None, 'running'
+        started = min(item.created_at for item, _ in jobs)
+    stamp = now()
+    return {'id': batch_id, 'state': status, 'started_at': started, 'total': total, 'remaining': len(jobs),
+            'observed_at': stamp, 'eta': estimate_group_end(db, jobs, stamp) if status == 'running' else None}
 
 
 def enqueue_group(db, course, group_id, account, artifacts, commits):

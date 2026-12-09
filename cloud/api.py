@@ -31,7 +31,7 @@ from .progress import journal_page, progress_data, record_events
 from .jobs import cancel_preparation, cancel_run, enqueue_run, finish_cancellation, lock_project
 from .course_portal import analysis_activity, bind_project, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
-from .group_batches import active_batch, cancel_batch, enqueue_group
+from .group_batches import cancel_batch, enqueue_group, group_progress
 from .oauth import OAuthSessions
 
 PASSWORDS = PasswordHasher()
@@ -318,7 +318,7 @@ def create_app(settings=None):
         with sessions.begin() as db:
             expire_leases(db)
             projects = section_roster(db, artifacts)
-            batch = active_batch(db, group_id)
+            batch = group_progress(db, group_id, [artifact.id for artifact in artifacts])
         return {'name': group['name'], 'projects': projects, 'can_clone': 'read_repository' in grant['scopes'],
                 'batch': batch}
 

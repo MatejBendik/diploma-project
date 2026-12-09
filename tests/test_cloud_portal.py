@@ -2,7 +2,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 import importlib.util
 from io import StringIO
 import json
@@ -403,7 +403,7 @@ class PersistentFlowTests(unittest.TestCase):
 
         from analysis.cloud.api import create_app
         from analysis.cloud.config import GitLabOAuth
-        from analysis.cloud.db import GitLabSession, OAuthRequest, now
+        from analysis.cloud.db import GitLabSession, OAuthRequest, Run, now
         from analysis.cloud.gitlab import GitLab
         from analysis.cloud.preparer import claim, handle
         from analysis.performance.semester_report import MINIMUM, SUPPLEMENTARY
@@ -547,6 +547,9 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(reviewer.get(group_path).json()['projects'][0]['activity']['state'], 'queued')
         project_activity = reviewer.get('/api/course/projects/300').json()['activity']
         self.assertEqual((project_activity['state'], project_activity['id']), ('queued', admitted.json()['id']))
+        preexisting = reviewer.get(group_path).json()['batch']
+        self.assertEqual((preexisting['id'], preexisting['remaining']), (None, 1))
+        self.assertIsNone(preexisting['eta'])
 
         def prepare(work, _url, fixture_source, *, expected_commit, username, secret):
             self.assertEqual((expected_commit, username, secret), (sha, 'oauth2', '1-repo'))
@@ -587,6 +590,18 @@ class PersistentFlowTests(unittest.TestCase):
         missing_main = {**artifact, 'id': 302, 'path_with_namespace': 'teaching/mais/a/third/artifacts',
                         'namespace': {'full_path': 'teaching/mais/a/third', 'name': 'Third'}}
         group_roster.extend([secondary, missing_main])
+        self.login()
+        for _ in range(3):
+            historic = self.prepare(automatic=True)
+            historic_job = self.claim()
+            self.assertEqual(historic_job['id'], historic['run_id'])
+            historic_headers = self.headers | {'X-Attempt': historic_job['attempt']}
+            self.assertEqual(self.client.post(f"/api/runner/runs/{historic_job['id']}/result", headers=historic_headers,
+                                             json=card | {'commit': historic['commit'], 'quick': True}).status_code, 200)
+            with self.sessions.begin() as db:
+                sample = db.get(Run, historic_job['id'])
+                sample.started_at = sample.finished_at - timedelta(seconds=120)
+        earlier = self.prepare(automatic=True)
         batch = reviewer.post(group_path + '/runs')
         self.assertEqual(batch.status_code, 202)
         first, second, skipped = batch.json()['projects']
@@ -604,6 +619,8 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual((summary['id'], summary['state'], summary['remaining'], summary['total']),
                          (batch_id, 'running', 2, 2))
         self.assertIsNotNone(summary['started_at'])
+        self.assertEqual(datetime.fromisoformat(summary['eta']) - datetime.fromisoformat(summary['observed_at']),
+                         timedelta(minutes=6))
         self.assertEqual(owner.post(group_path + '/runs').status_code, 409)
         cancel = group_path + f'/runs/{batch_id}/cancel'
         self.assertEqual(student.post(cancel).status_code, 404)
@@ -617,6 +634,29 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertIsNone(owner.get(group_path).json()['batch'])
         states = [row['activity']['state'] for row in owner.get(group_path).json()['projects'][:2]]
         self.assertEqual(states, ['cancelled', 'cancelled'])
+        unrelated = self.claim()
+        self.assertEqual(unrelated['id'], earlier['run_id'])
+        unrelated_headers = self.headers | {'X-Attempt': unrelated['attempt']}
+        self.assertEqual(self.client.post(f"/api/runner/runs/{unrelated['id']}/result", headers=unrelated_headers,
+                                         json=card | {'commit': earlier['commit'], 'quick': True}).status_code, 200)
+        fresh_batch = reviewer.post(group_path + '/runs').json()
+        with patch('analysis.cloud.preparer.prepare_bundle', side_effect=prepare), patch(
+            'analysis.cloud.preparer.read_submission_file', side_effect=lambda _repo, _commit, path, _limit: (FIXTURE / path).read_bytes(),
+        ):
+            handle(settings, self.sessions, claim(self.sessions))
+        active_job = self.claim()
+        self.assertEqual(active_job['commit'], sha)
+        active_cancel = group_path + f"/runs/{fresh_batch['batch_id']}/cancel"
+        self.assertEqual(reviewer.post(active_cancel).json()['state'], 'cancelling')
+        self.assertEqual(reviewer.get(group_path).json()['batch']['state'], 'cancelling')
+        self.assertIsNone(self.claim())
+        active_headers = self.headers | {'X-Attempt': active_job['attempt']}
+        heartbeat = self.client.post(f"/api/runner/runs/{active_job['id']}/heartbeat", headers=active_headers,
+                                     json={'free_bytes': 10 * 1024**3})
+        self.assertTrue(heartbeat.json()['cancel_requested'])
+        self.assertEqual(self.client.post(f"/api/runner/runs/{active_job['id']}/failure", headers=active_headers,
+                                         json={'code': 'interrupted'}).status_code, 200)
+        self.assertIsNone(reviewer.get(group_path).json()['batch'])
         confirmed_sha, sha = sha, None
         self.assertIsNone(reviewer.get('/api/course/projects/300').json()['main'])
         self.assertEqual(reviewer.post(endpoint, json={'sha': confirmed_sha}).status_code, 409)
