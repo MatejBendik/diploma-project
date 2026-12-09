@@ -80,16 +80,15 @@ def bind_project(sessions, course, artifact):
 def start_analysis(sessions, artifact, project_id, session, sha):
     with sessions.begin() as db:
         db.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))'), {'key': f'gitlab:{artifact.id}'})
-        # Repeated submissions in this session can reuse the same active preparation.
+        # One unfinished analysis per project, even across teachers or overlapping batches.
         active = db.scalar(select(Preparation).join(GitLabPreparation)
                            .outerjoin(Run, Run.preparation_id == Preparation.id)
                            .where(GitLabPreparation.gitlab_id == artifact.id,
-                                  GitLabPreparation.session_digest == session.digest,
                                   Preparation.commit == sha,
                                   (Preparation.state.in_(('queued_auto', 'preparing_auto')))
                                   | (Run.state.in_(('queued', 'running')))).limit(1))
         if active:
-            return active.id
+            return active.id, False
         if not project_id:
             raise HTTPException(409, 'História tohto projektu potrebuje preverenie správcom.')
         item = Preparation(url=artifact.url, path=artifact.path, student_name=artifact.student_name,
@@ -97,4 +96,4 @@ def start_analysis(sessions, artifact, project_id, session, sha):
         db.add(item)
         db.flush()
         db.add(GitLabPreparation(preparation_id=item.id, gitlab_id=artifact.id, session_digest=session.digest))
-        return item.id
+        return item.id, True

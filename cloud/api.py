@@ -250,7 +250,11 @@ def create_app(settings=None):
         if not oauth:
             raise HTTPException(404, 'GitLab SSO nie je zapnuté.')
         attempt = oauth.consume(state, request.cookies.get(oauth.browser_cookie))
-        fragment = f'#/course/projects/{attempt.project_id}' if attempt and attempt.project_id else '#/'
+        fragment = '#/'
+        if attempt and attempt.group_id:
+            fragment = f'#/course/groups/{attempt.group_id}'
+        elif attempt and attempt.project_id:
+            fragment = f'#/course/projects/{attempt.project_id}'
         response = RedirectResponse('/?auth=failed' + fragment, status_code=303,
                                     headers={'Referrer-Policy': 'no-referrer'})
         if attempt:
@@ -269,7 +273,7 @@ def create_app(settings=None):
     def oauth_repository(project_id: int, response: Response, access=Depends(course_user)):
         course, account, _ = access
         require_teacher(course, course.project(project_id))
-        return {'authorize_url': oauth.begin(response, account, project_id)}
+        return {'authorize_url': oauth.begin(response, account, project_id=project_id)}
 
     @app.post('/api/logout', dependencies=[Depends(require_origin)])
     def logout(request: Request, response: Response):
@@ -317,6 +321,37 @@ def create_app(settings=None):
         group = require_course_group(course, group_id)
         return {'commits': course.main_commits(list(course.roster(group)))}
 
+    @app.post('/api/course/groups/{group_id}/repository', dependencies=[Depends(require_origin)])
+    def course_group_repository(group_id: int, response: Response, access=Depends(course_user)):
+        course, account, _ = access
+        require_course_group(course, group_id)
+        return {'authorize_url': oauth.begin(response, account, group_id=group_id)}
+
+    @app.post('/api/course/groups/{group_id}/runs', status_code=202, dependencies=[Depends(require_origin)])
+    def course_group_start(group_id: int, access=Depends(course_user)):
+        course, account, grant = access
+        group = require_course_group(course, group_id)
+        if 'read_repository' not in grant['scopes']:
+            raise HTTPException(403, 'Na spustenie analýzy povoľ čítanie repozitára v GitLabe.')
+        artifacts = list(course.roster(group))
+        commits = course.main_commits(artifacts)
+        admitted = []
+        for artifact in artifacts:
+            commit = commits[artifact.id]
+            row = {'gitlab_id': artifact.id, 'state': commit['state']}
+            if commit['main']:
+                bound = bind_project(sessions, course, artifact)
+                if bound:
+                    sha = commit['main']['sha']
+                    preparation_id, created = start_analysis(sessions, artifact, bound, account, sha)
+                    row.update(id=preparation_id, state='queued' if created else 'already_active')
+                    if created:
+                        row['sha'] = sha
+                else:
+                    row['state'] = 'history_pending'
+            admitted.append(row)
+        return {'projects': admitted}
+
     @app.get('/api/course/me')
     def course_student(access=Depends(course_user)):
         course, _, _ = access
@@ -341,7 +376,8 @@ def create_app(settings=None):
         if 'read_repository' not in grant['scopes']:
             raise HTTPException(403, 'Na spustenie analýzy povoľ čítanie repozitára v GitLabe.')
         bound = bind_project(sessions, course, artifact)
-        return {'id': start_analysis(sessions, artifact, bound, account, body.sha)}
+        preparation_id, _ = start_analysis(sessions, artifact, bound, account, body.sha)
+        return {'id': preparation_id}
 
     @app.post('/api/preparations', status_code=202, dependencies=[Depends(teacher_write)])
     def prepare(body: Prepare):

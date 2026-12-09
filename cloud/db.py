@@ -56,6 +56,7 @@ class OAuthRequest(Base):
     verifier: Mapped[str] = mapped_column(String(128))
     session_digest: Mapped[str | None] = mapped_column(String(64))
     project_id: Mapped[int | None] = mapped_column(BigInteger)
+    group_id: Mapped[int | None] = mapped_column(BigInteger)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
@@ -176,6 +177,7 @@ def connect(settings):
 def migrate(engine):
     Base.metadata.create_all(engine)
     with engine.begin() as connection:
+        connection.exec_driver_sql('ALTER TABLE cloud_gitlab_oauth_requests ADD COLUMN IF NOT EXISTS group_id BIGINT')
         connection.exec_driver_sql(
             'INSERT INTO cloud_runner_state (id) VALUES (1) ON CONFLICT DO NOTHING'
         )

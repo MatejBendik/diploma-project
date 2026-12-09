@@ -419,6 +419,7 @@ class PersistentFlowTests(unittest.TestCase):
         artifact = {'id': 300, 'path_with_namespace': 'teaching/mais/a/student/artifacts',
                     'namespace': {'full_path': 'teaching/mais/a/student', 'name': 'Student'}}
         student_members = [{'id': 4, 'state': 'active', 'access_level': 40}]
+        group_roster = [artifact]
 
         def upstream(_gitlab, method, path, *, missing=False, **kwargs):
             if path == '/oauth/token':
@@ -450,7 +451,7 @@ class PersistentFlowTests(unittest.TestCase):
                 if route[2] == 'members':
                     return Response(200, json={'id': user_id, 'state': 'active', 'access_level': role}) if role else None
                 if route[2] == 'projects' and role:
-                    return Response(200, json=[artifact] if group['id'] == 10 else [])
+                    return Response(200, json=group_roster if group['id'] == 10 else [])
             if route[0] == 'groups':
                 group = next(group for group in groups.values() if group['full_path'] == unquote(route[1]))
                 return Response(200, json=group)
@@ -524,6 +525,12 @@ class PersistentFlowTests(unittest.TestCase):
         denied = reviewer.get('/api/auth/gitlab/callback', params={'state': state, 'error': 'access_denied'})
         self.assertIn('auth=failed', denied.headers['location'])
         self.assertFalse(reviewer.get('/api/course/projects/300').json()['can_clone'])
+        self.assertEqual(reviewer.post(group_path + '/runs').status_code, 403)
+        self.assertEqual(student.post(group_path + '/runs').status_code, 404)
+        group_consent = reviewer.post(group_path + '/repository').json()
+        group_state = parse_qs(urlsplit(group_consent['authorize_url']).query)['state'][0]
+        denied_group = reviewer.get('/api/auth/gitlab/callback', params={'state': group_state, 'error': 'access_denied'})
+        self.assertEqual(denied_group.headers['location'], '/?auth=failed#/course/groups/10')
         permission = reviewer.post('/api/auth/gitlab/repository/300').json()
         callback(reviewer, permission['authorize_url'], 1, 'repo')
         with self.sessions.begin() as db:
@@ -567,6 +574,16 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(student_result['viewer'], 'student')
         self.assertIsNone(student_result['progress'])
         self.assertEqual(student_result['result'], reviewer.get(run_path).json()['result'])
+        secondary = {**artifact, 'id': 301, 'path_with_namespace': 'teaching/mais/a/second/artifacts',
+                     'namespace': {'full_path': 'teaching/mais/a/second', 'name': 'Second'}}
+        group_roster.append(secondary)
+        batch = reviewer.post(group_path + '/runs')
+        self.assertEqual(batch.status_code, 202)
+        queued, skipped = batch.json()['projects']
+        self.assertEqual((queued['gitlab_id'], queued['state'], queued['sha']), (300, 'queued', sha))
+        self.assertEqual((skipped['gitlab_id'], skipped['state']), (301, 'no_main'))
+        repeated = reviewer.post(group_path + '/runs').json()['projects'][0]
+        self.assertEqual((repeated['state'], repeated['id']), ('already_active', queued['id']))
         confirmed_sha, sha = sha, None
         self.assertIsNone(reviewer.get('/api/course/projects/300').json()['main'])
         self.assertEqual(reviewer.post(endpoint, json={'sha': confirmed_sha}).status_code, 409)

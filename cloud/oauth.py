@@ -55,14 +55,14 @@ class OAuthSessions:
                 current.encrypted_grant = self.seal(grant)
             return grant
 
-    def begin(self, response, session=None, project_id=None):
+    def begin(self, response, session=None, *, project_id=None, group_id=None):
         state = secrets.token_urlsafe(32)
         browser = secrets.token_urlsafe(32)
         verifier = secrets.token_urlsafe(48)
         challenge = urlsafe_b64encode(sha256(verifier.encode()).digest()).decode().rstrip('=')
         with self.sessions.begin() as db:
             db.add(OAuthRequest(digest=digest(state), browser=digest(browser), verifier=verifier,
-                                session_digest=session.digest if session else None, project_id=project_id,
+                                session_digest=session.digest if session else None, project_id=project_id, group_id=group_id,
                                 expires_at=now() + REQUEST_TIME))
         response.set_cookie(self.browser_cookie, browser, max_age=int(REQUEST_TIME.total_seconds()),
                             secure=self.secure, httponly=True, samesite='lax', path='/')
