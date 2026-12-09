@@ -29,7 +29,7 @@ from .db import (
 )
 from .progress import journal_page, progress_data, record_events
 from .jobs import cancel_preparation, cancel_run, enqueue_run, finish_cancellation, lock_project
-from .course_portal import bind_project, project_access, require_teacher, section_roster, start_analysis
+from .course_portal import analysis_activity, bind_project, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
 from .oauth import OAuthSessions
 
@@ -170,7 +170,11 @@ def create_app(settings=None):
             else:
                 expire_leases(db)
             runs = [run_data(row) for row in db.scalars(query.order_by(desc(Run.created_at), desc(Run.id)))]
-        return {**artifact.data(), 'runs': runs, 'history_pending': project_id is None}
+            activity = analysis_activity(db, [artifact.id]).get(artifact.id) if role == 'teacher' else None
+        data = {**artifact.data(), 'runs': runs, 'history_pending': project_id is None}
+        if role == 'teacher':
+            data['activity'] = activity
+        return data
 
     def runner(authorization: str = Header(default='')):
         scheme, _, token = authorization.partition(' ')
@@ -493,8 +497,8 @@ def create_app(settings=None):
                 .outerjoin(Run, Run.id == latest).order_by(desc(Run.created_at))
             ).all()
             queued, running, finished = (
-                db.scalar(select(func.count()).select_from(Run).where(Run.state == state))
-                for state in ('queued', 'running', 'finished')
+                db.scalar(select(func.count()).select_from(Run).where(Run.state.in_(states)))
+                for states in (('queued',), RUN_OCCUPIES_SLOT, ('finished',))
             )
             return {
                 'projects': [{**project_data(project), 'latest_run': run_data(run) if run else None}

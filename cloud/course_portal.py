@@ -1,6 +1,7 @@
 """Role-scoped course views and admission to the existing analysis queue."""
 from fastapi import HTTPException
-from sqlalchemy import select, text
+from sqlalchemy import exists, select, text
+from sqlalchemy.orm import defer
 
 from .db import GitLabPreparation, GitLabProject, Preparation, Project, RUN_OCCUPIES_SLOT, Run, now
 from .progress import progress_data
@@ -23,10 +24,10 @@ def project_access(course, gitlab_id, *, teacher_only=False):
     raise HTTPException(404, 'Projekt sa nenašiel.')
 
 
-def section_roster(db, artifacts):
-    ids = [artifact.id for artifact in artifacts]
+def analysis_activity(db, ids):
     recent = db.execute(
         select(GitLabPreparation.gitlab_id, Preparation, Run)
+        .options(defer(Run.result), defer(Run.result_digest))
         .join(Preparation, Preparation.id == GitLabPreparation.preparation_id)
         .outerjoin(Run, Run.preparation_id == Preparation.id)
         .where(GitLabPreparation.gitlab_id.in_(ids)).distinct(GitLabPreparation.gitlab_id)
@@ -37,9 +38,17 @@ def section_roster(db, artifacts):
         if run and run.state == 'finished':
             continue
         state = run.state if run else item.state.removesuffix('_auto')
+        if not run and state == 'failed':
+            state = 'preparation_failed'
         progress = progress_data(db, run, now())['percent'] if state == 'running' else None
         activity[gitlab_id] = {'id': item.id, 'run_id': run.id if run else None, 'state': state,
                                'phase': run.phase if run else None, 'percent': progress}
+    return activity
+
+
+def section_roster(db, artifacts):
+    ids = [artifact.id for artifact in artifacts]
+    activity = analysis_activity(db, ids)
     completed = db.execute(
         select(GitLabProject.gitlab_id, Run.id, Run.outcome, Run.profile)
         .join(Run, Run.project_id == GitLabProject.project_id)
@@ -49,8 +58,13 @@ def section_roster(db, artifacts):
     )
     results = {gitlab_id: {'id': run_id, 'state': 'finished', 'outcome': outcome, 'profile': profile}
                for gitlab_id, run_id, outcome, profile in completed}
-    return [{**artifact.data(), 'activity': activity.get(artifact.id), 'latest_result': results.get(artifact.id)}
-            for artifact in artifacts]
+    unverified = set(db.execute(select(Project.url, Project.path).where(
+        Project.url.in_([artifact.url for artifact in artifacts]),
+        exists().where(Run.project_id == Project.id),
+        ~exists().where(GitLabProject.project_id == Project.id),
+    )))
+    return [{**artifact.data(), 'activity': activity.get(artifact.id), 'latest_result': results.get(artifact.id),
+             'history_pending': (artifact.url, artifact.path) in unverified} for artifact in artifacts]
 
 
 def bind_project(sessions, course, artifact):
@@ -84,7 +98,6 @@ def start_analysis(sessions, artifact, project_id, session, sha):
         active = db.scalar(select(Preparation).join(GitLabPreparation)
                            .outerjoin(Run, Run.preparation_id == Preparation.id)
                            .where(GitLabPreparation.gitlab_id == artifact.id,
-                                  Preparation.commit == sha,
                                   (Preparation.state.in_(('queued_auto', 'preparing_auto')))
                                   | (Run.state.in_(('queued', *RUN_OCCUPIES_SLOT)))).limit(1))
         if active:

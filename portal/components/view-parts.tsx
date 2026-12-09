@@ -93,10 +93,10 @@ export function RunStatus({ run }: { run: RunSummary | null }) {
   const kind = run.state === "finished" ? run.outcome ?? "finished" : run.state;
   const tags: Record<string, [string, keyof typeof statusColors]> = {
     queued: ["V rade", "neutral"], preparing: ["Pripravuje sa", "active"], running: ["Prebieha", "active"],
-    cancelling: ["Ruší sa", "warn"], cancelled: ["Zrušená", "neutral"], ready: ["Vyžaduje prípravu", "warn"],
+    cancelling: ["Ruší sa", "warn"], cancelled: ["Zrušená", "neutral"], expired: ["Príprava vypršala", "warn"], ready: ["Vyžaduje prípravu", "warn"],
     completed: ["Dokončená", "good"],
     prepared: [run.profile === "automatic" ? "Zmeraná" : run.profile === "startup" ? "Spustený v Dockeri" : "Overená", "good"],
-    failed: ["Problém projektu", "bad"], unsupported: ["Nepodporovaná", "warn"],
+    failed: ["Problém projektu", "bad"], preparation_failed: ["Príprava zlyhala", "bad"], unsupported: ["Nepodporovaná", "warn"],
     invalid: ["Neplatné meranie", "warn"], blocked: ["Vyžaduje úpravu vstupu", "warn"],
     interrupted: ["Prerušená", "warn"], infrastructure_error: ["Chyba infraštruktúry", "bad"],
   };

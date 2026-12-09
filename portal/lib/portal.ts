@@ -28,7 +28,7 @@ export type AnalysisActivity = {
   id: string; run_id: string | null; state: string; phase: string | null; percent: number | null;
 };
 export type RunSummary = Pick<Run, "id" | "state" | "outcome" | "profile">;
-export type RosterProject = Artifact & { activity: AnalysisActivity | null; latest_result: RunSummary | null };
+export type RosterProject = Artifact & { activity: AnalysisActivity | null; latest_result: RunSummary | null; history_pending: boolean };
 export type GroupRosterData = { name: string; can_clone: boolean; projects: RosterProject[] };
 export type GroupAdmission = {
   projects: { gitlab_id: number; state: "queued" | "already_active" | "no_main" | "unavailable" | "history_pending" }[];

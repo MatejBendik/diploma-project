@@ -413,6 +413,7 @@ class PersistentFlowTests(unittest.TestCase):
         ))
         app = create_app(settings)
         sha = 'a' * 40
+        second_sha = 'b' * 40
         roles = {(10, 1): 20, (20, 2): 50, (20, 3): 20}
         groups = {10: {'id': 10, 'name': 'Section A', 'full_path': 'teaching/mais/a'},
                   20: {'id': 20, 'name': 'Section B', 'full_path': 'teaching/mais/b'}}
@@ -463,8 +464,11 @@ class PersistentFlowTests(unittest.TestCase):
                 return Response(200, json=student_members[0])
             if route == ['projects', '300', 'members']:
                 return Response(200, json=student_members)
-            if route == ['projects', '300', 'repository', 'branches', 'main'] and user_id == 1:
+            if route == ['projects', '300', 'repository', 'branches', 'main'] and user_id in (1, 7):
                 return Response(200, json={'commit': {'id': sha, 'title': 'Submission', 'committed_date': '2026-12-05T10:00:00Z'}}) if sha else None
+            if route == ['projects', '301', 'repository', 'branches', 'main'] and user_id in (1, 7):
+                return Response(200, json={'commit': {'id': second_sha, 'title': 'Second submission',
+                                                      'committed_date': '2026-12-05T10:00:00Z'}})
             if missing:
                 return None
             self.fail(f'Unexpected GitLab request: {route}')
@@ -541,6 +545,8 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(admitted.status_code, 202)
         self.assertEqual(admitted.json(), reviewer.post(endpoint, json={'sha': sha}).json())
         self.assertEqual(reviewer.get(group_path).json()['projects'][0]['activity']['state'], 'queued')
+        project_activity = reviewer.get('/api/course/projects/300').json()['activity']
+        self.assertEqual((project_activity['state'], project_activity['id']), ('queued', admitted.json()['id']))
 
         def prepare(work, _url, fixture_source, *, expected_commit, username, secret):
             self.assertEqual((expected_commit, username, secret), (sha, 'oauth2', '1-repo'))
@@ -578,14 +584,24 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(student_result['result'], reviewer.get(run_path).json()['result'])
         secondary = {**artifact, 'id': 301, 'path_with_namespace': 'teaching/mais/a/second/artifacts',
                      'namespace': {'full_path': 'teaching/mais/a/second', 'name': 'Second'}}
-        group_roster.append(secondary)
+        missing_main = {**artifact, 'id': 302, 'path_with_namespace': 'teaching/mais/a/third/artifacts',
+                        'namespace': {'full_path': 'teaching/mais/a/third', 'name': 'Third'}}
+        group_roster.extend([secondary, missing_main])
         batch = reviewer.post(group_path + '/runs')
         self.assertEqual(batch.status_code, 202)
-        queued, skipped = batch.json()['projects']
-        self.assertEqual((queued['gitlab_id'], queued['state'], queued['sha']), (300, 'queued', sha))
-        self.assertEqual((skipped['gitlab_id'], skipped['state']), (301, 'no_main'))
-        repeated = reviewer.post(group_path + '/runs').json()['projects'][0]
-        self.assertEqual((repeated['state'], repeated['id']), ('already_active', queued['id']))
+        first, second, skipped = batch.json()['projects']
+        self.assertEqual((first['gitlab_id'], first['state'], first['sha']), (300, 'queued', sha))
+        self.assertEqual((second['gitlab_id'], second['state'], second['sha']), (301, 'queued', second_sha))
+        self.assertEqual((skipped['gitlab_id'], skipped['state']), (302, 'no_main'))
+        roles[10, 7] = 50
+        owner = client()
+        callback(owner, owner.get('/api/auth/gitlab/start').headers['location'], 7)
+        consent = owner.post(group_path + '/repository').json()
+        callback(owner, consent['authorize_url'], 7, 'repo')
+        second_sha = 'c' * 40
+        repeated = owner.post(group_path + '/runs').json()['projects']
+        self.assertEqual([(row['state'], row['id']) for row in repeated[:2]],
+                         [('already_active', first['id']), ('already_active', second['id'])])
         confirmed_sha, sha = sha, None
         self.assertIsNone(reviewer.get('/api/course/projects/300').json()['main'])
         self.assertEqual(reviewer.post(endpoint, json={'sha': confirmed_sha}).status_code, 409)
@@ -643,6 +659,59 @@ class PersistentFlowTests(unittest.TestCase):
         later = self.client.post('/api/preparations', json={'fixture': True, 'automatic': True}).json()
         self.assertEqual(self.client.post(f"/api/preparations/{later['id']}/cancel").json()['state'], 'cancelled')
         self.assertIsNone(claim(self.sessions))
+
+    @unittest.skipUnless(os.getenv('PSI_SEMESTER_DOCKER') == '1', 'requires explicit Docker integration run')
+    def test_runner_stops_and_cleans_live_docker_services_on_cancellation(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import time
+
+        from fastapi.testclient import TestClient
+
+        from analysis.cloud.api import create_app
+        from analysis.cloud.runner import handle
+
+        self.login()
+        draft = self.prepare()
+        first = self.schedule(draft).json()['id']
+        second = self.schedule(self.prepare(), adapter=draft['adapter']).json()['id']
+        job = self.claim()
+        self.assertEqual(job['id'], first)
+        worker_root = self.root / 'worker'
+        worker_root.mkdir()
+        worker = self.enterContext(TestClient(create_app(self.settings), base_url=self.settings.origin, headers=self.headers))
+        docker = ['docker', 'ps', '-q']
+
+        def resources(command, label):
+            output = subprocess.check_output([*command, '--filter', 'label=' + label], text=True, timeout=10)
+            return set(output.splitlines())
+
+        before = resources(docker, 'psi.semester.owner')
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            running = executor.submit(handle, worker, job, worker_root, 'test', True, False)
+            deadline = time.monotonic() + 120
+            owners = set()
+            try:
+                while time.monotonic() < deadline and not running.done():
+                    for container in resources(docker, 'psi.semester.owner') - before:
+                        owner = subprocess.check_output(['docker', 'inspect', '--format',
+                                                         '{{index .Config.Labels \"psi.semester.owner\"}}', container], text=True, timeout=10).strip()
+                        if owner and any((worker_root / first / 'output').glob(f'runs/*/*{owner}')):
+                            owners.add(owner)
+                    if owners:
+                        break
+                    time.sleep(0.25)
+                self.assertTrue(owners, f"No live test containers: {self.client.get(f'/api/runs/{first}').json()['state']}")
+                self.assertEqual(self.client.post(f'/api/runs/{first}/cancel').json()['state'], 'cancelling')
+                self.assertIsNone(self.claim())
+            finally:
+                if not running.done():
+                    self.client.post(f'/api/runs/{first}/cancel')
+                running.result(timeout=45)
+        self.assertEqual(self.client.get(f'/api/runs/{first}').json()['state'], 'cancelled')
+        for owner in owners:
+            for command in (['docker', 'ps', '-aq'], ['docker', 'network', 'ls', '-q'], ['docker', 'volume', 'ls', '-q']):
+                self.assertFalse(resources(command, 'psi.semester.owner=' + owner))
+        self.assertEqual(self.claim()['id'], second)
 
     def test_expired_runner_lease_finishes_as_interrupted(self):
         from analysis.cloud.db import Run, now

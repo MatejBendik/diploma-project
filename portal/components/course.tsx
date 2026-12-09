@@ -12,10 +12,10 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, RunStatus, SearchField } from "@/components/view-parts";
+import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, RunStatus, SearchField, StatusBadge } from "@/components/view-parts";
 import {
   api, ApiError, date, message, phases, relativeDate, useRemote,
-  type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupRosterData,
+  type AnalysisActivity, type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupRosterData,
   type MainCommit, type RosterProject,
 } from "@/lib/portal";
 
@@ -81,7 +81,9 @@ function RosterCommit({ snapshot, loading }: { snapshot?: CommitSnapshot; loadin
 
 function RosterAnalysis({ project, retry }: { project: RosterProject; retry: () => void }) {
   const { activity, latest_result: result } = project;
-  if (!activity && !result) return <RunStatus run={null} />;
+  if (!activity && !result) return project.history_pending
+    ? <StatusBadge tone="warn">História čaká na preverenie</StatusBadge>
+    : <RunStatus run={null} />;
   const activityLink = activity && (activity.run_id ? `#/runs/${activity.run_id}` : `#/prepare/${activity.id}`);
   return <div className="space-y-2">
     {activity && <div className="space-y-1.5">
@@ -140,13 +142,12 @@ export function GroupRoster({ id }: { id: string }) {
 
   return <>
     <BackLink href="#/">Cvičebné skupiny</BackLink>
-    {!data ? (error ? <RetryNotice error={error} retry={retry} /> : <Loading />) : <>
+    {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : <>
       <PageHeading title={data.name}>
         <Button className="w-full sm:w-auto" onClick={() => void startGroup(data.can_clone)} disabled={busy || !data.projects.length}>
           {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}Spustiť analýzu celej skupiny
         </Button>
       </PageHeading>
-      {error && <RetryNotice error={error} retry={retry} />}
       {actionError && <Notice>{actionError}</Notice>}
       {admission && <Notice error={false}>
         <div>
@@ -203,11 +204,11 @@ export function GroupRoster({ id }: { id: string }) {
   </>;
 }
 
-type TeacherProject = ArtifactHistory & { main: MainCommit | null; group: CourseGroup; can_clone: boolean };
+type TeacherProject = ArtifactHistory & { main: MainCommit | null; group: CourseGroup; can_clone: boolean; activity: AnalysisActivity | null };
 
 export function CourseProject({ id }: { id: string }) {
   const path = "/course/projects/" + id;
-  const { data, error, refreshing, retry } = useRemote<TeacherProject>(path, 30_000);
+  const { data, error, refreshing, retry } = useRemote<TeacherProject>(path, 8000);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
 
@@ -235,6 +236,7 @@ export function CourseProject({ id }: { id: string }) {
   if (error) return <RetryNotice error={error} retry={retry} />;
   if (!data) return <Loading />;
   const commit = data.main;
+  const activity = data.activity && (canCancelAnalysis(data.activity.state) || data.activity.state === "cancelling") ? data.activity : null;
   const last = data.runs.find((run) => run.state === "finished");
   return <>
     <BackLink href={`#/course/groups/${data.group.id}`}>{data.group.name}</BackLink>
@@ -273,15 +275,18 @@ export function CourseProject({ id }: { id: string }) {
             </ItemContent>
           </Item>}
         </div>
-        {commit && <>
-          {last && <p className="text-sm text-muted-foreground">Posledný analyzovaný commit <a className="ui-link ml-1" href={`#/runs/${last.id}`}><code className="commit-hash">{last.commit.slice(0, 9)}</code></a></p>}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Button onClick={() => void start(data, commit)} disabled={busy || refreshing || data.history_pending}>
-              {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}{data.can_clone ? "Spustiť analýzu" : "Povoliť čítanie repozitára"}
-            </Button>
-            {!data.can_clone && <p className="text-xs text-muted-foreground">GitLab si pri prvom spustení v relácii vyžiada súhlas.</p>}
-          </div>
-        </>}
+        {last && <p className="text-sm text-muted-foreground">Posledný analyzovaný commit <a className="ui-link ml-1" href={`#/runs/${last.id}`}><code className="commit-hash">{last.commit.slice(0, 9)}</code></a></p>}
+        {activity ? <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="secondary"><a href={activity.run_id ? `#/runs/${activity.run_id}` : `#/prepare/${activity.id}`}>
+            {activity.state === "cancelling" ? "Ruší sa analýza" : "Zobraziť prebiehajúcu analýzu"}
+          </a></Button>
+          {canCancelAnalysis(activity.state) && <CancelAnalysis endpoint={`/preparations/${activity.id}`} onCancelled={retry} />}
+        </div> : commit && <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button onClick={() => void start(data, commit)} disabled={busy || refreshing || data.history_pending}>
+            {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}{data.can_clone ? "Spustiť analýzu" : "Povoliť čítanie repozitára"}
+          </Button>
+          {!data.can_clone && <p className="text-xs text-muted-foreground">GitLab si pri prvom spustení v relácii vyžiada súhlas.</p>}
+        </div>}
         {actionError && <Notice>{actionError}</Notice>}
       </CardContent>
     </Card>
