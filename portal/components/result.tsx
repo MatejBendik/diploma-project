@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Plus } from "lucide-react";
+import { CancelAnalysis, canCancelAnalysis } from "@/components/cancel-analysis";
 import { RunJournal, RunProgress, runPollInterval } from "@/components/run-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -151,7 +152,7 @@ function Metrics({ result, startup, automatic }: { result: Result; startup: bool
   </Card>;
 }
 
-const processing = ({ state }: RunDetail) => state === "queued" || state === "running";
+const processing = ({ state }: RunDetail) => canCancelAnalysis(state) || state === "cancelling";
 
 export function AnalysisDetail({ id }: { id: string }) {
   const { data, error, retry } = useRemote<RunDetail>("/runs/" + id, runPollInterval, processing);
@@ -164,7 +165,9 @@ export function AnalysisDetail({ id }: { id: string }) {
   return <>
     <BackLink href={projectLink}>{student ? "Môj profil" : "História projektu"}</BackLink>
     <PageHeading title={data.project.student_name} description={profile(data.profile) + " · " + data.project.path}>
-      {!student && <Button asChild variant="outline"><a href={data.gitlab_id ? projectLink : "#/new/" + data.project_id}><Plus aria-hidden="true" />Pripraviť nový beh</a></Button>}
+      {!student && (canCancelAnalysis(data.state)
+        ? <CancelAnalysis endpoint={`/runs/${id}`} onCancelled={retry} />
+        : data.state !== "cancelling" && <Button asChild variant="outline"><a href={data.gitlab_id ? projectLink : "#/new/" + data.project_id}><Plus aria-hidden="true" />Pripraviť nový beh</a></Button>)}
     </PageHeading>
     {error && <RetryNotice error={error} retry={retry} />}
     <Card className="gap-4 py-0">
@@ -182,6 +185,7 @@ export function AnalysisDetail({ id }: { id: string }) {
           {result && <div><dt>Čas spracovania</dt><dd>{number(result.processing_seconds)} s</dd></div>}
         </dl>
         {data.progress && !result && <RunProgress run={data} progress={data.progress} />}
+        {data.state === "cancelling" && <Notice error={false}>Runner zastavuje analýzu a upratuje jej prostredie.</Notice>}
         {data.error && <Notice>{data.error}</Notice>}
       </CardContent>
     </Card>

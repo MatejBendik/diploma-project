@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 import { ArrowRight, CircleCheck, FolderGit2, GitCommitHorizontal, Play } from "lucide-react";
+import { CancelAnalysis } from "@/components/cancel-analysis";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -79,11 +80,14 @@ export function PreparationView({ id }: { id: string }) {
   const back = data?.gitlab_id ? `#/course/projects/${data.gitlab_id}` : "#/new";
   return <>
     <BackLink href={back}>{data?.gitlab_id ? "Projekt Artifacts" : "Nová analýza"}</BackLink>
-    <PageHeading title="Príprava analýzy" description={data ? data.student_name + " · " + data.path : undefined} />
+    <PageHeading title="Príprava analýzy" description={data ? data.student_name + " · " + data.path : undefined}>
+      {data && preparing(data) && <CancelAnalysis endpoint={`/preparations/${id}`} onCancelled={retry} />}
+    </PageHeading>
     {error && <RetryNotice error={error} retry={retry} />}
     {!data && !error && <Loading />}
     {data?.error && <Notice>{data.error}<Button asChild size="sm" variant="outline"><a href={back}>Pripraviť znova</a></Button></Notice>}
-    {data && preparing(data) && <Loading>Načítavam repozitár a zisťujem konfiguráciu…</Loading>}
+    {data && preparing(data) && <Loading>{data.state === "queued" ? "Čaká na prípravu zdroja…" : "Načítavam repozitár a zisťujem konfiguráciu…"}</Loading>}
+    {data?.state === "cancelled" && <Notice error={false}>Analýza bola zrušená.</Notice>}
     {data?.state === "used" && data.run_id && <Button asChild className="self-start"><a href={"#/runs/" + data.run_id}>Otvoriť analýzu<ArrowRight aria-hidden="true" /></a></Button>}
     {data?.state === "ready" && data.discovery && <>
       <Item variant="outline" className="bg-card">

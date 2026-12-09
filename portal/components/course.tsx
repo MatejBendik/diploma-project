@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, CalendarDays, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
+import { CancelAnalysis, canCancelAnalysis } from "@/components/cancel-analysis";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,7 +79,7 @@ function RosterCommit({ snapshot, loading }: { snapshot?: CommitSnapshot; loadin
   return <span className="text-muted-foreground">{snapshot?.state === "no_main" ? "Vetva main chýba" : "Commit nedostupný"}</span>;
 }
 
-function RosterAnalysis({ project }: { project: RosterProject }) {
+function RosterAnalysis({ project, retry }: { project: RosterProject; retry: () => void }) {
   const { activity, latest_result: result } = project;
   if (!activity && !result) return <RunStatus run={null} />;
   const activityLink = activity && (activity.run_id ? `#/runs/${activity.run_id}` : `#/prepare/${activity.id}`);
@@ -87,6 +88,7 @@ function RosterAnalysis({ project }: { project: RosterProject }) {
       <a className="ui-link inline-flex" href={activityLink || undefined} aria-label={`Priebeh analýzy: ${project.student_name}`}>
         <RunStatus run={{ id: activity.id, profile: "automatic", state: activity.state, outcome: null }} />
       </a>
+      {canCancelAnalysis(activity.state) && <CancelAnalysis compact endpoint={`/preparations/${activity.id}`} onCancelled={retry} />}
       {activity.state === "running" && <div className="max-w-40 space-y-1">
         <Progress className="h-1.5" value={activity.percent ?? 0} aria-label={`Priebeh analýzy: ${project.student_name}`} />
         <span className="block whitespace-normal text-xs text-muted-foreground tabular-nums">
@@ -187,7 +189,7 @@ export function GroupRoster({ id }: { id: string }) {
               </TableCell>
               <TableCell className="hidden lg:table-cell"><Badge variant="outline"><FolderGit2 aria-hidden="true" />Artifacts</Badge></TableCell>
               <TableCell className="hidden text-sm sm:table-cell"><RosterCommit snapshot={commit} loading={commitLoading} /></TableCell>
-              <TableCell className="py-2.5"><RosterAnalysis project={project} /></TableCell>
+              <TableCell className="py-2.5"><RosterAnalysis project={project} retry={retry} /></TableCell>
               <TableCell className="pr-2 sm:pr-4"><Button asChild size="icon-sm" variant="ghost">
                 <a aria-label={`Otvoriť projekt: ${project.student_name}`} href={`#/course/projects/${project.gitlab_id}`}><ArrowUpRight /></a>
               </Button></TableCell>
