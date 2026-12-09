@@ -101,6 +101,22 @@ class GitLabPreparation(Base):
     session_digest: Mapped[str] = mapped_column(String(64))
 
 
+class GroupBatch(Base):
+    __tablename__ = 'cloud_group_batches'
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    group_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    cancel_requested: Mapped[bool] = mapped_column(default=False)
+
+
+class GroupBatchJob(Base):
+    __tablename__ = 'cloud_group_batch_jobs'
+
+    preparation_id: Mapped[str] = mapped_column(ForeignKey(Preparation.id, ondelete='CASCADE'), primary_key=True)
+    batch_id: Mapped[str] = mapped_column(ForeignKey(GroupBatch.id, ondelete='CASCADE'), index=True)
+
+
 class AdapterVersion(Base):
     __tablename__ = 'cloud_adapter_versions'
 

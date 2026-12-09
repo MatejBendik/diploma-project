@@ -599,9 +599,24 @@ class PersistentFlowTests(unittest.TestCase):
         consent = owner.post(group_path + '/repository').json()
         callback(owner, consent['authorize_url'], 7, 'repo')
         second_sha = 'c' * 40
-        repeated = owner.post(group_path + '/runs').json()['projects']
-        self.assertEqual([(row['state'], row['id']) for row in repeated[:2]],
-                         [('already_active', first['id']), ('already_active', second['id'])])
+        batch_id = batch.json()['batch_id']
+        summary = owner.get(group_path).json()['batch']
+        self.assertEqual((summary['id'], summary['state'], summary['remaining'], summary['total']),
+                         (batch_id, 'running', 2, 2))
+        self.assertIsNotNone(summary['started_at'])
+        self.assertEqual(owner.post(group_path + '/runs').status_code, 409)
+        cancel = group_path + f'/runs/{batch_id}/cancel'
+        self.assertEqual(student.post(cancel).status_code, 404)
+        other_teacher = client()
+        callback(other_teacher, other_teacher.get('/api/auth/gitlab/start').headers['location'], 2)
+        self.assertEqual(other_teacher.post(cancel).status_code, 404)
+        self.assertEqual(other_teacher.post(f'/api/course/groups/20/runs/{batch_id}/cancel').status_code, 404)
+        self.assertEqual(owner.post(cancel, headers={'Origin': 'https://other.example'}).status_code, 403)
+        self.assertEqual(owner.post(cancel).json()['state'], 'cancelled')
+        self.assertEqual(owner.post(cancel).json()['state'], 'cancelled')
+        self.assertIsNone(owner.get(group_path).json()['batch'])
+        states = [row['activity']['state'] for row in owner.get(group_path).json()['projects'][:2]]
+        self.assertEqual(states, ['cancelled', 'cancelled'])
         confirmed_sha, sha = sha, None
         self.assertIsNone(reviewer.get('/api/course/projects/300').json()['main'])
         self.assertEqual(reviewer.post(endpoint, json={'sha': confirmed_sha}).status_code, 409)

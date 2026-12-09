@@ -31,6 +31,7 @@ from .progress import journal_page, progress_data, record_events
 from .jobs import cancel_preparation, cancel_run, enqueue_run, finish_cancellation, lock_project
 from .course_portal import analysis_activity, bind_project, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
+from .group_batches import active_batch, cancel_batch, enqueue_group
 from .oauth import OAuthSessions
 
 PASSWORDS = PasswordHasher()
@@ -317,7 +318,9 @@ def create_app(settings=None):
         with sessions.begin() as db:
             expire_leases(db)
             projects = section_roster(db, artifacts)
-        return {'name': group['name'], 'projects': projects, 'can_clone': 'read_repository' in grant['scopes']}
+            batch = active_batch(db, group_id)
+        return {'name': group['name'], 'projects': projects, 'can_clone': 'read_repository' in grant['scopes'],
+                'batch': batch}
 
     @app.get('/api/course/groups/{group_id}/commits')
     def course_group_commits(group_id: int, access=Depends(course_user)):
@@ -339,22 +342,15 @@ def create_app(settings=None):
             raise HTTPException(403, 'Na spustenie analýzy povoľ čítanie repozitára v GitLabe.')
         artifacts = list(course.roster(group))
         commits = course.main_commits(artifacts)
-        admitted = []
-        for artifact in artifacts:
-            commit = commits[artifact.id]
-            row = {'gitlab_id': artifact.id, 'state': commit['state']}
-            if commit['main']:
-                bound = bind_project(sessions, course, artifact)
-                if bound:
-                    sha = commit['main']['sha']
-                    preparation_id, created = start_analysis(sessions, artifact, bound, account, sha)
-                    row.update(id=preparation_id, state='queued' if created else 'already_active')
-                    if created:
-                        row['sha'] = sha
-                else:
-                    row['state'] = 'history_pending'
-            admitted.append(row)
-        return {'projects': admitted}
+        with sessions.begin() as db:
+            return enqueue_group(db, course, group_id, account, artifacts, commits)
+
+    @app.post('/api/course/groups/{group_id}/runs/{batch_id}/cancel', dependencies=[Depends(require_origin)])
+    def course_group_cancel(group_id: int, batch_id: str, access=Depends(course_user)):
+        course, _, _ = access
+        require_course_group(course, group_id)
+        with sessions.begin() as db:
+            return cancel_batch(db, group_id, batch_id)
 
     @app.get('/api/course/me')
     def course_student(access=Depends(course_user)):
