@@ -24,11 +24,11 @@ from .contracts import (
     project_url, validate_adapter,
 )
 from .db import (
-    AdapterVersion, GitLabPreparation, GitLabProject, LoginAttempt, Preparation, Project, Run, RunnerState, TeacherSession,
+    AdapterVersion, GitLabPreparation, GitLabProject, LoginAttempt, Preparation, Project, RUN_OCCUPIES_SLOT, Run, RunnerState, TeacherSession,
     connect, expire_leases, new_id, now, queue_summary,
 )
 from .progress import journal_page, progress_data, record_events
-from .jobs import enqueue_run, lock_project
+from .jobs import cancel_preparation, cancel_run, enqueue_run, finish_cancellation, lock_project
 from .course_portal import bind_project, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
 from .oauth import OAuthSessions
@@ -184,8 +184,8 @@ def create_app(settings=None):
             raise HTTPException(409, 'Pokus už runner nevlastní.')
         return run
 
-    def require_live(run):
-        if run.state != 'running' or run.lease_until <= now():
+    def require_live(run, states=('running',)):
+        if run.state not in states or run.lease_until <= now():
             raise HTTPException(409, 'Pokus už runner nevlastní.')
 
     @app.get('/api/health')
@@ -439,6 +439,18 @@ def create_app(settings=None):
                 data['adapter'] = json.loads(example.read_text())
             return data
 
+    @app.post('/api/preparations/{preparation_id}/cancel', dependencies=[Depends(require_origin)])
+    def request_preparation_cancellation(preparation_id: str, access=Depends(browser_access)):
+        with sessions.begin() as db:
+            if not db.get(Preparation, preparation_id):
+                raise HTTPException(404, 'Príprava sa nenašla.')
+            if access:
+                admission = db.get(GitLabPreparation, preparation_id)
+                if not admission:
+                    raise HTTPException(404, 'Príprava sa nenašla.')
+                project_access(access[0], admission.gitlab_id, teacher_only=True)
+            return {'state': cancel_preparation(db, preparation_id)}
+
     @app.post('/api/preparations/{preparation_id}/runs', status_code=201, dependencies=[Depends(teacher_write)])
     def start(preparation_id: str, body: Start):
         with sessions.begin() as db:
@@ -523,6 +535,16 @@ def create_app(settings=None):
             data['progress'] = progress_data(db, run, now())
             return data
 
+    @app.post('/api/runs/{run_id}/cancel', dependencies=[Depends(require_origin)])
+    def request_run_cancellation(run_id: str, access=Depends(browser_access)):
+        with sessions.begin() as db:
+            run = db.get(Run, run_id)
+            if not run:
+                raise HTTPException(404, 'Beh sa nenašiel.')
+            if access:
+                project_access(access[0], bound_id(db, run.project_id), teacher_only=True)
+            return {'state': cancel_run(db, run_id)}
+
     @app.get('/api/runs/{run_id}/journal')
     def get_journal(run_id: str, after: int = Query(default=0, ge=0, le=10_000), access=Depends(browser_access)):
         with sessions.begin() as db:
@@ -532,7 +554,7 @@ def create_app(settings=None):
                 raise HTTPException(404, 'Beh sa nenašiel.')
             if access:
                 project_access(access[0], bound_id(db, run.project_id), teacher_only=True)
-            return {**journal_page(db, run_id, after, now()), 'active': run.state in ('queued', 'running')}
+            return {**journal_page(db, run_id, after, now()), 'active': run.state in ('queued', *RUN_OCCUPIES_SLOT)}
 
     @app.post('/api/runner/claim', dependencies=[Depends(runner)])
     def claim(body: Claim):
@@ -540,10 +562,10 @@ def create_app(settings=None):
             state = db.get(RunnerState, 1, with_for_update=True)
             state.last_seen, state.free_bytes = now(), body.free_bytes
             expire_leases(db)
-            if body.free_bytes < MIN_FREE_BYTES or db.scalar(select(Run.id).where(Run.state == 'running').limit(1)):
+            if body.free_bytes < MIN_FREE_BYTES or db.scalar(select(Run.id).where(Run.state.in_(RUN_OCCUPIES_SLOT)).limit(1)):
                 return None
             run = db.scalar(select(Run).where(Run.state == 'queued')
-                            .order_by(Run.created_at, Run.id).limit(1).with_for_update(skip_locked=True))
+                            .order_by(Run.created_at, Run.id).limit(1).with_for_update())
             if not run:
                 return None
             run.state, run.phase, run.attempt, run.started_at = 'running', 'source', new_id(), now()
@@ -572,9 +594,11 @@ def create_app(settings=None):
         with sessions.begin() as db:
             state = db.get(RunnerState, 1, with_for_update=True)
             run = get_attempt(db, run_id, x_attempt, lock=True)
-            require_live(run)
+            require_live(run, RUN_OCCUPIES_SLOT)
             state.last_seen, state.free_bytes = now(), body.free_bytes
             run.lease_until = state.last_seen + timedelta(seconds=LEASE_SECONDS)
+            if run.state == 'cancelling':
+                return {'ok': True, 'cancel_requested': True}
             try:
                 cursor = record_events(db, run, body, state.last_seen)
             except ValueError as error:
@@ -586,9 +610,12 @@ def create_app(settings=None):
         checksum = digest(json.dumps(body.model_dump(mode='json'), sort_keys=True, ensure_ascii=False))
         with sessions.begin() as db:
             run = get_attempt(db, run_id, x_attempt, lock=True)
-            if run.state == 'finished' and run.result_digest == checksum:
+            if run.state == 'cancelled' or (run.state == 'finished' and run.result_digest == checksum):
                 return {'ok': True}
-            require_live(run)
+            require_live(run, RUN_OCCUPIES_SLOT)
+            if run.state == 'cancelling':
+                finish_cancellation(run)
+                return {'ok': True}
             prep = db.get(Preparation, run.preparation_id)
             if (body.commit != run.commit or (body.quick and not prep.fixture)
                     or (body.outcome == 'prepared' and run.profile not in {'functional', 'startup', 'automatic'})
@@ -606,9 +633,12 @@ def create_app(settings=None):
     def failure(run_id: str, body: WorkerFailure, x_attempt: str = Header()):
         with sessions.begin() as db:
             run = get_attempt(db, run_id, x_attempt, lock=True)
-            if run.state in ('infrastructure_error', 'interrupted'):
+            if run.state in ('infrastructure_error', 'interrupted', 'cancelled'):
                 return {'ok': True}
-            require_live(run)
+            require_live(run, RUN_OCCUPIES_SLOT)
+            if run.state == 'cancelling':
+                finish_cancellation(run)
+                return {'ok': True}
             run.state = 'interrupted' if body.code == 'interrupted' else 'infrastructure_error'
             run.finished_at, run.error = now(), WORKER_ERRORS[body.code]
         return {'ok': True}

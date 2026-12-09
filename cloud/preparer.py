@@ -70,6 +70,9 @@ def delegated_source(settings, sessions, item):
 
 def handle(settings, sessions, item):
     admission = None
+    with sessions() as db:
+        if db.get(Preparation, item.id).state == 'cancelled':
+            return
     try:
         if shutil.disk_usage(settings.storage).free < MIN_FREE_BYTES:
             raise ValueError('Portál má málo voľného miesta na prípravu zdroja.')
@@ -94,9 +97,11 @@ def handle(settings, sessions, item):
                         add_reviewed_contract(adapter, Path(registry), item.path, commit)
                     adapter = validate_adapter(adapter, discovery, work)
             bundle.chmod(0o600)
-            bundle.replace(settings.bundle(item.id))
             with sessions.begin() as db:
-                saved = db.get(Preparation, item.id)
+                saved = db.get(Preparation, item.id, with_for_update=True)
+                if saved.state == 'cancelled':
+                    return
+                bundle.replace(settings.bundle(item.id))
                 saved.commit, saved.discovery, saved.ready_at = commit, discovery, now()
                 saved.state = 'ready'
                 if adapter:
@@ -115,8 +120,9 @@ def handle(settings, sessions, item):
     except (ValueError, GitLabError) as problem:
         error = str(problem)
     with sessions.begin() as db:
-        saved = db.get(Preparation, item.id)
-        saved.state, saved.error = 'failed', error
+        saved = db.get(Preparation, item.id, with_for_update=True)
+        if saved.state != 'cancelled':
+            saved.state, saved.error = 'failed', error
 
 
 def maintenance(settings, sessions):
@@ -137,8 +143,8 @@ def maintenance(settings, sessions):
         for item in expired:
             item.state, item.error = 'expired', 'Pripravený zdroj vypršal. Priprav commit znova.'
         stale = db.scalars(select(Preparation.id).outerjoin(Run).where(
-            (Preparation.state.in_(['expired', 'failed']))
-            | (Run.state.in_(['finished', 'infrastructure_error', 'interrupted']))
+            (Preparation.state.in_(['expired', 'failed', 'cancelled']))
+            | (Run.state.in_(['finished', 'infrastructure_error', 'interrupted', 'cancelled']))
         ))
         for preparation_id in stale:
             settings.bundle(preparation_id).unlink(missing_ok=True)

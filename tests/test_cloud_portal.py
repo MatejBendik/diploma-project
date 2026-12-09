@@ -559,6 +559,8 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(student.get(run_path).status_code, 404)
         self.assertEqual(student.get('/api/preparations/' + admitted.json()['id']).status_code, 404)
         self.assertEqual(student.get(run_path + '/journal').status_code, 404)
+        self.assertEqual(student.post(run_path + '/cancel').status_code, 404)
+        self.assertEqual(student.post('/api/preparations/' + admitted.json()['id'] + '/cancel').status_code, 404)
         job = self.claim()
         self.assertEqual(job['commit'], sha)
         headers = self.headers | {'X-Attempt': job['attempt']}
@@ -591,6 +593,56 @@ class PersistentFlowTests(unittest.TestCase):
         self.assertEqual(reviewer.get(run_path).status_code, 404)
         self.assertEqual(reviewer.post('/api/logout').status_code, 200)
         self.assertEqual(reviewer.get('/api/course').status_code, 401)
+
+    def test_run_cancellation_holds_the_runner_slot_until_acknowledged(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        self.login()
+        draft = self.prepare()
+        first = self.schedule(draft).json()['id']
+        second = self.schedule(self.prepare(), adapter=draft['adapter']).json()['id']
+        third = self.schedule(self.prepare(), adapter=draft['adapter']).json()['id']
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            claims = [job for job in workers.map(lambda _: self.claim(), range(2)) if job]
+        self.assertEqual([job['id'] for job in claims], [first])
+        job = claims[0]
+
+        self.assertEqual(self.client.post(f'/api/runs/{second}/cancel').json()['state'], 'cancelled')
+        self.assertEqual(self.client.post(f'/api/runs/{first}/cancel', headers={'Origin': 'https://other.example'}).status_code, 403)
+        self.assertEqual(self.client.post(f'/api/runs/{first}/cancel').json()['state'], 'cancelling')
+        self.assertIsNone(self.claim())
+        route = f'/api/runner/runs/{first}'
+        headers = self.headers | {'X-Attempt': job['attempt']}
+        heartbeat = self.client.post(route + '/heartbeat', headers=headers, json={'free_bytes': 10 * 1024**3})
+        self.assertEqual(heartbeat.status_code, 200)
+        self.assertTrue(heartbeat.json()['cancel_requested'])
+        self.assertIsNone(self.claim())
+        self.assertEqual(self.client.post(route + '/failure', headers=headers, json={'code': 'interrupted'}).status_code, 200)
+        self.assertEqual(self.client.get(f'/api/runs/{first}').json()['state'], 'cancelled')
+        self.assertEqual(self.client.post(f'/api/runs/{first}/cancel').json()['state'], 'cancelled')
+        self.assertEqual(self.claim()['id'], third)
+
+    def test_cancelling_preparation_prevents_a_runner_job_from_being_published(self):
+        from analysis.cloud.git_source import prepare_bundle
+        from analysis.cloud.preparer import claim, handle
+
+        self.login()
+        pending = self.client.post('/api/preparations', json={'fixture': True, 'automatic': True}).json()
+        endpoint = f"/api/preparations/{pending['id']}"
+        source = claim(self.sessions)
+
+        def prepare_then_cancel(*args, **kwargs):
+            bundle = prepare_bundle(*args, **kwargs)
+            self.assertEqual(self.client.post(endpoint + '/cancel').json()['state'], 'cancelled')
+            return bundle
+
+        with patch('analysis.cloud.preparer.prepare_bundle', side_effect=prepare_then_cancel):
+            handle(self.settings, self.sessions, source)
+        self.assertEqual(self.client.get(endpoint).json()['state'], 'cancelled')
+        self.assertIsNone(self.claim())
+        later = self.client.post('/api/preparations', json={'fixture': True, 'automatic': True}).json()
+        self.assertEqual(self.client.post(f"/api/preparations/{later['id']}/cancel").json()['state'], 'cancelled')
+        self.assertIsNone(claim(self.sessions))
 
     def test_expired_runner_lease_finishes_as_interrupted(self):
         from analysis.cloud.db import Run, now

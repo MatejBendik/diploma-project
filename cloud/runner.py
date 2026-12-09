@@ -72,14 +72,14 @@ def cleanup(work):
                 execute(['docker', 'image', 'rm', tag])
 
 
-def download(client, base, job, work):
+def download(client, base, job, work, cancelled):
     destination = work / 'submission.bundle'
     size = 0
     with client.stream('GET', base + '/source') as response:
         response.raise_for_status()
         with destination.open('wb') as handle:
             for chunk in response.iter_bytes():
-                if stopping:
+                if stopping or cancelled.is_set():
                     raise InterruptedError
                 size += len(chunk)
                 if size > job['bundle_limit']:
@@ -89,15 +89,21 @@ def download(client, base, job, work):
     destination.unlink()
 
 
-def keepalive(client, base, work, done, phase=None):
+def keepalive(client, base, work, done, phase=None, cancelled=None):
     while not done.wait(HEARTBEAT_SECONDS):
         try:
-            touch(client, base, phase, shutil.disk_usage(work).free)
+            reply = touch(client, base, phase, shutil.disk_usage(work).free)
+            if cancelled is not None and reply.get('cancel_requested'):
+                cancelled.set()
         except httpx.HTTPStatusError as error:
             if error.response.status_code < 500:
                 return
         except httpx.RequestError:
             pass
+
+
+class CancellationRequested(Exception):
+    pass
 
 
 class Journal:
@@ -117,7 +123,10 @@ class Journal:
                         break
                     events.append(json.loads(line))
                     end = journal.tell()
-        cursor = touch(client, base, None, free, events)
+        reply = touch(client, base, None, free, events)
+        if reply.get('cancel_requested'):
+            raise CancellationRequested
+        cursor = reply.get('cursor')
         if events:
             if cursor is None or cursor < events[-1]['seq']:
                 raise RuntimeError('Portal did not acknowledge the analysis journal')
@@ -209,6 +218,8 @@ def measure(client, base, job, work, version, quick, journal):
                 try:
                     journal.send(client, base, free)
                     last_seen = time.monotonic()
+                except CancellationRequested:
+                    return 'interrupted', None
                 except httpx.HTTPStatusError as error:
                     if error.response.status_code == 409:
                         return 'interrupted', None
@@ -232,14 +243,17 @@ def measure(client, base, job, work, version, quick, journal):
 def touch(client, base, phase, free, events=()):
     reply = client.post(base + '/heartbeat', json={'phase': phase, 'free_bytes': free, 'events': list(events)})
     reply.raise_for_status()
-    return reply.json().get('cursor')
+    return reply.json()
 
 
 def deliver(client, base, work, error, payload, journal):
     for attempt in range(4):
         try:
-            while journal.send(client, base, shutil.disk_usage(work).free):
-                pass
+            try:
+                while journal.send(client, base, shutil.disk_usage(work).free):
+                    pass
+            except CancellationRequested:
+                error = 'interrupted'
             if error:
                 sent = client.post(base + '/failure', json={'code': error})
             else:
@@ -275,11 +289,12 @@ def handle(client, job, root, version, fixture_quick, trusted_docker):
         if not job['fixture'] and not trusted_docker:
             raise RuntimeError('Real submissions require the isolated runner configuration')
         done = Event()
-        heartbeat = Thread(target=keepalive, args=(client, base, work, done, 'source'), daemon=True)
+        cancelled = Event()
+        heartbeat = Thread(target=keepalive, args=(client, base, work, done, 'source', cancelled), daemon=True)
         heartbeat.start()
         try:
             try:
-                download(client, base, job, work)
+                download(client, base, job, work, cancelled)
             finally:
                 done.set()
                 heartbeat.join()
@@ -289,8 +304,10 @@ def handle(client, job, root, version, fixture_quick, trusted_docker):
             error = 'source'
             LOG.warning('Source preparation failed for %s (%s)', work.name, type(problem).__name__)
         else:
-            touch(client, base, 'source', shutil.disk_usage(work).free)
-            error, payload = measure(client, base, job, work, version, fixture_quick and job['fixture'], journal)
+            if touch(client, base, 'source', shutil.disk_usage(work).free).get('cancel_requested'):
+                error = 'interrupted'
+            else:
+                error, payload = measure(client, base, job, work, version, fixture_quick and job['fixture'], journal)
     except (OSError, ValueError, RuntimeError, httpx.HTTPError) as problem:
         LOG.warning('Execution failed for %s (%s)', work.name, type(problem).__name__)
     # Cleanup failure leaves this workspace for the service restart to recover first.

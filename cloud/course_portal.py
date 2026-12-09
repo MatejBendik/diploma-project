@@ -2,7 +2,7 @@
 from fastapi import HTTPException
 from sqlalchemy import select, text
 
-from .db import GitLabPreparation, GitLabProject, Preparation, Project, Run, now
+from .db import GitLabPreparation, GitLabProject, Preparation, Project, RUN_OCCUPIES_SLOT, Run, now
 from .progress import progress_data
 
 
@@ -86,7 +86,7 @@ def start_analysis(sessions, artifact, project_id, session, sha):
                            .where(GitLabPreparation.gitlab_id == artifact.id,
                                   Preparation.commit == sha,
                                   (Preparation.state.in_(('queued_auto', 'preparing_auto')))
-                                  | (Run.state.in_(('queued', 'running')))).limit(1))
+                                  | (Run.state.in_(('queued', *RUN_OCCUPIES_SLOT)))).limit(1))
         if active:
             return active.id, False
         if not project_id:

@@ -183,12 +183,21 @@ def migrate(engine):
         )
 
 
+RUN_OCCUPIES_SLOT = ('running', 'cancelling')
+
+
 def expire_leases(db):
     stamp = now()
     db.execute(
         update(Run).where(Run.state == 'running', Run.lease_until <= stamp).values(
             state='interrupted', finished_at=stamp,
             error='Spojenie s runnerom sa prerušilo. V histórii môžeš pripraviť nový beh.',
+        )
+    )
+    db.execute(
+        update(Run).where(Run.state == 'cancelling', Run.lease_until <= stamp).values(
+            state='cancelled', finished_at=stamp,
+            error='Spojenie s runnerom sa pri rušení prerušilo.',
         )
     )
 
