@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, CalendarDays, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
 import { CancelAnalysis, canCancelAnalysis } from "@/components/cancel-analysis";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,8 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, RunStatus, SearchField, StatusBadge } from "@/components/view-parts";
 import {
-  api, ApiError, date, message, phases, relativeDate, useRemote,
-  type AnalysisActivity, type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupRosterData,
+  api, ApiError, date, duration, message, phases, relativeDate, useRemote, useRunClock,
+  type AnalysisActivity, type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupProgress, type GroupRosterData,
   type MainCommit, type RosterProject,
 } from "@/lib/portal";
 
@@ -116,15 +116,44 @@ function RosterAnalysis({ project, retry }: { project: RosterProject; retry: () 
   </div>;
 }
 
+function GroupAnalysisStatus({ batch }: { batch: GroupProgress }) {
+  const now = useRunClock(batch.observed_at, true);
+  const cancelling = batch.state === "cancelling";
+  const label = cancelling ? "Ruší sa analýza skupiny" : "Analýza prebieha";
+  return <Card className="gap-3 px-4 py-4 sm:px-5">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="flex items-center gap-2 text-sm font-semibold" role="status">
+        <Clock3 className="size-4 text-primary" aria-hidden="true" />{label}
+      </h2>
+      <StatusBadge tone={cancelling ? "warn" : "active"}>
+        {batch.total === null ? `${batch.remaining} aktívnych úloh` : `${batch.total - batch.remaining} / ${batch.total} spracovaných`}
+      </StatusBadge>
+    </div>
+    <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm tabular-nums">
+      <div>
+        <dt className="text-xs text-muted-foreground">Uplynutý čas</dt>
+        <dd className="font-medium">{duration(now - Date.parse(batch.started_at))}</dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">Predpokladaný koniec</dt>
+        <dd className="font-medium">{cancelling ? "Po uprataní prostredia" : batch.eta
+          ? <time dateTime={batch.eta}>{date(batch.eta)}</time> : "Zatiaľ nedostupný"}</dd>
+      </div>
+    </dl>
+  </Card>;
+}
+
 export function GroupRoster({ id }: { id: string }) {
   const path = "/course/groups/" + id;
-  const { data, error, retry } = useRemote<GroupRosterData>(path, 4500);
+  const { data, error, refreshing, retry } = useRemote<GroupRosterData>(path, 4500);
   const commits = useRemote<{ commits: Record<string, CommitSnapshot> }>(path + "/commits", 60_000);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
   const [admission, setAdmission] = useState<GroupAdmission | null>(null);
   const projects = data?.projects.filter(({ student_name }) => searchText(student_name).includes(searchText(query.trim())));
+  const batch = data?.batch;
+  const awaitingBatch = !!admission?.batch_id && refreshing;
   const queued = admission?.projects.filter(({ state }) => state === "queued").length ?? 0;
   const skipped = admission?.projects.filter(({ state }) => state !== "queued") ?? [];
   const reasons = {
@@ -156,10 +185,14 @@ export function GroupRoster({ id }: { id: string }) {
     <BackLink href="#/">Cvičebné skupiny</BackLink>
     {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : <>
       <PageHeading title={data.name}>
-        <Button className="w-full sm:w-auto" onClick={() => void startGroup(data.can_clone)} disabled={busy || !data.projects.length}>
-          {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}Spustiť analýzu celej skupiny
-        </Button>
+        {batch?.id ? (batch.state === "cancelling"
+          ? <Button variant="outline" disabled><Spinner aria-hidden="true" />Ruší sa analýza celej skupiny</Button>
+          : <CancelAnalysis group endpoint={`${path}/runs/${batch.id}`} onCancelled={retry} />)
+          : <Button className="w-full sm:w-auto" onClick={() => void startGroup(data.can_clone)} disabled={busy || awaitingBatch || !data.projects.length}>
+            {busy || awaitingBatch ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}Spustiť analýzu celej skupiny
+          </Button>}
       </PageHeading>
+      {batch && <GroupAnalysisStatus batch={batch} />}
       {actionError && <Notice>{actionError}</Notice>}
       {admission && <Notice error={false}>
         <div>

@@ -8,35 +8,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Notice } from "@/components/view-parts";
-import { api, message, phases, trialName, type JournalEntry, type JournalPage, type RunDetail } from "@/lib/portal";
+import { api, duration, message, phases, trialName, useRunClock, type JournalEntry, type JournalPage, type RunDetail } from "@/lib/portal";
 
 export const runPollInterval = 3800;
 
 const clock = new Intl.DateTimeFormat("sk-SK", {
   hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Bratislava",
 });
-
-function duration(milliseconds: number) {
-  const total = Math.max(0, Math.floor(milliseconds / 1000));
-  const minutes = Math.floor(total / 60) % 60;
-  const seconds = total % 60;
-  const hours = Math.floor(total / 3600);
-  return hours ? `${hours} h ${minutes} min` : minutes ? `${minutes} min ${seconds} s` : `${seconds} s`;
-}
-
-function useRunClock(observedAt: string, active: boolean) {
-  const [tick, setTick] = useState<{ sample: string; stamp: number } | null>(null);
-  useEffect(() => {
-    if (!active) return;
-    const observed = Date.parse(observedAt);
-    const received = performance.now();
-    const timer = setInterval(() => setTick({
-      sample: observedAt, stamp: observed + performance.now() - received,
-    }), 1000);
-    return () => clearInterval(timer);
-  }, [observedAt, active]);
-  return tick?.sample === observedAt ? tick.stamp : Date.parse(observedAt);
-}
 
 const stepLabel = (phase: string, task: string | null, attempt: number | null, startup: boolean) => {
   const label = phases[phase] ?? phase;

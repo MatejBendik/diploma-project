@@ -29,8 +29,13 @@ export type AnalysisActivity = {
 };
 export type RunSummary = Pick<Run, "id" | "state" | "outcome" | "profile">;
 export type RosterProject = Artifact & { activity: AnalysisActivity | null; latest_result: RunSummary | null; history_pending: boolean };
-export type GroupRosterData = { name: string; can_clone: boolean; projects: RosterProject[] };
+export type GroupProgress = {
+  id: string | null; state: "running" | "cancelling"; started_at: string; observed_at: string;
+  eta: string | null; total: number | null; remaining: number;
+};
+export type GroupRosterData = { name: string; can_clone: boolean; projects: RosterProject[]; batch: GroupProgress | null };
 export type GroupAdmission = {
+  batch_id: string | null;
   projects: { gitlab_id: number; state: "queued" | "already_active" | "no_main" | "unavailable" | "history_pending" }[];
 };
 export type Criterion = { label: string; status: string; status_label: string; reason: string; evidence: string[] };
@@ -153,6 +158,28 @@ export function useRemote<T>(path: string, interval = 0, keepPolling?: (value: T
     return () => { controller.abort(); clearTimeout(timer); };
   }, [path, interval, keepPolling, retry]);
   return { data, error, refreshing: completedRetry !== retry, retry: () => setRetry((current) => current + 1) };
+}
+
+export function duration(milliseconds: number) {
+  const total = Math.max(0, Math.floor(milliseconds / 1000));
+  const minutes = Math.floor(total / 60) % 60;
+  const seconds = total % 60;
+  const hours = Math.floor(total / 3600);
+  return hours ? `${hours} h ${minutes} min` : minutes ? `${minutes} min ${seconds} s` : `${seconds} s`;
+}
+
+export function useRunClock(observedAt: string, active: boolean) {
+  const [tick, setTick] = useState<{ sample: string; stamp: number } | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const observed = Date.parse(observedAt);
+    const received = performance.now();
+    const timer = setInterval(() => setTick({
+      sample: observedAt, stamp: observed + performance.now() - received,
+    }), 1000);
+    return () => clearInterval(timer);
+  }, [observedAt, active]);
+  return tick?.sample === observedAt ? tick.stamp : Date.parse(observedAt);
 }
 
 export function message(error: unknown) {

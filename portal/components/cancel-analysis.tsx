@@ -12,12 +12,13 @@ import { api, message } from "@/lib/portal";
 
 export const canCancelAnalysis = (state: string) => ["queued", "preparing", "running"].includes(state);
 
-export function CancelAnalysis({ endpoint, onCancelled, compact = false }: {
-  endpoint: string; onCancelled: () => void; compact?: boolean;
+export function CancelAnalysis({ endpoint, onCancelled, compact = false, group = false }: {
+  endpoint: string; onCancelled: () => void; compact?: boolean; group?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const label = group ? "Zrušiť analýzu celej skupiny" : "Zrušiť analýzu";
 
   async function cancel() {
     setBusy(true);
@@ -41,14 +42,16 @@ export function CancelAnalysis({ endpoint, onCancelled, compact = false }: {
   }}>
     <AlertDialogTrigger asChild>
       <Button variant={compact ? "ghost" : "outline"} size={compact ? "xs" : "default"} className="text-destructive hover:text-destructive">
-        <X aria-hidden="true" /> Zrušiť analýzu
+        <X aria-hidden="true" />{label}
       </Button>
     </AlertDialogTrigger>
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>Zrušiť analýzu?</AlertDialogTitle>
+        <AlertDialogTitle>{label}?</AlertDialogTitle>
         <AlertDialogDescription>
-          Čakajúca analýza sa vyradí z fronty. Ak už beží, runner ju zastaví a uprace jej kontajnery. Predchádzajúce výsledky zostanú v histórii.
+          {group
+            ? "Čakajúce projekty z tejto dávky sa vyradia z fronty. Runner zastaví prípadný bežiaci projekt z tejto dávky a uprace jeho kontajnery. Hotové výsledky zostanú v histórii."
+            : "Čakajúca analýza sa vyradí z fronty. Ak už beží, runner ju zastaví a uprace jej kontajnery. Predchádzajúce výsledky zostanú v histórii."}
         </AlertDialogDescription>
       </AlertDialogHeader>
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
@@ -58,7 +61,7 @@ export function CancelAnalysis({ endpoint, onCancelled, compact = false }: {
           event.preventDefault();
           void cancel();
         }}>
-          {busy && <Spinner aria-hidden="true" />}Zrušiť analýzu
+          {busy && <Spinner aria-hidden="true" />}{label}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
