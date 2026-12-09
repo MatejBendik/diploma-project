@@ -7,13 +7,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, SearchField } from "@/components/view-parts";
+import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, RunStatus, SearchField } from "@/components/view-parts";
 import {
-  api, ApiError, date, message, relativeDate, useRemote,
-  type Artifact, type ArtifactHistory, type CourseGroup, type MainCommit,
+  api, ApiError, date, message, phases, relativeDate, useRemote,
+  type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupRosterData,
+  type MainCommit, type RosterProject,
 } from "@/lib/portal";
 
 function searchText(value: string) {
@@ -65,36 +67,132 @@ export function CourseOverview() {
   </>;
 }
 
+function RosterCommit({ snapshot, loading }: { snapshot?: CommitSnapshot; loading: boolean }) {
+  if (snapshot?.main) {
+    const commit = snapshot.main;
+    return <a className="ui-link inline-flex whitespace-nowrap" href={commit.web_url} target="_blank" rel="noreferrer" title={commit.title}>
+      <time dateTime={commit.date} title={date(commit.date)}>{relativeDate(commit.date)}</time>
+    </a>;
+  }
+  if (loading) return <Skeleton className="h-3 w-16" aria-label="Načítava sa posledný commit" />;
+  return <span className="text-muted-foreground">{snapshot?.state === "no_main" ? "Vetva main chýba" : "Commit nedostupný"}</span>;
+}
+
+function RosterAnalysis({ project }: { project: RosterProject }) {
+  const { activity, latest_result: result } = project;
+  if (!activity && !result) return <RunStatus run={null} />;
+  const activityLink = activity && (activity.run_id ? `#/runs/${activity.run_id}` : `#/prepare/${activity.id}`);
+  return <div className="space-y-2">
+    {activity && <div className="space-y-1.5">
+      <a className="ui-link inline-flex" href={activityLink || undefined} aria-label={`Priebeh analýzy: ${project.student_name}`}>
+        <RunStatus run={{ id: activity.id, profile: "automatic", state: activity.state, outcome: null }} />
+      </a>
+      {activity.state === "running" && <div className="max-w-40 space-y-1">
+        <Progress className="h-1.5" value={activity.percent ?? 0} aria-label={`Priebeh analýzy: ${project.student_name}`} />
+        <span className="block whitespace-normal text-xs text-muted-foreground tabular-nums">
+          {activity.percent ?? 0} %{activity.phase && phases[activity.phase] ? ` · ${phases[activity.phase]}` : ""}
+        </span>
+      </div>}
+    </div>}
+    {result && <a className="ui-link inline-flex" href={`#/runs/${result.id}`} aria-label={`Posledný výsledok: ${project.student_name}`}>
+      <RunStatus run={result} />
+    </a>}
+  </div>;
+}
+
 export function GroupRoster({ id }: { id: string }) {
-  const { data, error, retry } = useRemote<{ name: string; projects: Artifact[] }>("/course/groups/" + id);
+  const path = "/course/groups/" + id;
+  const { data, error, retry } = useRemote<GroupRosterData>(path, 4500);
+  const commits = useRemote<{ commits: Record<string, CommitSnapshot> }>(path + "/commits", 60_000);
   const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [admission, setAdmission] = useState<GroupAdmission | null>(null);
   const projects = data?.projects.filter(({ student_name }) => searchText(student_name).includes(searchText(query.trim())));
+  const queued = admission?.projects.filter(({ state }) => state === "queued").length ?? 0;
+  const skipped = admission?.projects.filter(({ state }) => state !== "queued") ?? [];
+  const reasons = {
+    already_active: "analýza je už zaradená alebo prebieha", no_main: "chýba vetva main",
+    unavailable: "commit sa nepodarilo načítať", history_pending: "história čaká na preverenie",
+  };
+
+  async function startGroup(canClone: boolean) {
+    setBusy(true);
+    setActionError("");
+    try {
+      if (!canClone) {
+        const { authorize_url } = await api<{ authorize_url: string }>(path + "/repository", { method: "POST" });
+        window.location.assign(authorize_url);
+        return;
+      }
+      setAdmission(await api<GroupAdmission>(path + "/runs", { method: "POST" }));
+      commits.retry();
+      retry();
+    } catch (problem) {
+      setActionError(message(problem));
+      retry();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <>
     <BackLink href="#/">Cvičebné skupiny</BackLink>
-    {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : <>
+    {!data ? (error ? <RetryNotice error={error} retry={retry} /> : <Loading />) : <>
       <PageHeading title={data.name}>
-        <SearchField className="w-full sm:w-64" aria-label="Vyhľadať študenta" placeholder="Vyhľadať študenta" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Button className="w-full sm:w-auto" onClick={() => void startGroup(data.can_clone)} disabled={busy || !data.projects.length}>
+          {busy ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}Spustiť analýzu celej skupiny
+        </Button>
       </PageHeading>
+      {error && <RetryNotice error={error} retry={retry} />}
+      {actionError && <Notice>{actionError}</Notice>}
+      {admission && <Notice error={false}>
+        <div>
+          <p>Počet projektov zaradených do fronty: <strong>{queued}</strong></p>
+          {skipped.length > 0 && <ul className="mt-1 list-disc pl-4 text-sm">
+            {skipped.map(({ gitlab_id, state }) => state !== "queued" && <li key={gitlab_id}>
+              {data.projects.find((project) => project.gitlab_id === gitlab_id)?.student_name ?? `Projekt ${gitlab_id}`} · {reasons[state]}
+            </li>)}
+          </ul>}
+        </div>
+      </Notice>}
+      {commits.error && <RetryNotice error={commits.error} retry={commits.retry} />}
       <Card className="gap-0 py-0">
-        <CardHeader className="flex items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
-          <CardTitle><h2>Študenti</h2></CardTitle>
-          <span className="text-sm text-muted-foreground tabular-nums">{projects?.length ?? 0} / {data.projects.length}</span>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
+          <div className="flex items-center gap-3">
+            <CardTitle><h2>Študenti</h2></CardTitle>
+            <span className="text-sm text-muted-foreground tabular-nums">{projects?.length ?? 0} / {data.projects.length}</span>
+          </div>
+          <SearchField className="w-full sm:w-64" aria-label="Vyhľadať študenta" placeholder="Vyhľadať študenta" value={query} onChange={(event) => setQuery(event.target.value)} />
         </CardHeader>
         {projects?.length ? <Table>
           <TableHeader className="bg-muted/55">
-            <TableRow><TableHead className="pl-4 sm:pl-5">Študent</TableHead><TableHead className="hidden sm:table-cell">Projekt</TableHead>
-              <TableHead className="w-12"><span className="sr-only">Otvoriť projekt</span></TableHead></TableRow>
+            <TableRow><TableHead className="pl-4 sm:pl-5">Študent</TableHead>
+              <TableHead className="hidden lg:table-cell">Projekt</TableHead>
+              <TableHead className="hidden sm:table-cell">Posledný commit</TableHead>
+              <TableHead>Analýza</TableHead>
+              <TableHead className="w-12"><span className="sr-only">Otvoriť projekt</span></TableHead>
+            </TableRow>
           </TableHeader>
-          <TableBody>{projects.map((project) => <TableRow key={project.gitlab_id}>
-            <TableCell className="py-2.5 pl-4 sm:pl-5"><a className="ui-link flex items-center gap-2.5 font-medium" href={`#/course/projects/${project.gitlab_id}`}>
-              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"><UserRound className="size-4" aria-hidden="true" /></span>
-              <span className="whitespace-normal">{project.student_name}</span>
-            </a></TableCell>
-            <TableCell className="hidden sm:table-cell"><Badge variant="outline"><FolderGit2 aria-hidden="true" />Artifacts</Badge></TableCell>
-            <TableCell className="pr-3 sm:pr-4"><Button asChild size="icon-sm" variant="ghost">
-              <a aria-label={`Otvoriť projekt: ${project.student_name}`} href={`#/course/projects/${project.gitlab_id}`}><ArrowUpRight /></a>
-            </Button></TableCell>
-          </TableRow>)}</TableBody>
+          <TableBody>{projects.map((project) => {
+            const commit = commits.data?.commits[project.gitlab_id];
+            const commitLoading = !commits.data && !commits.error;
+            return <TableRow key={project.gitlab_id}>
+              <TableCell className="py-2.5 pl-4 sm:pl-5">
+                <a className="ui-link flex items-center gap-2.5 font-medium" href={`#/course/projects/${project.gitlab_id}`}>
+                  <span className="hidden size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground sm:grid"><UserRound className="size-4" aria-hidden="true" /></span>
+                  <span className="whitespace-normal">{project.student_name}</span>
+                </a>
+                <div className="mt-1 text-xs text-muted-foreground sm:hidden"><RosterCommit snapshot={commit} loading={commitLoading} /></div>
+              </TableCell>
+              <TableCell className="hidden lg:table-cell"><Badge variant="outline"><FolderGit2 aria-hidden="true" />Artifacts</Badge></TableCell>
+              <TableCell className="hidden text-sm sm:table-cell"><RosterCommit snapshot={commit} loading={commitLoading} /></TableCell>
+              <TableCell className="py-2.5"><RosterAnalysis project={project} /></TableCell>
+              <TableCell className="pr-2 sm:pr-4"><Button asChild size="icon-sm" variant="ghost">
+                <a aria-label={`Otvoriť projekt: ${project.student_name}`} href={`#/course/projects/${project.gitlab_id}`}><ArrowUpRight /></a>
+              </Button></TableCell>
+            </TableRow>;
+          })}</TableBody>
         </Table> : <EmptyState icon={query ? <Search aria-hidden="true" /> : <FolderGit2 aria-hidden="true" />}
           title={query ? "Nenašiel sa žiadny študent" : "Skupina nemá dostupné projekty Artifacts"}
           description={query ? "Skús vyhľadať priezvisko alebo časť mena." : undefined} />}

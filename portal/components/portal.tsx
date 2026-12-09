@@ -192,8 +192,8 @@ export function Portal() {
   if (session.gitlab) {
     if (view === "me") content = <StudentProfile />;
     if (view === "course" && third && /^[1-9]\d*$/.test(third)) {
-      if (id === "groups") content = <GroupRoster id={third} />;
-      if (id === "projects") content = <CourseProject id={third} />;
+      if (id === "groups") content = <GroupRoster key={third} id={third} />;
+      if (id === "projects") content = <CourseProject key={third} id={third} />;
     }
   } else {
     if (view === "new") content = <NewAnalysis fixture={session.fixture_only} projectId={validId} />;

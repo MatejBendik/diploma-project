@@ -23,6 +23,16 @@ export type CourseGroup = { id: number; name: string };
 export type Artifact = { gitlab_id: number; path: string; student_name: string; web_url: string };
 export type ArtifactHistory = Artifact & { runs: Run[]; history_pending: boolean };
 export type MainCommit = { sha: string; title: string; date: string; web_url: string };
+export type CommitSnapshot = { state: "available" | "no_main" | "unavailable"; main: MainCommit | null };
+export type AnalysisActivity = {
+  id: string; run_id: string | null; state: string; phase: string | null; percent: number | null;
+};
+export type RunSummary = Pick<Run, "id" | "state" | "outcome" | "profile">;
+export type RosterProject = Artifact & { activity: AnalysisActivity | null; latest_result: RunSummary | null };
+export type GroupRosterData = { name: string; can_clone: boolean; projects: RosterProject[] };
+export type GroupAdmission = {
+  projects: { gitlab_id: number; state: "queued" | "already_active" | "no_main" | "unavailable" | "history_pending" }[];
+};
 export type Criterion = { label: string; status: string; status_label: string; reason: string; evidence: string[] };
 export type Metric = {
   phase: string; status: string; successful_rps: number | null; latency_p95_ms: number | null;

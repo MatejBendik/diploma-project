@@ -9,7 +9,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { date, phases, profile, type Run } from "@/lib/portal";
+import { date, phases, profile, type Run, type RunSummary } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 
 export function go(path: string) {
@@ -88,11 +88,12 @@ export function StatusBadge({ children, tone = "neutral" }: { children: ReactNod
   </Badge>;
 }
 
-export function RunStatus({ run }: { run: Run | null }) {
+export function RunStatus({ run }: { run: RunSummary | null }) {
   if (!run) return <StatusBadge>Bez analýzy</StatusBadge>;
   const kind = run.state === "finished" ? run.outcome ?? "finished" : run.state;
   const tags: Record<string, [string, keyof typeof statusColors]> = {
-    queued: ["V rade", "neutral"], running: ["Prebieha", "active"],
+    queued: ["V rade", "neutral"], preparing: ["Pripravuje sa", "active"], running: ["Prebieha", "active"],
+    cancelling: ["Ruší sa", "warn"], cancelled: ["Zrušená", "neutral"], ready: ["Vyžaduje prípravu", "warn"],
     completed: ["Dokončená", "good"],
     prepared: [run.profile === "automatic" ? "Zmeraná" : run.profile === "startup" ? "Spustený v Dockeri" : "Overená", "good"],
     failed: ["Problém projektu", "bad"], unsupported: ["Nepodporovaná", "warn"],
