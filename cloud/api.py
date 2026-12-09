@@ -29,7 +29,7 @@ from .db import (
 )
 from .progress import journal_page, progress_data, record_events
 from .jobs import enqueue_run, lock_project
-from .course_portal import bind_project, project_access, require_teacher, start_analysis
+from .course_portal import bind_project, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
 from .oauth import OAuthSessions
 
@@ -295,13 +295,27 @@ def create_app(settings=None):
         course, _, _ = access
         return {'groups': course.sections()}
 
-    @app.get('/api/course/groups/{group_id}')
-    def course_group(group_id: int, access=Depends(course_user)):
-        course, _, _ = access
+    def require_course_group(course, group_id):
         group = course.group(group_id)
         if not course.teaches(group):
             raise HTTPException(404, 'Cvičebná skupina sa nenašla.')
-        return {'name': group['name'], 'projects': [row.data() for row in course.roster(group)]}
+        return group
+
+    @app.get('/api/course/groups/{group_id}')
+    def course_group(group_id: int, access=Depends(course_user)):
+        course, _, grant = access
+        group = require_course_group(course, group_id)
+        artifacts = list(course.roster(group))
+        with sessions.begin() as db:
+            expire_leases(db)
+            projects = section_roster(db, artifacts)
+        return {'name': group['name'], 'projects': projects, 'can_clone': 'read_repository' in grant['scopes']}
+
+    @app.get('/api/course/groups/{group_id}/commits')
+    def course_group_commits(group_id: int, access=Depends(course_user)):
+        course, _, _ = access
+        group = require_course_group(course, group_id)
+        return {'commits': course.main_commits(list(course.roster(group)))}
 
     @app.get('/api/course/me')
     def course_student(access=Depends(course_user)):

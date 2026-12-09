@@ -495,6 +495,12 @@ class PersistentFlowTests(unittest.TestCase):
                                                params={'state': state, 'code': '1-read'}).headers['location'])
         self.assertEqual(reviewer.get('/api/course').json()['groups'], [{'id': 10, 'name': 'Section A'}])
         self.assertEqual(reviewer.get('/api/course/groups/10').json()['projects'][0]['gitlab_id'], 300)
+        group_path = '/api/course/groups/10'
+        roster_row = reviewer.get(group_path).json()['projects'][0]
+        self.assertIsNone(roster_row['activity'])
+        self.assertIsNone(roster_row['latest_result'])
+        self.assertEqual(reviewer.get(group_path + '/commits').json()['commits']['300']['main']['sha'], sha)
+        self.assertEqual(reviewer.get('/api/course/groups/20/commits').status_code, 404)
         self.assertEqual(reviewer.get('/api/course/groups/20').status_code, 404)
         for user, authorized in ((2, [20]), (3, [20]), (5, [])):
             browser = client()
@@ -527,6 +533,7 @@ class PersistentFlowTests(unittest.TestCase):
         admitted = reviewer.post(endpoint, json={'sha': sha})
         self.assertEqual(admitted.status_code, 202)
         self.assertEqual(admitted.json(), reviewer.post(endpoint, json={'sha': sha}).json())
+        self.assertEqual(reviewer.get(group_path).json()['projects'][0]['activity']['state'], 'queued')
 
         def prepare(work, _url, fixture_source, *, expected_commit, username, secret):
             self.assertEqual((expected_commit, username, secret), (sha, 'oauth2', '1-repo'))
@@ -553,6 +560,9 @@ class PersistentFlowTests(unittest.TestCase):
                 'criteria': {key: {'status': 'passed', 'reason': 'fixture verification'}
                              for key in MINIMUM | SUPPLEMENTARY}}
         self.assertEqual(self.client.post('/api/runner/runs/' + job['id'] + '/result', headers=headers, json=card).status_code, 200)
+        roster_row = reviewer.get(group_path).json()['projects'][0]
+        self.assertIsNone(roster_row['activity'])
+        self.assertEqual(roster_row['latest_result']['id'], job['id'])
         student_result = student.get(run_path).json()
         self.assertEqual(student_result['viewer'], 'student')
         self.assertIsNone(student_result['progress'])

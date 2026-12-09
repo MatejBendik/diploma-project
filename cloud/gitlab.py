@@ -1,4 +1,5 @@
 """GitLab OAuth and course permissions, evaluated as the signed-in user."""
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
@@ -178,6 +179,19 @@ class Course:
             raise GitLabError(502, 'GitLab vrátil neplatný commit.')
         return {'sha': sha, 'title': commit['title'], 'date': commit['committed_date'],
                 'web_url': f'{artifact.web_url}/-/commit/{sha}'}
+
+    def main_commits(self, artifacts):
+        def resolve(artifact):
+            try:
+                main = self.main(artifact)
+            except GitLabError as error:
+                if error.status == 401:
+                    raise
+                return artifact.id, {'state': 'unavailable', 'main': None}
+            return artifact.id, {'state': 'available' if main else 'no_main', 'main': main}
+
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            return dict(pool.map(resolve, artifacts))
 
     def has_commit(self, artifact, sha):
         if not SHA.fullmatch(sha):
