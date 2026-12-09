@@ -21,12 +21,13 @@ function searchText(value: string) {
 }
 
 function GitLabLink({ href }: { href: string }) {
-  return <Button asChild className="bg-[#fc6d26] pl-2.5 pr-3 text-[#171321] hover:bg-[#ff8546]">
+  return <Button asChild className="bg-[#c44917] px-1.5 text-white hover:bg-[#aa3810]">
     <a href={href} target="_blank" rel="noreferrer">
       <span className="grid size-6 shrink-0 place-items-center rounded-sm bg-[#fff7f2]">
         <Image src="/gitlab-tanuki.svg" width={16} height={15} alt="" />
       </span>
-      Otvoriť v GitLabe<ExternalLink aria-hidden="true" />
+      Otvoriť v GitLabe
+      <span className="grid size-6 shrink-0 place-items-center"><ExternalLink className="size-4" aria-hidden="true" /></span>
     </a>
   </Button>;
 }
