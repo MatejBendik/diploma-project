@@ -17,7 +17,7 @@ import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, Ru
 import {
   api, ApiError, date, duration, message, phases, relativeDate, useRemote, useRunClock,
   type AnalysisActivity, type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupProgress, type GroupRosterData,
-  type MainCommit, type RosterProject,
+  type MainCommit, type RosterProject, type RunSummary,
 } from "@/lib/portal";
 
 function searchText(value: string) {
@@ -80,6 +80,21 @@ function RosterCommit({ snapshot, loading }: { snapshot?: CommitSnapshot; loadin
   return <span className="text-muted-foreground">{snapshot?.state === "no_main" ? "Vetva main chýba" : "Commit nedostupný"}</span>;
 }
 
+function RosterResult({ result, studentName }: { result: RunSummary; studentName: string }) {
+  const link = <a className="ui-link inline-flex" href={`#/runs/${result.id}`} aria-label={`Posledný výsledok: ${studentName}`}>
+    <RunStatus run={result} />
+  </a>;
+  const hint = result.outcome === "failed"
+    ? "Pri zostavení, spustení alebo overovaní projektu nastal problém. V detaile nájdeš fázu a dôvod zlyhania."
+    : result.profile === "automatic" && result.outcome === "prepared"
+      ? "Meranie sa dokončilo. V detaile nájdeš výsledky kontrol aj to, ktoré kritériá sa nepodarilo overiť."
+      : null;
+  return hint ? <Tooltip>
+    <TooltipTrigger asChild>{link}</TooltipTrigger>
+    <TooltipContent className="max-w-72" sideOffset={6}>{hint}</TooltipContent>
+  </Tooltip> : link;
+}
+
 function RosterAnalysis({ project, retry }: { project: RosterProject; retry: () => void }) {
   const { activity, latest_result: result } = project;
   if (!activity && !result) return project.history_pending
@@ -110,9 +125,7 @@ function RosterAnalysis({ project, retry }: { project: RosterProject; retry: () 
         </span>
       </div>}
     </div>}
-    {result && <a className="ui-link inline-flex" href={`#/runs/${result.id}`} aria-label={`Posledný výsledok: ${project.student_name}`}>
-      <RunStatus run={result} />
-    </a>}
+    {result && <RosterResult result={result} studentName={project.student_name} />}
   </div>;
 }
 
