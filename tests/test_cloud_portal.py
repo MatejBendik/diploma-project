@@ -71,6 +71,8 @@ services:
         adapter, issue = startup_adapter(discovery, lambda path, limit: files[path])
         self.assertIsNone(adapter)
         self.assertIn('FROM', issue)
+        self.assertIn('backend/Dockerfile', issue)
+        self.assertIn('backend', issue)
 
     def test_auto_compose_reads_a_bash_http_probe_on_its_local_descriptor(self):
         import yaml

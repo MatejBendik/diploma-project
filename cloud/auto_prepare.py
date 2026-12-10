@@ -66,7 +66,7 @@ def startup_adapter(discovery, read_file):
         return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
     backend = backend[0]
     directory = compose.parent
-    for service in services.values():
+    for name, service in services.items():
         build = service.get('build')
         if not build:
             continue
@@ -77,12 +77,15 @@ def startup_adapter(discovery, read_file):
         path = local_path(context, dockerfile) if context is not None else None
         if path is None:
             return None, 'Compose odkazuje na nejednoznačný alebo nelokálny Docker build.'
+        filename = path.as_posix()
+        label = f'«{name}»' if re.fullmatch(r'[A-Za-z0-9_.-]{1,60}', name) else 'v predvolenej konfigurácii'
+        dockerfile = f'Dockerfile «{filename}»' if len(filename) <= 150 and filename.isprintable() else 'Dockerfile'
         try:
-            source = read_file(path.as_posix(), FILE_LIMIT)
+            source = read_file(filename, FILE_LIMIT)
         except (ValueError, KeyError):
-            return None, 'Niektorá predvolená služba odkazuje na chýbajúci Dockerfile.'
+            return None, f'Služba {label} odkazuje na chýbajúci alebo nečitateľný {dockerfile}.'
         if not re.search(rb'^\s*FROM\s', source, re.I | re.M):
-            return None, 'Niektorá predvolená služba má neúplný Dockerfile bez inštrukcie FROM.'
+            return None, f'Služba {label} má neúplný {dockerfile} bez inštrukcie FROM.'
     initializers = {
         dependency for service in services.values() if isinstance(service.get('depends_on'), dict)
         for dependency, spec in service['depends_on'].items()
