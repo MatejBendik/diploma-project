@@ -128,7 +128,19 @@ class IsolationTests(unittest.TestCase):
             dockerfile.write_text(source)
             frontend = root / 'frontend'
             frontend.mkdir()
-            (frontend / 'Dockerfile').write_text('FROM node:24-alpine\nRUN npm ci\n')
+            node_image = frontend / 'Dockerfile'
+            node_source = ('ARG NODE_IMAGE=node:24-alpine\nFROM ${NODE_IMAGE} AS base\nRUN corepack enable\n'
+                           'FROM base AS build\nRUN pnpm install --frozen-lockfile\n')
+            node_image.write_text(node_source)
+            wrapper = root / 'wrapper'
+            wrapper.mkdir()
+            wrapper_file = wrapper / 'Dockerfile'
+            wrapper_source = ('FROM eclipse-temurin:21-jdk AS build\n'
+                              'RUN chmod +x mvnw && ./mvnw -B dependency:go-offline\n'
+                              'RUN --mount=type=cache,target=/root/.m2 ./mvnw -B package \\\n'
+                              '    -DskipTests\n'
+                              'FROM eclipse-temurin:21-jre\nRUN ./mvnw verify\n')
+            wrapper_file.write_text(wrapper_source)
             owner = 'psi-sem-12345678901234567890'
             api = Mock()
             api.get.return_value = {
@@ -140,6 +152,7 @@ class IsolationTests(unittest.TestCase):
             project.model = {'services': {
                 'backend': {'build': {'context': str(backend)}},
                 'frontend': {'build': {'context': str(frontend)}},
+                'wrapper': {'build': {'context': str(wrapper)}},
             }}
             config = root / 'compose.resolved.json'
             atomic_json(config, project.model)
@@ -158,9 +171,16 @@ class IsolationTests(unittest.TestCase):
                     self.assertIn('mvn --global-settings /run/mais-maven-settings.xml -B dependency:go-offline', actual)
                     self.assertIn('RUN mvn --global-settings project-settings.xml verify', actual)
                     self.assertIn('FROM eclipse-temurin:25-jre\nRUN echo ready\n', actual)
+                    self.assertEqual(node_image.read_text().count('ARG NODE_USE_ENV_PROXY=1'), 2)
+                    self.assertNotIn('ENV NODE_USE_ENV_PROXY', node_image.read_text())
+                    self.assertEqual(wrapper_file.read_text().count('./mvnw --global-settings /run/mais-maven-settings.xml'), 2)
+                    self.assertIn('FROM eclipse-temurin:21-jre\nRUN ./mvnw verify', wrapper_file.read_text())
+                    self.assertIn('additional_contexts', build_model['services']['wrapper']['build'])
                 else:
                     self.assertEqual(Path(args[3]), config)
                     self.assertEqual(dockerfile.read_text(), source)
+                    self.assertEqual(wrapper_file.read_text(), wrapper_source)
+                    self.assertEqual(node_image.read_text(), node_source)
                 return SimpleNamespace(stdout='container-id\n' if 'ps' in args else '')
 
             env = {'PSI_CLOUD_RUNNER': '1', 'PSI_CLOUD_BUILD_PROXY': 'http://192.0.2.10:3128'}
