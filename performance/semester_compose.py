@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from .core import atomic_json
 from .semester_config import OWNER_LABEL, UnsupportedSubmission, inside
-from .semester_build_proxy import build_proxy_config
+from .semester_build_proxy import PROXY_VARIABLES, build_proxy_config
 
 
 class ComposeFailure(RuntimeError):
@@ -260,7 +260,7 @@ class ComposeProject:
         build_args = []
         proxy = os.environ.get('PSI_CLOUD_BUILD_PROXY') if os.environ.get('PSI_CLOUD_RUNNER') == '1' else None
         if proxy:
-            for name in ('HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'):
+            for name in PROXY_VARIABLES:
                 build_args += ['--build-arg', f'{name}={proxy}']
         started = time.monotonic()
         try:

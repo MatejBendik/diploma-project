@@ -1,6 +1,7 @@
 """Apply package-manager proxy configuration to a disposable Docker build only."""
 from contextlib import ExitStack, contextmanager
 from copy import deepcopy
+import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -21,6 +22,8 @@ WRAPPER_RUN = re.compile(r'^(?:chmod[ \t]+\+x[ \t]+(?:\./)?mvnw[ \t]*&&[ \t]*)?\
 GLOBAL_SETTINGS = re.compile(r'(?<!\S)(?:-gs|--global-settings)(?=[\s=]|$)')
 NODE_TOOLS = re.compile(r'(?<![\w.-])(?:pnpm|corepack)(?=[\s;&]|$)', re.I)
 NODE_PROXY = re.compile(r'^\s*(?:ARG|ENV)\s+NODE_USE_ENV_PROXY(?:\s|=|$)', re.I | re.M)
+TURBO_BUILD = re.compile(r'(?<![\w.-])turbo[ \t]+run[ \t]+build(?=[\s;&]|$)')
+PROXY_VARIABLES = ('HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy')
 
 
 def instructions(source):
@@ -66,6 +69,26 @@ def proxy_dockerfile(source):
     return ''.join(result), maven_changed
 
 
+def turbo_proxy_config(path):
+    if not path.is_file() or path.stat().st_size > FILE_LIMIT:
+        return None
+    original = path.read_bytes()
+    try:
+        config = json.loads(original)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(config, dict):
+        return None
+    existing = config.get('globalPassThroughEnv', [])
+    if not isinstance(existing, list) or not all(isinstance(item, str) for item in existing):
+        return None
+    variables = [*existing, *(key for key in (*PROXY_VARIABLES, 'NODE_USE_ENV_PROXY') if key not in existing)]
+    if variables == existing:
+        return None
+    config['globalPassThroughEnv'] = variables
+    return original, (json.dumps(config, ensure_ascii=False, indent=2) + '\n').encode('utf-8'), False
+
+
 @contextmanager
 def build_proxy_config(model, run_dir, proxy):
     if not proxy:
@@ -79,7 +102,8 @@ def build_proxy_config(model, run_dir, proxy):
         build = service.get('build')
         if not build:
             continue
-        dockerfile = (Path(build['context']) / build.get('dockerfile', 'Dockerfile')).resolve()
+        build_context = Path(build['context'])
+        dockerfile = (build_context / build.get('dockerfile', 'Dockerfile')).resolve()
         if dockerfile not in changes:
             if not dockerfile.is_file() or dockerfile.stat().st_size > FILE_LIMIT:
                 continue
@@ -91,6 +115,10 @@ def build_proxy_config(model, run_dir, proxy):
             updated, needs_settings = proxy_dockerfile(source)
             if updated != source:
                 changes[dockerfile] = original, updated.encode('utf-8'), needs_settings
+            turbo_config = build_context / 'turbo.json'
+            if turbo_config not in changes and TURBO_BUILD.search(source):
+                if turbo_change := turbo_proxy_config(turbo_config):
+                    changes[turbo_config] = turbo_change
         if dockerfile in changes and changes[dockerfile][2]:
             maven_builds.append(build)
     if not changes:
@@ -98,9 +126,9 @@ def build_proxy_config(model, run_dir, proxy):
         return
 
     with ExitStack() as stack:
-        for dockerfile, (original, updated, _) in changes.items():
-            stack.callback(dockerfile.write_bytes, original)
-            dockerfile.write_bytes(updated)
+        for path, (original, updated, _) in changes.items():
+            stack.callback(path.write_bytes, original)
+            path.write_bytes(updated)
         if not maven_builds:
             yield None
             return

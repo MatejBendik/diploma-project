@@ -139,8 +139,12 @@ class IsolationTests(unittest.TestCase):
             frontend.mkdir()
             node_image = frontend / 'Dockerfile'
             node_source = ('ARG NODE_IMAGE=node:24-alpine\nFROM ${NODE_IMAGE} AS base\nRUN corepack enable\n'
-                           'FROM base AS build\nRUN pnpm install --frozen-lockfile\n')
+                           'FROM base AS build\nRUN pnpm install --frozen-lockfile\n'
+                           'RUN pnpm turbo run build --filter=frontend\n')
             node_image.write_text(node_source)
+            turbo_config = frontend / 'turbo.json'
+            turbo_source = '{"globalPassThroughEnv":["KEEP","HTTP_PROXY"],"tasks":{"build":{}}}\n'
+            turbo_config.write_text(turbo_source)
             wrapper = root / 'wrapper'
             wrapper.mkdir()
             wrapper_file = wrapper / 'Dockerfile'
@@ -182,6 +186,11 @@ class IsolationTests(unittest.TestCase):
                     self.assertIn('FROM eclipse-temurin:25-jre\nRUN echo ready\n', actual)
                     self.assertEqual(node_image.read_text().count('ARG NODE_USE_ENV_PROXY=1'), 2)
                     self.assertNotIn('ENV NODE_USE_ENV_PROXY', node_image.read_text())
+                    self.assertEqual(json.loads(turbo_config.read_text()), {
+                        'globalPassThroughEnv': ['KEEP', 'HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy',
+                                                 'https_proxy', 'NODE_USE_ENV_PROXY'],
+                        'tasks': {'build': {}},
+                    })
                     self.assertEqual(wrapper_file.read_text().count('./mvnw --global-settings /run/mais-maven-settings.xml'), 2)
                     self.assertIn('FROM eclipse-temurin:21-jre\nRUN ./mvnw verify', wrapper_file.read_text())
                     self.assertIn('additional_contexts', build_model['services']['wrapper']['build'])
@@ -190,6 +199,7 @@ class IsolationTests(unittest.TestCase):
                     self.assertEqual(dockerfile.read_text(), source)
                     self.assertEqual(wrapper_file.read_text(), wrapper_source)
                     self.assertEqual(node_image.read_text(), node_source)
+                    self.assertEqual(turbo_config.read_text(), turbo_source)
                 return SimpleNamespace(stdout='container-id\n' if 'ps' in args else '')
 
             env = {'PSI_CLOUD_RUNNER': '1', 'PSI_CLOUD_BUILD_PROXY': 'http://192.0.2.10:3128'}
