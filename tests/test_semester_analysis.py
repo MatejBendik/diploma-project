@@ -1,6 +1,7 @@
 """Contracts, scoring evidence, instrument validity and resumability of semester pilots."""
 import copy
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -56,6 +57,8 @@ class InputTests(unittest.TestCase):
             root = Path(tmp); source = root / 'source'; source.mkdir()
             subprocess.run(['git', 'init', '-q', str(source)], check=True)
             (source / 'app.py').write_text('committed')
+            (source / 'theme' / 'login').mkdir(parents=True)
+            (source / 'theme' / 'login' / 'template.ftl').write_text('tracked template')
             (source / '.env').write_text('PRIVATE=secret')
             (source / '.env.example').write_text('LOCAL=example')
             subprocess.run(['git', '-C', str(source), 'add', '.'], check=True)
@@ -63,7 +66,13 @@ class InputTests(unittest.TestCase):
                             'commit', '-qm', 'fixture'], check=True)
             (source / 'app.py').write_text('uncommitted')
             (source / 'untracked').write_text('must not appear')
-            info = snapshot(source, root / 'copy')
+            previous_umask = os.umask(0o077)
+            try:
+                info = snapshot(source, root / 'copy')
+            finally:
+                os.umask(previous_umask)
+            self.assertEqual((root / 'copy').stat().st_mode & 0o777, 0o700)
+            self.assertEqual((root / 'copy/theme/login').stat().st_mode & 0o005, 0o005)
             self.assertTrue(info['source_dirty'])
             self.assertEqual((root / 'copy/app.py').read_text(), 'committed')
             self.assertTrue((root / 'copy/.env.example').exists())

@@ -204,6 +204,8 @@ def snapshot(source, destination, git_head=True):
                 target = inside(destination, str(rel))
                 if member.isdir():
                     target.mkdir(parents=True, exist_ok=True)
+                    # Match the tracked files so unprivileged services can traverse directories in Docker.
+                    target.chmod(member.mode & 0o777)
                 elif member.isfile():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(tar.extractfile(member).read())
