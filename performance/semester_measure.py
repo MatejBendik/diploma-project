@@ -82,7 +82,7 @@ def generate(project, phases, mode, directory, collector=None):
     directory = Path(directory); directory.mkdir(parents=True, exist_ok=True)
     cfg = {**project.cfg, 'base_url': project.base_url}
     if mode == 'readiness':
-        cfg = {key: cfg[key] for key in ('base_url', 'readiness')}
+        cfg = {key: cfg[key] for key in ('base_url', 'readiness', 'port')}
     atomic_json(directory / 'scenario.json', cfg)
     protocol = {**project.protocol, 'mode': mode, 'phases': phases}
     progress = getattr(project, 'progress', None)

@@ -327,10 +327,11 @@ class ComposeProject:
 
     def readiness(self):
         config = self.cfg['readiness']
+        headers = ['-H', f"Host: {config['host']}:{self.cfg['port']}"] if 'host' in config else []
         result = execute(['docker', 'run', '--rm', '--name', self.owner + '-probe',
                           '--label', f'{OWNER_LABEL}={self.owner}', '--network', self.network,
                           'curlimages/curl:8.12.1', '-sS', '--max-time', str(self.protocol['request_seconds']),
-                          '-w', '\n%{http_code}', self.base_url + config['path']],
+                          '-w', '\n%{http_code}', *headers, self.base_url + config['path']],
                          self.protocol['request_seconds'] + 15, check=False)
         try:
             body, status = result.stdout.rsplit('\n', 1)

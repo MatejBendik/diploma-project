@@ -197,6 +197,18 @@ class IsolationTests(unittest.TestCase):
                 project.start()
             self.assertEqual(project.containers, {'backend': 'container-id'})
 
+    def test_readiness_keeps_the_declared_host_on_the_internal_service_route(self):
+        cfg = load_adapter(ADAPTER)
+        cfg['readiness'].update(host='127.0.0.1', assertions=[])
+        project = ComposeProject(Mock(), cfg, protocol_config(), Path('.'), Path('.'), 'psi-sem-12345678901234567890')
+        project.base_url = f"http://backend:{cfg['port']}"
+        project.network = 'private-test-network'
+        with patch('analysis.performance.semester_compose.execute', return_value=SimpleNamespace(stdout='\n200', returncode=0)) as command:
+            self.assertTrue(project.readiness()['ready'])
+        args = command.call_args.args[0]
+        self.assertIn(f"Host: 127.0.0.1:{cfg['port']}", args)
+        self.assertEqual(args[-1], project.base_url + cfg['readiness']['path'])
+
     def test_ready_200_during_database_outage_is_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
             cfg = load_adapter(ADAPTER)

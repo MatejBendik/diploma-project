@@ -103,6 +103,7 @@ export default function (users) {
   const response = readinessOnly
     ? http.get(cfg.base_url + cfg.readiness.path, {
       timeout: `${protocol.request_seconds}s`, redirects: 0, responseType: 'none',
+      headers: cfg.readiness.host ? { Host: `${cfg.readiness.host}:${cfg.port}` } : {},
       tags: { name: 'declared_readiness' },
     })
     : read(users[exec.scenario.iterationInTest % users.length]);

@@ -110,6 +110,8 @@ def load_adapter(path):
         if not isinstance(status, int) or not 200 <= status < 300:
             raise ValueError(f'{name}.status must be a successful HTTP status')
     readiness = cfg.get('readiness', {})
+    if 'host' in readiness and readiness['host'] not in ('127.0.0.1', 'localhost'):
+        raise ValueError('Readiness host must match a loopback name from the declared healthcheck')
     for assertion in readiness.get('assertions', []):
         if not isinstance(assertion, dict) or 'path' not in assertion or 'equals' not in assertion:
             raise ValueError('Readiness assertions require path and equals')

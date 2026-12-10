@@ -11,7 +11,7 @@ BASE_NAMES = {'compose.yaml', 'compose.yml', 'docker-compose.yaml', 'docker-comp
 BACKENDS = {'backend', 'api', 'server', 'app', 'mais'}
 DATABASES = {'db', 'database', 'postgres', 'postgresql', 'mysql', 'mariadb'}
 FRONTENDS = {'frontend', 'web', 'ui'}
-HTTP_CHECK = re.compile(r'https?://(?:127\.0\.0\.1|localhost):([0-9]{1,5})(/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
+HTTP_CHECK = re.compile(r'https?://(?P<host>127\.0\.0\.1|localhost):(?P<port>[0-9]{1,5})(?P<path>/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
 TCP_HTTP_CHECK = re.compile(
     r'\bexec[ \t]+(?P<fd>[0-9]+)<>/dev/tcp/(?:127\.0\.0\.1|localhost)/(?P<port>[0-9]{1,5})'
     r'[ \t]*(?:\r?\n|;)[ \t]*printf[ \t]+(?P<quote>[\x27\x22])(?:GET|HEAD) '
@@ -103,13 +103,17 @@ def startup_adapter(discovery, read_file):
     if isinstance(health, dict) and not health.get('disable'):
         check = health.get('test')
         command = ' '.join(map(str, check)) if isinstance(check, list) else str(check)
-        endpoints = HTTP_CHECK.findall(command)
+        http_probes = list(HTTP_CHECK.finditer(command))
+        endpoints = [match.group('port', 'path') for match in http_probes]
         endpoints.extend(match.group('port', 'path') for match in TCP_HTTP_CHECK.finditer(command))
         paths = {(int(port), path) for port, path in endpoints
                  if 1 <= int(port) <= 65535 and path in {'/health/ready', '/api/health/ready', '/readyz'}}
         if len(paths) == 1:
             port, path = paths.pop()
             cfg.update(port=port, readiness={'path': path, 'status': 200, 'assertions': []})
+            hosts = {match['host'] for match in http_probes if int(match['port']) == port and match['path'] == path}
+            if len(hosts) == 1:
+                cfg['readiness']['host'] = hosts.pop()
             databases = [name for name, role in roles.items() if role == 'database']
             if len(databases) == 1:
                 cfg['readiness']['database_service'] = databases[0]

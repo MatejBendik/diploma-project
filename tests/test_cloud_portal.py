@@ -65,6 +65,7 @@ services:
         self.assertEqual(adapter['compose']['roles'], {'backend': 'backend', 'db': 'database'})
         self.assertEqual(adapter['readiness']['path'], '/health/ready')
         self.assertEqual(adapter['port'], 8080)
+        self.assertEqual(adapter['readiness']['host'], 'localhost')
         self.assertNotIn('login', adapter)
 
         files['backend/Dockerfile'] = b'# Not implemented'
