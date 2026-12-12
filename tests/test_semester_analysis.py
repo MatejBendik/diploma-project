@@ -97,6 +97,25 @@ class IsolationTests(unittest.TestCase):
             self.assertTrue(model['networks']['default']['internal'])
             self.assertNotEqual(model['volumes']['data']['name'], 'shared-student-data')
 
+    def test_missing_local_data_directory_uses_shared_owned_storage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = self.model(root)
+            mount = {'type': 'bind', 'source': str(root / 'var'), 'target': '/app/var'}
+            model['services']['api']['volumes'] = [mount, dict(mount, target='/second')]
+            owner = 'psi-sem-12345678901234567890'
+            scoped = isolate_model(model, root, owner, {'api': 'backend'}, protocol_config())
+            first, second = scoped['services']['api']['volumes']
+            self.assertEqual(first['type'], 'volume')
+            self.assertEqual(first['source'], second['source'])
+            self.assertIn(owner, scoped['volumes'][first['source']]['labels'].values())
+            self.assertFalse((root / 'var').exists())
+            for override in ({'read_only': True}, {'source': str(root / 'config.json')},
+                             {'bind': {'create_host_path': False}}, {'source': str(root.parent / 'outside')}):
+                model['services']['api']['volumes'] = [mount | override]
+                with self.assertRaises(UnsupportedSubmission):
+                    isolate_model(model, root, owner, {'api': 'backend'}, protocol_config())
+
     def test_external_resources_and_host_binds_are_unsupported_not_student_build_failures(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -95,6 +95,7 @@ def isolate_model(model, work, owner, roles, protocol):
     unsupported = ('privileged', 'network_mode', 'pid', 'ipc', 'devices', 'volumes_from',
                    'external_links', 'develop', 'provider', 'use_api_socket', 'gpus', 'cap_add',
                    'post_start', 'pre_stop', 'extra_hosts', 'links')
+    data_volumes = {}
     for name, service in services.items():
         if service.get('profiles') or any(service.get(key) for key in unsupported):
             raise UnsupportedSubmission(f'{name}: unsupported host coupling, profiles or privileged service')
@@ -108,7 +109,21 @@ def isolate_model(model, work, owner, roles, protocol):
                 if not source.is_relative_to(work.resolve()):
                     raise UnsupportedSubmission('Bind mount outside disposable project copy')
                 if not source.exists():
-                    raise UnsupportedSubmission('Bind source is missing; runner will not invent external files')
+                    # A clean checkout omits empty data directories. Use Docker-managed
+                    # storage so a non-root service inherits the image directory's owner.
+                    if (volume.get('read_only') or source.suffix or not source.parent.is_dir()
+                            or volume.get('bind', {}).get('create_host_path') is False
+                            or set(volume.get('bind', {})) - {'create_host_path'}):
+                        raise UnsupportedSubmission('Missing bind source requires a local file or explicit setup')
+                    volumes = model.setdefault('volumes', {})
+                    if source not in data_volumes:
+                        key = f'psi-data-{len(volumes)}'
+                        while key in volumes:
+                            key += '-local'
+                        volumes[key] = {}
+                        data_volumes[source] = key
+                    volume.pop('bind', None)
+                    volume.update(type='volume', source=data_volumes[source])
         build = service.get('build')
         if build:
             if not isinstance(build, dict):
