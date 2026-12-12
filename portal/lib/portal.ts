@@ -109,7 +109,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request(path: string, options: RequestInit = {}) {
   let response: Response;
   try {
     response = await fetch("/api" + path, {
@@ -120,14 +120,31 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     if (options.signal?.aborted) throw error;
     throw new Error("Portál je dočasne nedostupný. Skús to znova.");
   }
-  const data = await response.json().catch(() => null);
   if (!response.ok) {
+    const data = await response.json().catch(() => null);
     if (response.status === 401 && !["/login", "/session"].includes(path)) {
       window.dispatchEvent(new Event("mais-session-expired"));
     }
     throw new ApiError(typeof data?.detail === "string" ? data.detail : "Požiadavku sa nepodarilo dokončiť.", response.status);
   }
-  return data as T;
+  return response;
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await request(path, options);
+  return response.json().catch(() => null) as Promise<T>;
+}
+
+export async function downloadCsv(path: string, filename: string) {
+  const response = await request(path);
+  if (!response.headers.get("content-type")?.startsWith("text/csv")) {
+    throw new Error("Výsledky sa nepodarilo stiahnuť.");
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 export function useRemote<T>(path: string, interval = 0, keepPolling?: (value: T) => boolean) {

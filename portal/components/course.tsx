@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Download, ExternalLink, FolderGit2, GitBranch, GitCommitHorizontal, Play, RefreshCw, Search, UserRound } from "lucide-react";
 import { CancelAnalysis, canCancelAnalysis } from "@/components/cancel-analysis";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BackLink, EmptyState, go, Loading, Notice, PageHeading, RetryNotice, RunHistory, RunStatus, SearchField, StatusBadge } from "@/components/view-parts";
 import {
-  api, ApiError, date, duration, message, phases, relativeDate, useRemote, useRunClock,
+  api, ApiError, date, downloadCsv, duration, message, phases, relativeDate, useRemote, useRunClock,
   type AnalysisActivity, type ArtifactHistory, type CommitSnapshot, type CourseGroup, type GroupAdmission, type GroupProgress, type GroupRosterData,
   type MainCommit, type RosterProject, type RunSummary,
 } from "@/lib/portal";
@@ -156,6 +156,35 @@ function GroupAnalysisStatus({ batch }: { batch: GroupProgress }) {
   </Card>;
 }
 
+function GroupSummary({ projects }: { projects: RosterProject[] }) {
+  const total = projects.length;
+  const results = projects.flatMap(({ latest_result }) => latest_result ? [latest_result] : []);
+  const measured = results.filter(({ profile, outcome }) =>
+    outcome === "completed" || (profile === "automatic" && outcome === "prepared")
+  ).length;
+  const percent = total ? Math.round(100 * measured / total) : 0;
+
+  const hasPartial = results.some(({ outcome, profile }) => outcome === "prepared" && profile !== "automatic");
+  const stats = [
+    { label: "Študenti", count: total },
+    { label: "Zmerané projekty", count: measured, percent },
+    { label: hasPartial ? "Ostatné výsledky" : "Neúspešné analýzy", count: results.length - measured },
+    { label: "Bez výsledku", count: total - results.length },
+  ];
+
+  return <CardContent className="px-4 py-5 sm:px-5">
+    <dl className="grid grid-cols-2 gap-5 md:grid-cols-4">
+      {stats.map(({ label, count, percent }) => <div key={label} className="space-y-1">
+        <dt className="text-sm text-muted-foreground">{label}</dt>
+        <dd className="flex items-baseline gap-2 text-2xl font-semibold tabular-nums">{count}
+          {percent !== undefined && <span className="text-sm font-medium text-primary">{percent} %</span>}
+        </dd>
+        {percent !== undefined && <Progress aria-label="Podiel zmeraných projektov" value={percent} className="h-1.5" />}
+      </div>)}
+    </dl>
+  </CardContent>;
+}
+
 export function GroupRoster({ id }: { id: string }) {
   const path = "/course/groups/" + id;
   const { data, error, refreshing, retry } = useRemote<GroupRosterData>(path, 4500);
@@ -173,6 +202,19 @@ export function GroupRoster({ id }: { id: string }) {
     already_active: "analýza je už zaradená alebo prebieha", no_main: "chýba vetva main",
     unavailable: "commit sa nepodarilo načítať", history_pending: "história čaká na preverenie",
   };
+
+  const [exporting, setExporting] = useState(false);
+  async function exportResults() {
+    setExporting(true);
+    setActionError("");
+    try {
+      await downloadCsv(path + "/results.csv", `mais-${id}.csv`);
+    } catch (problem) {
+      setActionError(message(problem));
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function startGroup(canClone: boolean) {
     setBusy(true);
@@ -197,14 +239,24 @@ export function GroupRoster({ id }: { id: string }) {
   return <>
     <BackLink href="#/">Cvičebné skupiny</BackLink>
     {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : <>
-      <PageHeading title={data.name}>
-        {batch?.id ? (batch.state === "cancelling"
-          ? <Button variant="outline" disabled><Spinner aria-hidden="true" />Ruší sa analýza celej skupiny</Button>
-          : <CancelAnalysis group endpoint={`${path}/runs/${batch.id}`} onCancelled={retry} />)
-          : <Button className="w-full sm:w-auto" onClick={() => void startGroup(data.can_clone)} disabled={busy || awaitingBatch || !data.projects.length}>
-            {busy || awaitingBatch ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}Spustiť analýzu celej skupiny
-          </Button>}
-      </PageHeading>
+      <PageHeading title={data.name} />
+      <Card className="gap-0 py-0">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
+          <CardTitle><h2>Prehľad skupiny</h2></CardTitle>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button variant="outline" disabled={exporting} onClick={exportResults}>
+              {exporting ? <Spinner aria-hidden="true" /> : <Download aria-hidden="true" />}Exportovať výsledky
+            </Button>
+            {batch?.id ? (batch.state === "cancelling"
+              ? <Button variant="outline" disabled><Spinner aria-hidden="true" />Ruší sa analýza celej skupiny</Button>
+              : <CancelAnalysis group endpoint={`${path}/runs/${batch.id}`} onCancelled={retry} />)
+              : <Button className="w-full sm:w-auto" onClick={() => void startGroup(data.can_clone)} disabled={busy || awaitingBatch || !data.projects.length}>
+                {busy || awaitingBatch ? <Spinner aria-hidden="true" /> : <Play aria-hidden="true" />}Spustiť analýzu celej skupiny
+              </Button>}
+          </div>
+        </CardHeader>
+        <GroupSummary projects={data.projects} />
+      </Card>
       {batch && <GroupAnalysisStatus batch={batch} />}
       {actionError && <Notice>{actionError}</Notice>}
       {admission && <Notice error={false}>

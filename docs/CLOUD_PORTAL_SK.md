@@ -107,6 +107,14 @@ Vygeneruj `CLOUD_GITLAB_TOKEN_KEY` pomocou tohto príkazu a ulož výstup do sú
 
 GitLab ID sa k staršej histórii pripne po overení cesty aj commitu. Ak portál zobrazí stav preverenia, správca má porovnať uložený projekt s aktuálnym projektom GitLabu pred pripojením histórie. Pri cloudovom nasadení zaregistruj samostatnú OAuth aplikáciu s presnou HTTPS adresou portálu a vynechaj callback z prístupových logov proxy aj API.
 
+## Výsledky cvičebnej skupiny
+
+**Exportovať výsledky** stiahne cez `GET /api/course/groups/{group_id}/results.csv` CSV v UTF-8 s čiarkou ako oddeľovačom. Prístup má len učiteľ danej skupiny. Súhrn aj export zahŕňajú celú skupinu bez ohľadu na vyhľadávanie. Za zmerané sa počítajú výsledky `completed` a automatické merania s výsledkom `prepared`.
+
+Jeden riadok zodpovedá jednému projektu Artifacts. Na spájanie použi `gitlab_id`, keďže `student_name` sa môže opakovať. Pri každom stiahnutí API načíta poslednú dokončenú kartu každého projektu. Počas nového behu zostáva v riadku predošlá karta a samostatné polia `activity_*` opisujú novšiu aktivitu. Bez karty zostanú výsledkové polia prázdne.
+
+Za identifikačnými stĺpcami nasleduje zjednotenie polí uložených kariet. Indexy začínajú od nuly, napríklad `trials[0].phases[0].latency_p95_ms`. Pri spracovaní podľa názvov stĺpcov kontroluj aj označenie fázy a rolu služby, ich poradie sa môže líšiť. Textom začínajúcim po odstránení úvodných medzier znakmi `=`, `+`, `-` alebo `@` export pridáva úvodný apostrof pre bezpečné otvorenie v tabuľkovom editore.
+
 ## Nasadenie na TUKE Cloud
 
 Spoločné predpoklady sú prístup cez sieť TUKE alebo VPN, SSH so správou oboch VM, DNS názov portálu a release analyzátora obsahujúci semestrálny runner, balík `cloud`, `portal`, `deploy/cloud`, príklad adaptéra a syntetický projekt. Release bude na oboch VM v `/opt/mais-analysis`. Vyplň zástupné hodnoty v konfiguráciách podľa údajov VM. [TUKE Cloud](https://cloud.tuke.sk/en/) · [SSH a životnosť VM](https://wiki.cloud.tuke.sk/en/cloud-portal/faq/)
