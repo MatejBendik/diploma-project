@@ -25,6 +25,7 @@ export type ArtifactHistory = Artifact & { runs: Run[]; history_pending: boolean
 export type MainCommit = { sha: string; title: string; date: string; web_url: string };
 export type CommitSnapshot = { state: "available" | "no_main" | "unavailable"; main: MainCommit | null };
 export type AnalysisActivity = {
+  issue?: string | null;
   id: string; run_id: string | null; state: string; phase: string | null; percent: number | null;
 };
 export type RunSummary = Pick<Run, "id" | "state" | "outcome" | "profile">;

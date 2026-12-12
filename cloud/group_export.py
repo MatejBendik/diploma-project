@@ -8,7 +8,7 @@ from .db import Run
 
 
 COLUMNS = ('student_name', 'gitlab_id', 'group_id', 'group_name', 'path', 'web_url',
-           'history_pending', 'activity_state', 'activity_phase', 'activity_run_id',
+           'history_pending', 'activity_state', 'activity_phase', 'activity_run_id', 'preparation_issue',
            'run_id', 'profile', 'commit', 'outcome', 'created_at', 'started_at', 'finished_at')
 
 
@@ -39,7 +39,8 @@ def group_csv(db, group, projects):
         activity = project['activity'] or {}
         row = {key: project[key] for key in ('student_name', 'gitlab_id', 'path', 'web_url', 'history_pending')}
         row.update(group_id=group['id'], group_name=group['name'], activity_state=activity.get('state'),
-                   activity_phase=activity.get('phase'), activity_run_id=activity.get('run_id'))
+                   activity_phase=activity.get('phase'), activity_run_id=activity.get('run_id'),
+                   preparation_issue=activity.get('issue'))
         if project['latest_result']:
             run = runs[project['latest_result']['id']]
             row.update(dict(flatten(run.result)))

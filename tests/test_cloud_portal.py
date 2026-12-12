@@ -27,6 +27,18 @@ ADAPTER = ROOT / 'examples/semester/adapter.example.json'
 
 @unittest.skipUnless(CLOUD_DEPS, 'requires [cloud-portal,cloud-runner]')
 class SourceTests(unittest.TestCase):
+    def test_expired_source_retains_the_automatic_preparation_issue(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from analysis.cloud.course_portal import analysis_activity
+
+        db = Mock()
+        item = SimpleNamespace(id='p', state='expired', discovery={'auto_issue': 'Missing FROM'})
+        db.execute.return_value = [(7, item, None)]
+        activity = analysis_activity(db, [7])[7]
+        self.assertEqual(activity['state'], 'expired')
+        self.assertEqual(activity['issue'], 'Missing FROM')
+
     def test_group_export_refreshes_only_changed_results(self):
         from types import SimpleNamespace
         from unittest.mock import Mock

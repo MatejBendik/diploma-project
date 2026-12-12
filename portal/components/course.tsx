@@ -104,14 +104,14 @@ function RosterAnalysis({ project, retry }: { project: RosterProject; retry: () 
   return <div className="space-y-2">
     {activity && <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        {activity.state === "ready" ? <Tooltip>
+        {activity.issue || activity.state === "ready" ? <Tooltip>
           <TooltipTrigger asChild>
             <a className="ui-link inline-flex" href={activityLink || undefined} aria-label={`Vyžaduje prípravu: ${project.student_name}`}>
               <StatusBadge tone="warn">Vyžaduje prípravu</StatusBadge>
             </a>
           </TooltipTrigger>
           <TooltipContent className="max-w-72" sideOffset={6}>
-            Zdroj sa načítal, ale automatická analýza potrebuje úpravu konfigurácie projektu. Otvor detail a pozri si konkrétny dôvod.
+            {activity.issue ?? "Automatická analýza potrebuje úpravu konfigurácie projektu. Otvor detail a pozri si konkrétny dôvod."}
           </TooltipContent>
         </Tooltip> : <a className="ui-link inline-flex" href={activityLink || undefined} aria-label={`Priebeh analýzy: ${project.student_name}`}>
           <RunStatus run={{ id: activity.id, profile: "automatic", state: activity.state, outcome: null }} />

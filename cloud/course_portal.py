@@ -41,7 +41,8 @@ def analysis_activity(db, ids):
         if not run and state == 'failed':
             state = 'preparation_failed'
         progress = progress_data(db, run, now())['percent'] if state == 'running' else None
-        activity[gitlab_id] = {'id': item.id, 'run_id': run.id if run else None, 'state': state,
+        issue = (item.discovery or {}).get('auto_issue') if state in ('ready', 'expired') else None
+        activity[gitlab_id] = {'issue': issue, 'id': item.id, 'run_id': run.id if run else None, 'state': state,
                                'phase': run.phase if run else None, 'percent': progress}
     return activity
 
