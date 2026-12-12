@@ -1,6 +1,7 @@
 """Cloud regression tests. Persistent flow requires CLOUD_TEST_DATABASE_URL."""
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
+import csv
 from dataclasses import replace
 from datetime import datetime, timedelta
 import importlib.util
@@ -26,6 +27,33 @@ ADAPTER = ROOT / 'examples/semester/adapter.example.json'
 
 @unittest.skipUnless(CLOUD_DEPS, 'requires [cloud-portal,cloud-runner]')
 class SourceTests(unittest.TestCase):
+    def test_group_export_refreshes_only_changed_results(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from analysis.cloud.group_export import group_csv
+
+        group = {'id': 42, 'name': 'Streda'}
+        projects = [dict(student_name='Žiak, Ján', gitlab_id=i, path=str(i), web_url='', history_pending=False,
+                         activity=None, latest_result={'id': str(i)}) for i in (1, 2)]
+
+        def run(identifier, result):
+            return SimpleNamespace(id=identifier, profile='automatic', commit='a' * 40, outcome='prepared',
+                                   created_at=None, started_at=None, finished_at=None, result=result)
+
+        first = run('1', {'processing_seconds': 5})
+        second = run('2', {'trials': [{'phases': [{'phase': 'load', 'latency_p95_ms': 0.0}]}]})
+        db = Mock()
+        db.scalars.return_value = [first, second]
+        before = list(csv.DictReader(StringIO(group_csv(db, group, projects))))
+        self.assertEqual(before[0]['student_name'], 'Žiak, Ján')
+        self.assertEqual(before[1]['trials[0].phases[0].latency_p95_ms'], '0.0')
+        projects[0]['latest_result'] = {'id': '3'}
+        db.scalars.return_value = [run('3', {'processing_seconds': 2, 'criteria': {'a': {'reason': '=1+2'}}}), second]
+        after = list(csv.DictReader(StringIO(group_csv(db, group, projects))))
+        self.assertEqual(after[0]['processing_seconds'], '2')
+        self.assertEqual(after[0]['criteria.a.reason'], "'=1+2")
+        self.assertEqual({key: after[1][key] for key in before[1]}, before[1])
+
     def test_reviewed_contract_is_pinned_and_cannot_override_compose(self):
         from analysis.cloud.auto_prepare import add_reviewed_contract
 
@@ -593,6 +621,17 @@ class PersistentFlowTests(unittest.TestCase):
         missing_main = {**artifact, 'id': 302, 'path_with_namespace': 'teaching/mais/a/third/artifacts',
                         'namespace': {'full_path': 'teaching/mais/a/third', 'name': 'Third'}}
         group_roster.extend([secondary, missing_main])
+        export_path = group_path + '/results.csv'
+        self.assertEqual(student.get(export_path).status_code, 404)
+        self.assertEqual(reviewer.get('/api/course/groups/20/results.csv').status_code, 404)
+        export = reviewer.get(export_path)
+        self.assertIn('attachment', export.headers['content-disposition'])
+        rows = list(csv.DictReader(StringIO(export.text)))
+        self.assertEqual([row['gitlab_id'] for row in rows], ['300', '301', '302'])
+        self.assertEqual(rows[0]['run_id'], job['id'])
+        self.assertEqual(rows[0][f'criteria.{next(iter(MINIMUM))}.status'], 'passed')
+        self.assertEqual(rows[1]['run_id'], '')
+        self.assertEqual(rows[2]['outcome'], '')
         self.login()
         for _ in range(3):
             historic = self.prepare(automatic=True)

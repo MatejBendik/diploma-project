@@ -31,6 +31,7 @@ from .progress import journal_page, progress_data, record_events
 from .jobs import cancel_preparation, cancel_run, enqueue_run, finish_cancellation, lock_project
 from .course_portal import analysis_activity, bind_project, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
+from .group_export import group_csv
 from .group_batches import cancel_batch, enqueue_group, group_progress
 from .oauth import OAuthSessions
 
@@ -321,6 +322,18 @@ def create_app(settings=None):
             batch = group_progress(db, group_id, [artifact.id for artifact in artifacts])
         return {'name': group['name'], 'projects': projects, 'can_clone': 'read_repository' in grant['scopes'],
                 'batch': batch}
+
+    @app.get('/api/course/groups/{group_id}/results.csv')
+    def export_group_results(group_id: int, access=Depends(course_user)):
+        course, _, _ = access
+        group = require_course_group(course, group_id)
+        artifacts = list(course.roster(group))
+        with sessions.begin() as db:
+            expire_leases(db)
+            content = group_csv(db, group, section_roster(db, artifacts))
+        return Response(content, media_type='text/csv', headers={
+            'Content-Disposition': f'attachment; filename="mais-{group_id}.csv"',
+        })
 
     @app.get('/api/course/groups/{group_id}/commits')
     def course_group_commits(group_id: int, access=Depends(course_user)):
