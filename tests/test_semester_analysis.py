@@ -97,6 +97,21 @@ class IsolationTests(unittest.TestCase):
             self.assertTrue(model['networks']['default']['internal'])
             self.assertNotEqual(model['volumes']['data']['name'], 'shared-student-data')
 
+    def test_startup_error_explains_mount_permissions_without_exposing_logs(self):
+        from analysis.performance.semester_compose import ComposeFailure
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = ComposeProject(None, {}, protocol_config(), root, root, 'psi-sem-12345678901234567890')
+            project.model = {'services': {}}
+            project.args = ['docker', 'compose']
+            (root / 'startup.log').write_text('OCI runtime create failed: exec: "./private.sh": permission denied')
+            with patch('analysis.performance.semester_compose.execute',
+                       side_effect=[None, ComposeFailure('docker_command', 'Docker exit 1')]):
+                with self.assertRaises(ComposeFailure) as failure:
+                    project.start()
+            self.assertIn('oprávnenie', str(failure.exception))
+            self.assertNotIn('private.sh', str(failure.exception))
+
     def test_missing_local_data_directory_uses_shared_owned_storage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -211,6 +226,10 @@ class IsolationTests(unittest.TestCase):
                         'tasks': {'build': {}},
                     })
                     self.assertEqual(wrapper_file.read_text().count('./mvnw --global-settings /run/mais-maven-settings.xml'), 2)
+                    self.assertEqual(wrapper_file.read_text().count('JAVA_TOOL_OPTIONS='), 2)
+                    self.assertNotIn('JAVA_TOOL_OPTIONS', actual)
+                    options = (Path(next(iter(contexts.values()))) / 'java-proxy').read_text()
+                    self.assertIn('-Dhttps.proxyHost=192.0.2.10 -Dhttps.proxyPort=3128', options)
                     self.assertIn('FROM eclipse-temurin:21-jre\nRUN ./mvnw verify', wrapper_file.read_text())
                     self.assertIn('additional_contexts', build_model['services']['wrapper']['build'])
                 else:

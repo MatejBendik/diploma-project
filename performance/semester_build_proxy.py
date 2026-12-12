@@ -63,7 +63,14 @@ def proxy_dockerfile(source):
                 start = len(block) - len(instruction)
                 end = start + run.start('command') + match.end()
                 insert = start + run.start('mounts')
-                block = f'{block[:insert]}{mount} {block[insert:end]} --global-settings {SETTINGS}{block[end:]}'
+                prefix = ''
+                if wrapper:
+                    # mvnw may use Java to fetch Maven before Maven can read settings.xml.
+                    mount += f' --mount=type=bind,from={CONTEXT},source=java-proxy,target=/run/mais-java-proxy'
+                    prefix = 'export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} $(cat /run/mais-java-proxy)" && '
+                command_start = start + run.start('command')
+                block = (f'{block[:insert]}{mount} {block[insert:command_start]}{prefix}'
+                         f'{block[command_start:end]} --global-settings {SETTINGS}{block[end:]}')
                 maven_changed = True
         result.append(block)
     return ''.join(result), maven_changed
@@ -142,6 +149,10 @@ def build_proxy_config(model, run_dir, proxy):
                            'host': address.hostname, 'port': str(address.port or 80)}.items():
             ElementTree.SubElement(entry, key).text = value
         ElementTree.ElementTree(settings).write(context / 'settings.xml', encoding='utf-8')
+        (context / 'java-proxy').write_text(' '.join(
+            f'-D{scheme}.proxyHost={address.hostname} -D{scheme}.proxyPort={address.port or 80}'
+            for scheme in ('http', 'https')
+        ))
         for build in maven_builds:
             build['additional_contexts'] = {CONTEXT: str(context)}
         config = temporary / 'compose.json'

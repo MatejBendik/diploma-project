@@ -297,6 +297,10 @@ class ComposeProject:
         try:
             execute([*self.args, 'up', '-d', '--no-build'], self.remaining(), self.run_dir / 'startup.log')
         except ComposeFailure as error:
+            log = self.run_dir / 'startup.log'
+            if log.is_file() and re.search(r'exec: [^\n]+: permission denied', log.read_text(errors='replace')):
+                raise ComposeFailure('startup', 'Spúšťací súbor nemá oprávnenie na spustenie. '
+                                     'Skontroluj práva v Gite a či pripojený adresár neprekrýva súbor z obrazu.') from error
             raise ComposeFailure('startup', str(error)) from error
         finally:
             self.startup_seconds = time.monotonic() - started
