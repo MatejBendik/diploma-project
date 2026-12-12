@@ -156,6 +156,29 @@ class IsolationTests(unittest.TestCase):
             self.assertNotIn('DATABASE_URL', docker_environment())
             self.assertNotIn('TEST_PASSWORD', docker_environment())
 
+    def test_corepack_is_prefetched_for_offline_runtime_only_with_a_pinned_manager(self):
+        from analysis.performance.semester_build_proxy import build_proxy_config
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = {'services': {'api': {'build': {'context': tmp}}}}
+            dockerfile = root / 'Dockerfile'
+            source = ('FROM node:22-slim AS base\nRUN corepack enable\nFROM base AS deps\n'
+                      'RUN pnpm install --ignore-scripts\nRUN pnpm --filter api db:generate\nFROM base AS runtime\nCOPY --from=deps /app /app\n'
+                      'ENTRYPOINT ["start.sh"]\n')
+            for version in ('pnpm@12.11.2', 'pnpm@latest', 'pnpm@1.2.3; echo invalid', None):
+                atomic_json(root / 'package.json', {'packageManager': version})
+                dockerfile.write_text(source)
+                with build_proxy_config(model, root, 'http://192.0.2.10:3128'):
+                    actual = dockerfile.read_text()
+                    self.assertEqual('RUN corepack prepare pnpm@12.11.2 && corepack pnpm@12.11.2 --version' in actual, version == 'pnpm@12.11.2')
+                    self.assertEqual('node "$cli" version' in actual, version == 'pnpm@12.11.2')
+                    self.assertNotIn('echo invalid', actual)
+                self.assertEqual(dockerfile.read_text(), source)
+            atomic_json(root / 'package.json', {'packageManager': 'pnpm@12.11.2'})
+            dockerfile.write_text(source.replace('FROM base AS runtime', 'FROM nginx AS runtime'))
+            with build_proxy_config(model, root, 'http://192.0.2.10:3128'):
+                self.assertNotIn('corepack prepare', dockerfile.read_text())
+
     def test_cloud_build_mounts_maven_proxy_only_for_build(self):
         from xml.etree import ElementTree
 

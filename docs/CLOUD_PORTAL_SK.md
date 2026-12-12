@@ -115,6 +115,14 @@ Jeden riadok zodpovedá jednému projektu Artifacts. Na spájanie použi `gitlab
 
 Za identifikačnými stĺpcami nasleduje zjednotenie polí uložených kariet. Indexy začínajú od nuly, napríklad `trials[0].phases[0].latency_p95_ms`. Pri spracovaní podľa názvov stĺpcov kontroluj aj označenie fázy a rolu služby, ich poradie sa môže líšiť. Textom začínajúcim po odstránení úvodných medzier znakmi `=`, `+`, `-` alebo `@` export pridáva úvodný apostrof pre bezpečné otvorenie v tabuľkovom editore.
 
+Pri neúspešnej automatickej príprave zostáva dôvod v detaile, v bubline stavu aj v CSV stĺpci `preparation_issue` po vypršaní zdrojového balíka. Stav `expired` vyjadruje životnosť balíka, neposudzuje spustiteľnosť aplikácie.
+
+## Reprodukcia štartu v izolácii
+
+- Ak v čistej kópii chýba zapisovateľný lokálny adresár bez prípony a jeho nadradený adresár existuje, runner použije dočasný Docker volume. Pripojenia rovnakej cesty ho zdieľajú. Pri ukončení behu ho runner odstráni. Vlastníctvo a počiatočný obsah tak môže prevziať z obrazu. Výsledok overuje túto izolovanú konfiguráciu. Cesty mimo pracovnej kópie a chýbajúce zdroje iba na čítanie zostávajú nepodporované.
+- Ak bind mount prekryje spúšťací skript z obrazu, rozhodujú oprávnenia verzie z Gitu. Pri chybe spustenia porovnaj `git ls-files -s` s príkazmi `ENTRYPOINT` a `CMD`. Runner nemení práva odovzdaných skriptov.
+- Pri podporovanom Maven Wrapperi dostane Java proxy aj pri sťahovaní samotného Mavenu cez dočasne pripojené nastavenia. Pri obraze, ktorý vo finálnej fáze používa alebo dedí `RUN corepack enable`, runner stiahne presnú verziu pnpm z poľa `packageManager` už pri zostavení. Spustí kontrolu verzie vrátane platformovej binárky. Ak takýto projekt používa pri zostavení aj `prisma generate` alebo `db:generate`, runner vo finálnej fáze overí verziu nainštalovaného Prisma CLI, aby stiahlo engine pre správne OpenSSL. Služby potom bežia v internej sieti.
+
 ## Nasadenie na TUKE Cloud
 
 Spoločné predpoklady sú prístup cez sieť TUKE alebo VPN, SSH so správou oboch VM, DNS názov portálu a release analyzátora obsahujúci semestrálny runner, balík `cloud`, `portal`, `deploy/cloud`, príklad adaptéra a syntetický projekt. Release bude na oboch VM v `/opt/mais-analysis`. Vyplň zástupné hodnoty v konfiguráciách podľa údajov VM. [TUKE Cloud](https://cloud.tuke.sk/en/) · [SSH a životnosť VM](https://wiki.cloud.tuke.sk/en/cloud-portal/faq/)

@@ -37,7 +37,34 @@ def instructions(source):
         yield ''.join(pending)
 
 
-def proxy_dockerfile(source):
+def runtime_pnpm(source, manifest):
+    # A fresh runtime stage inherits the shims but not the cache of a sibling build stage.
+    if not manifest.is_file() or manifest.stat().st_size > FILE_LIMIT:
+        return None
+    try:
+        package = json.loads(manifest.read_bytes())
+    except (ValueError, RecursionError):
+        return None
+    pin = package.get('packageManager') if isinstance(package, dict) else None
+    if not isinstance(pin, str) or not re.fullmatch(r'pnpm@[0-9]+\.[0-9]+\.[0-9]+(?:\+sha(?:224|256|384|512)\.[a-f0-9]+)?', pin):
+        return None
+    enabled = set()
+    stage = None
+    use_corepack = False
+    for block in instructions(source):
+        line = block.strip()
+        if re.match(r'^FROM\s', line, re.I):
+            match = re.fullmatch(r'FROM\s+(\S+)(?:\s+AS\s+(\S+))?', line, re.I)
+            stage = match[2] if match else None
+            use_corepack = bool(match and match[1] in enabled)
+        elif re.fullmatch(r'RUN\s+corepack\s+enable', line, re.I):
+            use_corepack = True
+        if stage and use_corepack:
+            enabled.add(stage)
+    return pin if use_corepack else None
+
+
+def proxy_dockerfile(source, manifest=None):
     # Heredoc contents may contain lines that look like Dockerfile instructions.
     if CONTEXT in source.lower() or '<<' in source or re.search(r'^\s*#\s*escape\s*=\s*`', source, re.I | re.M):
         return source, False
@@ -73,6 +100,15 @@ def proxy_dockerfile(source):
                          f'{block[command_start:end]} --global-settings {SETTINGS}{block[end:]}')
                 maven_changed = True
         result.append(block)
+    if manifest and 'corepack enable' in source and (pin := runtime_pnpm(source, manifest)):
+        # Newer pnpm launchers also fetch a platform binary on the first invocation.
+        result.append(f'\nRUN corepack prepare {pin} && corepack {pin} --version\n')
+        if re.search(r'^RUN .*\b(?:prisma generate|db:generate)\b', source, re.M):
+            # The runtime may use a different OpenSSL ABI than the build stage.
+            # Resolve the installed Prisma CLI's engine there, without touching a DB.
+            result.append('RUN for cli in ./node_modules/prisma/build/index.js '
+                          './node_modules/.pnpm/prisma@*/node_modules/prisma/build/index.js; do '
+                          'if [ -f "$cli" ]; then node "$cli" version || exit 1; fi; done\n')
     return ''.join(result), maven_changed
 
 
@@ -119,7 +155,7 @@ def build_proxy_config(model, run_dir, proxy):
                 source = original.decode('utf-8')
             except UnicodeDecodeError:
                 continue
-            updated, needs_settings = proxy_dockerfile(source)
+            updated, needs_settings = proxy_dockerfile(source, build_context / 'package.json')
             if updated != source:
                 changes[dockerfile] = original, updated.encode('utf-8'), needs_settings
             turbo_config = build_context / 'turbo.json'
