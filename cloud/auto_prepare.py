@@ -14,7 +14,7 @@ FRONTENDS = {'frontend', 'web', 'ui'}
 HTTP_CHECK = re.compile(r'https?://(?P<host>127\.0\.0\.1|localhost):(?P<port>[0-9]{1,5})(?P<path>/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
 TCP_HTTP_CHECK = re.compile(
     r'\bexec[ \t]+(?P<fd>[0-9]+)<>/dev/tcp/(?:127\.0\.0\.1|localhost)/(?P<port>[0-9]{1,5})'
-    r'[ \t]*(?:\r?\n|;)[ \t]*printf[ \t]+(?P<quote>[\x27\x22])(?:GET|HEAD) '
+    r'[ \t]*(?:\r?\n|;|&&(?:\r?\n)?)[ \t]*printf[ \t]+(?P<quote>[\x27\x22])(?:GET|HEAD) '
     r'(?P<path>/[-a-zA-Z0-9_/.]+) HTTP/1\.[01]\\r\\n'
     r'(?:(?!(?P=quote))[^\r\n])*(?P=quote)[ \t]*>&(?P=fd)(?=[\s;]|$)'
 )
@@ -132,7 +132,7 @@ def service_adapter(discovery, read_file, compose, services):
         endpoints = [match.group('port', 'path') for match in http_probes]
         endpoints.extend(match.group('port', 'path') for match in TCP_HTTP_CHECK.finditer(command))
         paths = {(int(port), path) for port, path in endpoints
-                 if 1 <= int(port) <= 65535 and path in {'/health/ready', '/api/health/ready', '/readyz'}}
+                 if 1 <= int(port) <= 65535 and path in {'/health/ready', '/api/health/ready', '/readyz', '/health', '/health/'}}
         if len(paths) == 1:
             port, path = paths.pop()
             cfg.update(port=port, readiness={'path': path, 'status': 200, 'assertions': []})

@@ -165,6 +165,18 @@ services:
         self.assertIn('backend/Dockerfile', issue)
         self.assertIn('backend', issue)
 
+    def test_auto_compose_accepts_declared_health_path_without_matching_a_prefix(self):
+        from analysis.cloud.auto_prepare import startup_adapter
+
+        files = {'compose_files': ['compose.yaml'], 'env_examples': []}
+        for path, expected in (('/health/', 8000), ('/health', 8000), ('/health/reset', None)):
+            source = f"services:\n  api:\n    healthcheck:\n      test: curl http://127.0.0.1:8000{path}"
+            cfg, issue = startup_adapter(files, lambda *_: source.encode())
+            self.assertIsNone(issue)
+            self.assertEqual(cfg.get('port'), expected)
+            if expected:
+                self.assertEqual(cfg['readiness']['path'], path)
+
     def test_auto_compose_reads_a_bash_http_probe_on_its_local_descriptor(self):
         import yaml
         from analysis.cloud.auto_prepare import startup_adapter
@@ -175,6 +187,9 @@ services:
         discovery = {'compose_files': ['compose.yaml'], 'env_examples': []}
         for script, expected_port in (
             (probe, 8080),
+            (probe.replace('8080\n', '8080 && '), 8080),
+            (probe.replace('8080\n', '8080 &&\n    '), 8080),
+            (probe.replace('8080\n', '8080 || '), None),
             (probe.replace('>&3', '>&4'), None),
             (probe.replace('127.0.0.1', 'example.org'), None),
             (probe + 'curl -f http://localhost:9000/readyz\n', None),
