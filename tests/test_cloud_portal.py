@@ -111,6 +111,27 @@ class SourceTests(unittest.TestCase):
         source = b'services: {web: {build: ./frontend}}'
         self.assertIsNone(startup_adapter(files, read)[0])
 
+    def test_auto_compose_selects_backend_profile_only_when_needed(self):
+        from analysis.cloud.auto_prepare import startup_adapter
+
+        source = b"""
+services:
+  frontend: {image: web}
+  db: {image: postgres, profiles: [backend]}
+  api: {image: api, profiles: [backend]}
+  tools: {image: debug, profiles: [debug]}
+"""
+        files = {'compose_files': ['compose.yaml'], 'env_examples': []}
+        cfg, issue = startup_adapter(files, lambda *_: source)
+        self.assertIsNone(issue)
+        self.assertEqual(cfg['compose']['profile'], 'backend')
+        self.assertEqual(set(cfg['compose']['roles']), {'frontend', 'api', 'db'})
+        cfg, _ = startup_adapter(files, lambda *_: source.replace(b'[backend]', b'[debug]'))
+        self.assertIsNone(cfg)
+        cfg, _ = startup_adapter(files, lambda *_: source + b'  server: {image: default}\n')
+        self.assertNotIn('profile', cfg['compose'])
+        self.assertEqual(set(cfg['compose']['roles']), {'frontend', 'server'})
+
     def test_auto_compose_selects_base_and_evidence_without_credentials(self):
         from analysis.cloud.auto_prepare import startup_adapter
 

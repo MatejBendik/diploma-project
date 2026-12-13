@@ -61,7 +61,24 @@ def startup_adapter(discovery, read_file):
         return None, 'Hlavný Compose súbor sa nepodarilo spracovať.'
     if 'include' in model:
         return None, 'Compose používa include, ktorý vyžaduje samostatné posúdenie.'
-    services = {name: service for name, service in services.items() if not service.get('profiles')}
+    defaults = {name: service for name, service in services.items() if not service.get('profiles')}
+    cfg, issue = service_adapter(discovery, read_file, compose, defaults)
+    if cfg or issue:
+        return cfg, issue
+    # Only opt into the literal backend profile, never wildcard or development profiles.
+    profiled = {name: service for name, service in services.items()
+                if isinstance(service.get('profiles'), list) and 'backend' in service['profiles']}
+    if any(name.lower() in BACKENDS for name in profiled):
+        cfg, issue = service_adapter(discovery, read_file, compose, defaults | profiled)
+        if cfg:
+            cfg['compose']['profile'] = 'backend'
+        if cfg or issue:
+            return cfg, issue
+    return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
+
+
+def service_adapter(discovery, read_file, compose, services):
+    """Return (None, None) only when no backend candidate exists."""
     backend_builds = []
     directory = compose.parent
     for name, service in services.items():
@@ -94,6 +111,8 @@ def startup_adapter(discovery, read_file):
     backend = [name for name in services if name not in initializers and name.lower() in BACKENDS]
     if not backend:
         backend = [name for name in backend_builds if name not in initializers]
+    if not backend:
+        return None, None
     if len(backend) != 1:
         return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
     backend = backend[0]

@@ -247,6 +247,10 @@ class ComposeProject:
                 raise FileNotFoundError('Submitted Compose file is missing')
             args += ['-f', str(file_path)]
             paths.append(file_path)
+        automatic = self.cfg.get('mode') in ('startup', 'automatic')
+        backend_profile = automatic and compose.get('profile') == 'backend'
+        if backend_profile:
+            args += ['--profile', 'backend']
         cloud = os.environ.get('PSI_CLOUD_RUNNER') == '1'
         if cloud:
             from ..cloud.compose_policy import check_compose, restrict_model
@@ -256,9 +260,12 @@ class ComposeProject:
         except ComposeFailure as error:
             raise ComposeFailure('configuration', 'Docker Compose nedokázal vyhodnotiť konfiguráciu projektu.') from error
         original = json.loads(result.stdout)
-        if self.cfg.get('mode') in ('startup', 'automatic'):
-            original['services'] = {name: service for name, service in original['services'].items()
-                                    if not service.get('profiles')}
+        if automatic:
+            # The isolated model is launched without profiles. Keep only the selected services.
+            for name, service in list(original['services'].items()):
+                profiles = service.pop('profiles', [])
+                if profiles and not (backend_profile and 'backend' in profiles):
+                    del original['services'][name]
         self.model = isolate_model(original, self.work, self.owner, compose['roles'], self.protocol)
         if cloud:
             restrict_model(self.model)

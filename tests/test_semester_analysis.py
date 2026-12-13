@@ -24,6 +24,23 @@ ADAPTER = PROJECT_ROOT / 'examples/semester/adapter.example.json'
 
 
 class InputTests(unittest.TestCase):
+    def test_backend_profile_is_resolved_before_isolation(self):
+        cfg = {'mode': 'automatic', 'compose': {'profile': 'backend', 'files': ['compose.yaml'],
+               'roles': {'web': 'frontend', 'api': 'backend'}, 'env_files': []}}
+        model = {'services': {'web': {'image': 'web'}, 'api': {'image': 'api', 'profiles': ['backend']},
+                              'tools': {'image': 'debug', 'profiles': ['debug']}}}
+        with tempfile.TemporaryDirectory() as tmp, patch('analysis.performance.semester_compose.execute') as execute:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'src/compose.yaml').write_text('services: {}')
+            execute.return_value.stdout = json.dumps(model)
+            project = ComposeProject(None, cfg, protocol_config(), root / 'src', root, 'psi-sem-12345678901234567890')
+            project.prepare()
+            args = execute.call_args.args[0]
+            self.assertEqual(args[args.index('--profile') + 1], 'backend')
+            self.assertEqual(set(project.model['services']), {'api', 'web'})
+            self.assertNotIn('profiles', project.model['services']['api'])
+
     def test_adapter_accepts_bearer_and_cookie_but_not_unknown_auth(self):
         cfg = load_adapter(ADAPTER)
         with tempfile.TemporaryDirectory() as tmp:
