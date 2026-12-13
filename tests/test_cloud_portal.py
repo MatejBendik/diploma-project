@@ -82,6 +82,35 @@ class SourceTests(unittest.TestCase):
             self.assertEqual(launch['read'], contract['read'])
             self.assertEqual(launch['port'], 8080)
 
+    def test_auto_compose_follows_default_filename_order_only_in_same_directory(self):
+        from analysis.cloud.auto_prepare import startup_adapter
+
+        names = ['docker-compose.yaml', 'docker-compose.yml', 'compose.yml', 'compose.yaml']
+        while names:
+            files = {'compose_files': names, 'env_examples': []}
+            cfg, issue = startup_adapter(files, lambda *_: b'services: {api: {image: example}}')
+            self.assertIsNone(issue)
+            self.assertEqual(cfg['compose']['files'], [names.pop()])
+        files['compose_files'] = ['a/compose.yaml', 'b/docker-compose.yml']
+        self.assertIsNone(startup_adapter(files, lambda *_: self.fail())[0])
+
+    def test_auto_compose_infers_only_unique_non_initializer_backend_build(self):
+        from analysis.cloud.auto_prepare import startup_adapter
+
+        build = b'{build: {context: ., dockerfile: backend/Dockerfile}}'
+        files = {'compose_files': ['compose.yaml'], 'env_examples': []}
+        for name in (b'web', b'ais'):
+            source = b'services:\n  ' + name + b':\n    build: ./backend\n    depends_on: {init: {condition: service_completed_successfully}}\n  init: ' + build
+            def read(path, limit):
+                return source if path == 'compose.yaml' else b'FROM python'
+            cfg, issue = startup_adapter(files, read)
+            self.assertIsNone(issue)
+            self.assertEqual(cfg['compose']['roles'], {name.decode(): 'backend', 'init': 'initializer'})
+            source += b'\n  another: ' + build
+            self.assertIsNone(startup_adapter(files, read)[0])
+        source = b'services: {web: {build: ./frontend}}'
+        self.assertIsNone(startup_adapter(files, read)[0])
+
     def test_auto_compose_selects_base_and_evidence_without_credentials(self):
         from analysis.cloud.auto_prepare import startup_adapter
 

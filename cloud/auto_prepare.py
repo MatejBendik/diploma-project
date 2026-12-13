@@ -7,7 +7,7 @@ import yaml
 
 from .compose_policy import FILE_LIMIT
 
-BASE_NAMES = {'compose.yaml', 'compose.yml', 'docker-compose.yaml', 'docker-compose.yml'}
+BASE_NAMES = ('compose.yaml', 'compose.yml', 'docker-compose.yml', 'docker-compose.yaml')
 BACKENDS = {'backend', 'api', 'server', 'app', 'mais'}
 DATABASES = {'db', 'database', 'postgres', 'postgresql', 'mysql', 'mariadb'}
 FRONTENDS = {'frontend', 'web', 'ui'}
@@ -47,9 +47,10 @@ def startup_adapter(discovery, read_file):
     if not candidates:
         return None, 'Chýba hlavný Compose súbor pre lokálne spustenie.'
     depth = min(len(path.parts) for path in candidates)
-    if sum(len(path.parts) == depth for path in candidates) != 1:
+    candidates = [path for path in candidates if len(path.parts) == depth]
+    if len({path.parent for path in candidates}) != 1:
         return None, 'Projekt má viac hlavných Compose súborov. Vyber konfiguráciu.'
-    compose = min(candidates, key=lambda path: len(path.parts))
+    compose = min(candidates, key=lambda path: BASE_NAMES.index(path.name))
     try:
         model = yaml.safe_load(read_file(compose.as_posix(), FILE_LIMIT))
         services = model.get('services') if isinstance(model, dict) else None
@@ -61,10 +62,7 @@ def startup_adapter(discovery, read_file):
     if 'include' in model:
         return None, 'Compose používa include, ktorý vyžaduje samostatné posúdenie.'
     services = {name: service for name, service in services.items() if not service.get('profiles')}
-    backend = [name for name in services if isinstance(name, str) and name.lower() in BACKENDS]
-    if len(backend) != 1:
-        return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
-    backend = backend[0]
+    backend_builds = []
     directory = compose.parent
     for name, service in services.items():
         build = service.get('build')
@@ -77,6 +75,8 @@ def startup_adapter(discovery, read_file):
         path = local_path(context, dockerfile) if context is not None else None
         if path is None:
             return None, 'Compose odkazuje na nejednoznačný alebo nelokálny Docker build.'
+        if path.parent.name.lower() in BACKENDS:
+            backend_builds.append(name)
         filename = path.as_posix()
         label = f'«{name}»' if re.fullmatch(r'[A-Za-z0-9_.-]{1,60}', name) else 'v predvolenej konfigurácii'
         dockerfile = f'Dockerfile «{filename}»' if len(filename) <= 150 and filename.isprintable() else 'Dockerfile'
@@ -91,6 +91,12 @@ def startup_adapter(discovery, read_file):
         for dependency, spec in service['depends_on'].items()
         if isinstance(spec, dict) and spec.get('condition') == 'service_completed_successfully'
     }
+    backend = [name for name in services if name not in initializers and name.lower() in BACKENDS]
+    if not backend:
+        backend = [name for name in backend_builds if name not in initializers]
+    if len(backend) != 1:
+        return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
+    backend = backend[0]
     roles = {name: 'initializer' if name in initializers else 'database' if name.lower() in DATABASES
              else 'frontend' if name.lower() in FRONTENDS else 'auxiliary' for name in services}
     roles[backend] = 'backend'
