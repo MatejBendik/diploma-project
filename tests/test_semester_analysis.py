@@ -173,6 +173,42 @@ class IsolationTests(unittest.TestCase):
             self.assertNotIn('DATABASE_URL', docker_environment())
             self.assertNotIn('TEST_PASSWORD', docker_environment())
 
+    def test_gradle_uses_only_cached_official_distribution_during_build(self):
+        from analysis.performance import semester_build_proxy as proxy
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = root / 'cache'
+            cache.mkdir()
+            context = root / 'backend'
+            props = context / 'gradle/wrapper/gradle-wrapper.properties'
+            props.parent.mkdir(parents=True)
+            model = {'services': {'api': {'build': {'context': str(context)}}}}
+            dockerfile = context / 'Dockerfile'
+            source = ('FROM eclipse-temurin:21-jdk-noble AS build\n'
+                      'RUN chmod +x gradlew && ./gradlew dependencies\n'
+                      'RUN ./gradlew --no-daemon bootJar\n'
+                      'FROM eclipse-temurin:21-jre\nRUN ./gradlew verify\n')
+            dockerfile.write_text(source)
+            archive = 'gradle-9.0.0-bin.zip'
+            (cache / archive).write_bytes(b'test')
+            for host in ('services.gradle.org', 'untrusted.invalid'):
+                original = f'distributionUrl=https\\://{host}/distributions/{archive}\ndistributionSha256Sum=abc\n'
+                props.write_text(original)
+                with patch.object(proxy, 'GRADLE_CACHE', cache), proxy.build_proxy_config(
+                        model, root, 'http://192.0.2.10:3128') as config:
+                    self.assertEqual(dockerfile.read_text().count('JAVA_TOOL_OPTIONS='), 2)
+                    self.assertNotIn('--global-settings', dockerfile.read_text())
+                    self.assertIn('distributionSha256Sum=abc', props.read_text())
+                    if host == 'services.gradle.org':
+                        self.assertIn(f'file:///run/{archive}', props.read_text())
+                        self.assertEqual(dockerfile.read_text().count(f'target=/run/{archive}'), 2)
+                        self.assertIn(str(cache), config.read_text())
+                    else:
+                        self.assertEqual(props.read_text(), original)
+                        self.assertNotIn(str(cache), config.read_text())
+                self.assertEqual(props.read_text(), original)
+                self.assertEqual(dockerfile.read_text(), source)
+
     def test_corepack_is_prefetched_for_offline_runtime_only_with_a_pinned_manager(self):
         from analysis.performance.semester_build_proxy import build_proxy_config
         with tempfile.TemporaryDirectory() as tmp:

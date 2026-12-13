@@ -12,6 +12,8 @@ cdn04.quay.io
 cdn05.quay.io
 cdn06.quay.io
 repo.maven.apache.org
+plugins.gradle.org
+plugins-artifacts.gradle.org
 cdn.alpinelinux.org
 dl-cdn.alpinelinux.org
 binaries.prisma.sh

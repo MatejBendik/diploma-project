@@ -26,6 +26,31 @@ TURBO_BUILD = re.compile(r'(?<![\w.-])turbo[ \t]+run[ \t]+build(?=[\s;&]|$)')
 PROXY_VARIABLES = ('HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy')
 
 
+GRADLE_CACHE = Path('/opt/mais-gradle')
+GRADLE_CONTEXT = 'mais-runner-gradle'
+GRADLE_RUN = re.compile(r'(?:^|&&[ \t]*)\./gradlew(?=[ \t\n]|$)')
+GRADLE_URL = re.compile(
+    rb'^distributionUrl=https\\?://(?:services|downloads)\.gradle\.org/distributions/'
+    rb'(gradle-[0-9]+(?:\.[0-9]+){1,2}-(?:bin|all)\.zip)(?=\r?$)', re.M)
+JAVA_MOUNT = f'--mount=type=bind,from={CONTEXT},source=java-proxy,target=/run/mais-java-proxy'
+JAVA_PREFIX = 'export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} $(cat /run/mais-java-proxy)" && '
+
+
+def cached_gradle(context):
+    """Match only the submitted version and retain any wrapper checksum."""
+    props = context.resolve() / 'gradle/wrapper/gradle-wrapper.properties'
+    if props.resolve() != props.absolute() or not props.is_file() or props.stat().st_size > FILE_LIMIT:
+        return None
+    original = props.read_bytes()
+    matches = GRADLE_URL.findall(original)
+    if len(matches) != 1:
+        return None
+    archive = matches[0].decode('ascii')
+    if not (GRADLE_CACHE / archive).is_file():
+        return None
+    return archive, props, (original, GRADLE_URL.sub(rb'distributionUrl=file:///run/\1', original), False)
+
+
 def instructions(source):
     pending = []
     for line in source.splitlines(keepends=True):
@@ -64,12 +89,12 @@ def runtime_pnpm(source, manifest):
     return pin if use_corepack else None
 
 
-def proxy_dockerfile(source, manifest=None):
+def proxy_dockerfile(source, manifest=None, gradle_archive=None):
     # Heredoc contents may contain lines that look like Dockerfile instructions.
-    if CONTEXT in source.lower() or '<<' in source or re.search(r'^\s*#\s*escape\s*=\s*`', source, re.I | re.M):
+    if GRADLE_CONTEXT in source.lower() or CONTEXT in source.lower() or '<<' in source or re.search(r'^\s*#\s*escape\s*=\s*`', source, re.I | re.M):
         return source, False
     result = []
-    maven_stage = jdk_stage = maven_changed = False
+    maven_stage = jdk_stage = java_changed = False
     enable_node = not NODE_PROXY.search(source) and bool(NODE_TOOLS.search(source))
     for block in instructions(source):
         instruction = block.lstrip()
@@ -85,7 +110,16 @@ def proxy_dockerfile(source, manifest=None):
             command = run['command']
             wrapper = WRAPPER_RUN.match(command) if maven_stage or jdk_stage else None
             direct = re.match(r'^mvn(?=[ \t]|$)', command) if maven_stage else None
-            if match := wrapper or direct:
+            if jdk_stage and GRADLE_RUN.search(command):
+                mount = JAVA_MOUNT
+                if gradle_archive:
+                    mount += f' --mount=type=bind,from={GRADLE_CONTEXT},source={gradle_archive},target=/run/{gradle_archive}'
+                start = len(block) - len(instruction)
+                insert = start + run.start('mounts')
+                command_start = start + run.start('command')
+                block = f'{block[:insert]}{mount} {block[insert:command_start]}{JAVA_PREFIX}{block[command_start:]}'
+                java_changed = True
+            elif match := wrapper or direct:
                 mount = f'--mount=type=bind,from={CONTEXT},source=settings.xml,target={SETTINGS}'
                 start = len(block) - len(instruction)
                 end = start + run.start('command') + match.end()
@@ -93,12 +127,12 @@ def proxy_dockerfile(source, manifest=None):
                 prefix = ''
                 if wrapper:
                     # mvnw may use Java to fetch Maven before Maven can read settings.xml.
-                    mount += f' --mount=type=bind,from={CONTEXT},source=java-proxy,target=/run/mais-java-proxy'
-                    prefix = 'export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} $(cat /run/mais-java-proxy)" && '
+                    mount += ' ' + JAVA_MOUNT
+                    prefix = JAVA_PREFIX
                 command_start = start + run.start('command')
                 block = (f'{block[:insert]}{mount} {block[insert:command_start]}{prefix}'
                          f'{block[command_start:end]} --global-settings {SETTINGS}{block[end:]}')
-                maven_changed = True
+                java_changed = True
         result.append(block)
     if manifest and 'corepack enable' in source and (pin := runtime_pnpm(source, manifest)):
         # Newer pnpm launchers also fetch a platform binary on the first invocation.
@@ -109,7 +143,7 @@ def proxy_dockerfile(source, manifest=None):
             result.append('RUN for cli in ./node_modules/prisma/build/index.js '
                           './node_modules/.pnpm/prisma@*/node_modules/prisma/build/index.js; do '
                           'if [ -f "$cli" ]; then node "$cli" version || exit 1; fi; done\n')
-    return ''.join(result), maven_changed
+    return ''.join(result), java_changed
 
 
 def turbo_proxy_config(path):
@@ -140,7 +174,8 @@ def build_proxy_config(model, run_dir, proxy):
 
     build_model = deepcopy(model)
     changes = {}
-    maven_builds = []
+    java_builds = []
+    cached_builds = set()
     for service in build_model['services'].values():
         build = service.get('build')
         if not build:
@@ -155,7 +190,11 @@ def build_proxy_config(model, run_dir, proxy):
                 source = original.decode('utf-8')
             except UnicodeDecodeError:
                 continue
-            updated, needs_settings = proxy_dockerfile(source, build_context / 'package.json')
+            cached = cached_gradle(build_context) if './gradlew' in source else None
+            updated, needs_settings = proxy_dockerfile(source, build_context / 'package.json', cached[0] if cached else None)
+            if cached and f'from={GRADLE_CONTEXT},' in updated and updated != source:
+                changes[cached[1]] = cached[2]
+                cached_builds.add(dockerfile)
             if updated != source:
                 changes[dockerfile] = original, updated.encode('utf-8'), needs_settings
             turbo_config = build_context / 'turbo.json'
@@ -163,7 +202,7 @@ def build_proxy_config(model, run_dir, proxy):
                 if turbo_change := turbo_proxy_config(turbo_config):
                     changes[turbo_config] = turbo_change
         if dockerfile in changes and changes[dockerfile][2]:
-            maven_builds.append(build)
+            java_builds.append((build, dockerfile in cached_builds))
     if not changes:
         yield None
         return
@@ -172,7 +211,7 @@ def build_proxy_config(model, run_dir, proxy):
         for path, (original, updated, _) in changes.items():
             stack.callback(path.write_bytes, original)
             path.write_bytes(updated)
-        if not maven_builds:
+        if not java_builds:
             yield None
             return
         address = urlsplit(proxy)
@@ -189,8 +228,10 @@ def build_proxy_config(model, run_dir, proxy):
             f'-D{scheme}.proxyHost={address.hostname} -D{scheme}.proxyPort={address.port or 80}'
             for scheme in ('http', 'https')
         ))
-        for build in maven_builds:
+        for build, use_cache in java_builds:
             build['additional_contexts'] = {CONTEXT: str(context)}
+            if use_cache:
+                build['additional_contexts'][GRADLE_CONTEXT] = str(GRADLE_CACHE)
         config = temporary / 'compose.json'
         atomic_json(config, build_model)
         yield config
