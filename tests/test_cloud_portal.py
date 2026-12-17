@@ -697,7 +697,14 @@ class PersistentFlowTests(unittest.TestCase):
                      'namespace': {'full_path': 'teaching/mais/a/second', 'name': 'Second'}}
         missing_main = {**artifact, 'id': 302, 'path_with_namespace': 'teaching/mais/a/third/artifacts',
                         'namespace': {'full_path': 'teaching/mais/a/third', 'name': 'Third'}}
+        summary = reviewer.get('/api/course/summary').json()
+        self.assertEqual(summary['groups'], [{'id': 10, 'name': 'Section A', 'total': 1, 'measured': 1}])
+        self.assertEqual(summary['measured'], 1)
+        self.assertEqual(summary['recent'][0]['id'], job['id'])
+        self.assertTrue(summary['recent'][0]['finished_at'])
+        self.assertEqual(student.get('/api/course/summary').json()['recent'], [])
         group_roster.extend([secondary, missing_main])
+        self.assertEqual(reviewer.get('/api/course/summary').json()['total'], 3)
         export_path = group_path + '/results.csv'
         self.assertEqual(student.get(export_path).status_code, 404)
         self.assertEqual(reviewer.get('/api/course/groups/20/results.csv').status_code, 404)

@@ -29,7 +29,7 @@ from .db import (
 )
 from .progress import journal_page, progress_data, record_events
 from .jobs import cancel_preparation, cancel_run, enqueue_run, finish_cancellation, lock_project
-from .course_portal import analysis_activity, bind_project, project_access, require_teacher, section_roster, start_analysis
+from .course_portal import analysis_activity, bind_project, course_summary, project_access, require_teacher, section_roster, start_analysis
 from .gitlab import Course, GitLab, GitLabError
 from .group_export import group_csv
 from .group_batches import cancel_batch, enqueue_group, group_progress
@@ -304,6 +304,13 @@ def create_app(settings=None):
     def course_sections(access=Depends(course_user)):
         course, _, _ = access
         return {'groups': course.sections()}
+
+    @app.get('/api/course/summary')
+    def teacher_summary(access=Depends(course_user)):
+        course, _, _ = access
+        rosters = course.teaching_rosters()
+        with sessions.begin() as db:
+            return course_summary(db, rosters)
 
     def require_course_group(course, group_id):
         group = course.group(group_id)

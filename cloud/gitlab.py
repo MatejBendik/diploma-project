@@ -122,10 +122,18 @@ class Course:
         member = self.gitlab.get(self.token, f"/groups/{group['id']}/members/all/{self.user_id}", missing=True)
         return bool(active(member) and member['id'] == self.user_id and member['access_level'] >= REPORTER)
 
-    def sections(self):
+    def teaching_groups(self):
         groups = self.gitlab.pages(self.token, '/groups', min_access_level=REPORTER)
-        return [{'id': group['id'], 'name': group['name']} for group in groups
+        return [group for group in groups
                 if group['full_path'].split('/')[:-1] == self.root and self.teaches(group)]
+
+    def sections(self):
+        return [{'id': group['id'], 'name': group['name']} for group in self.teaching_groups()]
+
+    def teaching_rosters(self):
+        groups = self.teaching_groups()
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            return list(zip(groups, pool.map(lambda group: list(self.roster(group)), groups)))
 
     def artifact(self, data):
         if not data:

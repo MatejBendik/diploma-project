@@ -47,18 +47,51 @@ def analysis_activity(db, ids):
     return activity
 
 
-def section_roster(db, artifacts):
-    ids = [artifact.id for artifact in artifacts]
-    activity = analysis_activity(db, ids)
-    completed = db.execute(
-        select(GitLabProject.gitlab_id, Run.id, Run.outcome, Run.profile)
+def finished_results(ids):
+    return (
+        select(GitLabProject.gitlab_id, Run.id, Run.outcome, Run.profile, Run.finished_at)
         .join(Run, Run.project_id == GitLabProject.project_id)
         .where(GitLabProject.gitlab_id.in_(ids), Run.state == 'finished', Run.result.is_not(None))
+    )
+
+
+def latest_results(db, ids):
+    completed = db.execute(
+        finished_results(ids)
         .distinct(GitLabProject.gitlab_id)
         .order_by(GitLabProject.gitlab_id, Run.created_at.desc(), Run.id.desc())
     )
-    results = {gitlab_id: {'id': run_id, 'state': 'finished', 'outcome': outcome, 'profile': profile}
-               for gitlab_id, run_id, outcome, profile in completed}
+    return {gitlab_id: {'id': run_id, 'state': 'finished', 'outcome': outcome, 'profile': profile}
+            for gitlab_id, run_id, outcome, profile, _ in completed}
+
+
+def course_summary(db, rosters):
+    students = {a.id: (group['name'], a.student_name) for group, artifacts in rosters for a in artifacts}
+    if not students:
+        return {'total': 0, 'measured': 0, 'recent': [], 'groups': [
+            {'id': g['id'], 'name': g['name'], 'total': 0, 'measured': 0} for g, _ in rosters]}
+    ids = list(students)
+    measured = {key for key, result in latest_results(db, ids).items()
+                if result['outcome'] == 'completed' or
+                (result['profile'] == 'automatic' and result['outcome'] == 'prepared')}
+    groups = []
+    for group, artifacts in rosters:
+        members = {a.id for a in artifacts}
+        groups.append({'id': group['id'], 'name': group['name'], 'total': len(members),
+                       'measured': len(measured & members)})
+    groups.sort(key=lambda g: (-g['measured'], g['name']))
+    recent = db.execute(finished_results(ids).where(Run.finished_at.is_not(None))
+                        .order_by(Run.finished_at.desc(), Run.id.desc()).limit(5))
+    return {'total': len(students), 'measured': len(measured), 'groups': groups,
+            'recent': [{'id': run_id, 'state': 'finished', 'profile': profile, 'outcome': outcome,
+                        'finished_at': stamp, 'group': students[key][0], 'student': students[key][1]}
+                       for key, run_id, outcome, profile, stamp in recent]}
+
+
+def section_roster(db, artifacts):
+    ids = [artifact.id for artifact in artifacts]
+    activity = analysis_activity(db, ids)
+    results = latest_results(db, ids)
     unverified = set(db.execute(select(Project.url, Project.path).where(
         Project.url.in_([artifact.url for artifact in artifacts]),
         exists().where(Run.project_id == Project.id),
