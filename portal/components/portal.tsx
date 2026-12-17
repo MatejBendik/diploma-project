@@ -13,6 +13,7 @@ import { BackLink, EmptyState, go, Loading, MetricStrip, Notice, PageHeading, Re
 import { BrandMark, PortalShell } from "@/components/portal-shell";
 import { AnalysisLauncher, PreparationView, NewAnalysis } from "@/components/preparation";
 import { AnalysisDetail } from "@/components/result";
+import { CourseHome } from "@/components/course-home";
 import { CourseOverview, CourseProject, GroupRoster, StudentProfile } from "@/components/course";
 import { api, ApiError, date, gib, message, useRemote, type Dashboard, type History, type Session } from "@/lib/portal";
 
@@ -188,8 +189,9 @@ export function Portal() {
   if (!session) return <LoginView onLogin={setSession} gitlab={gitlab} authError={authError} />;
   const [view, id, third] = route.split("/");
   const validId = id && /^[a-f0-9]{32}$/.test(id) ? id : "";
-  let content = session.gitlab ? <CourseOverview /> : <DashboardView fixture={session.fixture_only} />;
+  let content = session.gitlab ? <CourseHome /> : <DashboardView fixture={session.fixture_only} />;
   if (session.gitlab) {
+    if (route === "course/groups") content = <CourseOverview />;
     if (view === "me") content = <StudentProfile />;
     if (view === "course" && third && /^[1-9]\d*$/.test(third)) {
       if (id === "groups") content = <GroupRoster key={third} id={third} />;

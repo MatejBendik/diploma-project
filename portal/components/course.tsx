@@ -237,7 +237,7 @@ export function GroupRoster({ id }: { id: string }) {
   }
 
   return <>
-    <BackLink href="#/">Cvičebné skupiny</BackLink>
+    <BackLink href="#/course/groups">Cvičebné skupiny</BackLink>
     {error ? <RetryNotice error={error} retry={retry} /> : !data ? <Loading /> : <>
       <PageHeading title={data.name} />
       <Card className="gap-0 py-0">

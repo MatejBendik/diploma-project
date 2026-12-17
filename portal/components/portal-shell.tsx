@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Activity, ChevronsUpDown, GraduationCap, LayoutGrid, LogOut, Plus, UserRound } from "lucide-react";
+import { Activity, ChevronsUpDown, GraduationCap, House, LayoutGrid, LogOut, Plus, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "@/components/ui/breadcrumb";
@@ -28,6 +28,7 @@ function PortalSidebar({ session, view, logout }: { session: Session; view: stri
   const secondaryTitle = session.gitlab ? "Môj profil" : "Nová analýza";
   const name = session.gitlab?.name ?? "Učiteľský účet";
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("");
+  const homeActive = Boolean(session.gitlab) && view === "";
   const profileActive = view === "me";
   const newActive = !session.gitlab && (view === "new" || view === "prepare");
   return <Sidebar collapsible="icon" aria-label="Navigácia portálu MAiS">
@@ -52,9 +53,17 @@ function PortalSidebar({ session, view, logout }: { session: Session; view: stri
         <SidebarGroupContent>
           <nav aria-label="Hlavná navigácia">
             <SidebarMenu className={centerCollapsedItems}>
+              {session.gitlab && <SidebarMenuItem>
+                <SidebarMenuButton size="lg" asChild isActive={homeActive} tooltip="Domov">
+                  <a href="#/" onClick={closeMenu} aria-label="Domov" aria-current={homeActive ? "page" : undefined}>
+                    <House aria-hidden="true" />
+                    <span className="group-data-[collapsible=icon]:hidden">Domov</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>}
               <SidebarMenuItem>
-                <SidebarMenuButton size="lg" asChild isActive={!profileActive && !newActive} tooltip={title}>
-                  <a href="#/" onClick={closeMenu} aria-label={title} aria-current={!profileActive && !newActive ? "page" : undefined}>
+                <SidebarMenuButton size="lg" asChild isActive={!homeActive && !profileActive && !newActive} tooltip={title}>
+                  <a href={session.gitlab ? "#/course/groups" : "#/"} onClick={closeMenu} aria-label={title} aria-current={!homeActive && !profileActive && !newActive ? "page" : undefined}>
                     {session.gitlab ? <GraduationCap aria-hidden="true" /> : <LayoutGrid aria-hidden="true" />}
                     <span className="group-data-[collapsible=icon]:hidden">{title}</span>
                   </a>
