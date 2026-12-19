@@ -41,6 +41,15 @@ The TUKE deployment splits the web application and project execution across two 
 
 ![A browser and TUKE GitLab communicate with the portal VM. The runner polls the API, downloads a pinned Git bundle, and returns measurements from isolated Docker services.](docs/diagrams/cloud-architecture.svg)
 
+[Open the full-size deployment diagram](docs/diagrams/cloud-architecture.svg) · [OWASP Threat Dragon model](docs/threat-model/mais-stride.json)
+
+The diagram combines the two STRIDE views. **B1** and **B2** mark the VM boundaries. **B3** encloses the per-run Docker network. Each **F01–F18** label matches a data flow in the Threat Dragon file. Open the JSON in OWASP Threat Dragon to inspect the protocols, assumptions, and threats associated with each flow.
+
+- **F01–F06 · User and repository access.** Nginx forwards web traffic to Next.js and API requests to FastAPI. The browser handles GitLab consent, FastAPI checks identity and membership, and the preparation worker fetches the pinned revision.
+- **F07–F10 · State and source.** The API and preparation worker share PostgreSQL over a local Unix socket. The worker writes a Git bundle to private storage. The API reads it for the authorized runner.
+- **F11 · VM communication.** The runner calls the portal through Nginx over HTTPS. The API returns the job, adapter, and source. The runner sends progress, diagnostics, and the result over the same API.
+- **F12–F18 · Execution and measurement.** The Python worker controls Docker through the CLI and local socket. Build downloads pass through Squid. Inside the run network, k6 calls the student backend over HTTP and writes metrics to a mounted directory that the worker reads.
+
 | Component | Responsibility |
 | --- | --- |
 | [Next.js portal](portal/) | Displays course groups, projects, live progress, evidence cards, and run history. |

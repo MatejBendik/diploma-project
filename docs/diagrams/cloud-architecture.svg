@@ -1,68 +1,160 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img"><title>How the portal and runner communicate</title>
-<rect x="0" y="0" width="1200" height="660" rx="20" fill="#eef3f6"/>
-<rect x="0" y="0" width="1200" height="88" rx="18" fill="#102c40"/>
-<rect x="0" y="60" width="1200" height="28" rx="0" fill="#102c40"/>
-<text x="30" y="55" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" text-anchor="start" fill="white">How the portal and runner communicate</text>
-<text x="1040" y="54" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#95e4d8">PSI   /   01</text>
-<rect x="24" y="116" width="266" height="468" rx="14" fill="white"/>
-<rect x="24" y="116" width="266" height="58" rx="14" fill="#17374b"/>
-<rect x="24" y="152" width="266" height="22" rx="0" fill="#17374b"/>
-<text x="44" y="154" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="white">Course access</text>
-<text x="42" y="213" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#17374b">Browser</text>
-<text x="42" y="246" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Teacher or student</text>
-<text x="42" y="274" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Projects and results</text>
-<rect x="42" y="309" width="230" height="2" rx="0" fill="#dbe6eb"/>
-<text x="42" y="346" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#17374b">TUKE GitLab</text>
-<text x="42" y="379" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">OAuth consent</text>
-<text x="42" y="407" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Course and source</text>
-<rect x="356" y="116" width="360" height="468" rx="14" fill="white"/>
-<rect x="356" y="116" width="360" height="58" rx="14" fill="#006d63"/>
-<rect x="356" y="152" width="360" height="22" rx="0" fill="#006d63"/>
-<text x="376" y="154" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="white">Portal VM</text>
-<text x="374" y="213" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">Nginx · Next.js · FastAPI</text>
-<text x="374" y="246" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Serve the UI and API</text>
-<text x="374" y="274" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Check course permissions</text>
-<rect x="374" y="309" width="324" height="2" rx="0" fill="#dbe6eb"/>
-<text x="374" y="346" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">Preparation worker</text>
-<text x="374" y="379" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Pin the commit SHA</text>
-<text x="374" y="407" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Create a Git bundle</text>
-<rect x="374" y="442" width="324" height="2" rx="0" fill="#dbe6eb"/>
-<text x="374" y="479" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">PostgreSQL + disk</text>
-<text x="374" y="512" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Queue, history and results</text>
-<text x="374" y="540" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Private source bundles</text>
-<rect x="838" y="116" width="338" height="468" rx="14" fill="white"/>
-<rect x="838" y="116" width="338" height="58" rx="14" fill="#2054a3"/>
-<rect x="838" y="152" width="338" height="22" rx="0" fill="#2054a3"/>
-<text x="858" y="154" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="white">Runner VM</text>
-<text x="856" y="213" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Python worker</text>
-<text x="856" y="246" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Claim one job over HTTPS</text>
-<text x="856" y="274" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Verify the source revision</text>
-<rect x="856" y="309" width="302" height="2" rx="0" fill="#dbe6eb"/>
-<text x="856" y="346" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Rootless Docker</text>
-<text x="856" y="379" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Build via approved proxy</text>
-<text x="856" y="407" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Run on internal networks</text>
-<rect x="856" y="442" width="302" height="2" rx="0" fill="#dbe6eb"/>
-<text x="856" y="479" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">k6 + telemetry</text>
-<text x="856" y="512" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Probe services under load</text>
-<text x="856" y="540" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Collect resource samples</text>
-<path d="M296 235 L350 235" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M350 235 l-10 -6 v12 Z" fill="#435f71"/>
-<path d="M350 251 L296 251" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M296 251 l10 -6 v12 Z" fill="#435f71"/>
-<path d="M296 369 L350 369" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M350 369 l-10 -6 v12 Z" fill="#435f71"/>
-<path d="M350 385 L296 385" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M296 385 l10 -6 v12 Z" fill="#435f71"/>
-<text x="777" y="223" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17374b">Poll</text>
-<path d="M829 235 L725 235" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M725 235 l10 -6 v12 Z" fill="#435f71"/>
-<text x="777" y="355" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17374b">Bundle</text>
-<path d="M725 367 L829 367" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M829 367 l-10 -6 v12 Z" fill="#435f71"/>
-<text x="777" y="487" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17374b">Results</text>
-<path d="M829 499 L725 499" stroke="#435f71" stroke-width="3" fill="none"/>
-<path d="M725 499 l10 -6 v12 Z" fill="#435f71"/>
-<text x="42" y="536" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#435f71">HTTPS</text>
-<text x="42" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">via TUKE or VPN</text>
-<text x="32" y="631" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#17374b">The runner initiates the connection. GitLab credentials stay on the portal VM.</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1210" viewBox="0 0 1400 1210" role="img" aria-labelledby="title description">
+<title id="title">PSI deployment and data flows on TUKE Cloud</title>
+<desc id="description">The browser uses GitLab OAuth and Nginx. FastAPI and the preparation worker share PostgreSQL and Git bundles. The runner polls the API, controls rootless Docker and receives k6 measurements. Squid handles build traffic.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="#45566b" stroke-width="1.25"/></marker></defs>
+<rect width="1400" height="1210" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="293" y="20" width="1087" height="558" rx="0" fill="#fbfefd" stroke="#00685f" stroke-width="2" stroke-dasharray="none"/>
+<rect x="293" y="20" width="48" height="44" rx="0" fill="#00685f" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<path d="M306 34l11 -6 11 6v15l-11 6-11-6z m0 0 11 6 11-6m-11 6v15" fill="none" stroke="white" stroke-width="2"/>
+<text x="354" y="50" text-anchor="start" fill="#00685f" font-size="22" font-weight="700">B1   «node»   TUKE Cloud  /  Portal VM</text>
+<path d="M293 650H1380V885H1060V1190H293Z" stroke="#1854a2" stroke-width="2" fill="#f8fbff"/>
+<rect x="550" y="650" width="48" height="44" rx="0" fill="#1854a2" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<path d="M563 664l11 -6 11 6v15l-11 6-11-6z m0 0 11 6 11-6m-11 6v15" fill="none" stroke="white" stroke-width="2"/>
+<text x="611" y="680" text-anchor="start" fill="#1854a2" font-size="22" font-weight="700">B2   «node»   Runner VM</text>
+<rect x="320" y="925" width="712" height="247" rx="0" fill="white" stroke="#6841a2" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="676" y="1153" text-anchor="middle" fill="#6841a2" font-size="20" font-weight="600">B3   «execution environment»   Internal Docker network</text>
+<text x="136" y="48" text-anchor="middle" fill="#45566b" font-size="21" font-weight="600">External systems</text>
+<g id="F01" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M174 151H423" stroke="white" stroke-width="10"/><path d="M174 151H423" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="222.5" y="112" width="153" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="222.5" y="114" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="244.0" y="134" text-anchor="middle" fill="white" font-size="16" font-weight="700">F01</text>
+<text x="323" y="134" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">HTTPS 443</text>
+<g id="F02" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M507 151H793" stroke="white" stroke-width="10"/><path d="M507 151H793" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="568.5" y="112" width="163" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="568.5" y="114" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="590.0" y="134" text-anchor="middle" fill="white" font-size="16" font-weight="700">F02</text>
+<text x="674" y="134" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Web · 3300</text>
+<g id="F03" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M465 247V391" stroke="white" stroke-width="10"/><path d="M465 247V391" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="383.5" y="286" width="163" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="383.5" y="288" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="405.0" y="308" text-anchor="middle" fill="white" font-size="16" font-weight="700">F03</text>
+<text x="489" y="308" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">API · 8300</text>
+<g id="F04" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M132 247V391" stroke="white" stroke-width="10"/><path d="M132 247V391" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="55.5" y="286" width="153" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="55.5" y="288" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="77.0" y="308" text-anchor="middle" fill="white" font-size="16" font-weight="700">F04</text>
+<text x="156" y="308" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">OAuth 2.0</text>
+<g id="F05" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M174 434H423" stroke="white" stroke-width="10"/><path d="M174 434H423" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="216.5" y="394" width="163" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="216.5" y="396" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="238.0" y="416" text-anchor="middle" fill="white" font-size="16" font-weight="700">F05</text>
+<text x="322" y="416" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">GitLab API</text>
+<g id="F06" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M132 530V550H1210V530" stroke="white" stroke-width="10"/><path d="M132 530V550H1210V530" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="492.5" y="534" width="363" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="492.5" y="536" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="514.0" y="556" text-anchor="middle" fill="white" font-size="16" font-weight="700">F06</text>
+<text x="698" y="556" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Git over HTTPS · pinned commit</text>
+<g id="F07" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M496 391V351H1176V247" stroke="white" stroke-width="10"/><path d="M496 391V351H1176V247" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="652.5" y="335" width="353" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="652.5" y="337" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="674.0" y="357" text-anchor="middle" fill="white" font-size="16" font-weight="700">F07</text>
+<text x="853" y="357" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">SQL · sessions, jobs, results</text>
+<g id="F08" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M1240 247V391" stroke="white" stroke-width="10"/><path d="M1240 247V391" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="1153.5" y="285" width="173" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="1153.5" y="287" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="1175.0" y="307" text-anchor="middle" fill="white" font-size="16" font-weight="700">F08</text>
+<text x="1264" y="307" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">SQL · queue</text>
+<g id="F09" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M1168 434H877" stroke="white" stroke-width="10"/><path d="M1168 434H877" marker-end="url(#arrow)"/></g>
+<rect x="929.5" y="394" width="183" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="929.5" y="396" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="951.0" y="416" text-anchor="middle" fill="white" font-size="16" font-weight="700">F09</text>
+<text x="1045" y="416" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Write bundle</text>
+<g id="F10" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M793 434H507" stroke="white" stroke-width="10"/><path d="M793 434H507" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="563.5" y="394" width="173" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="563.5" y="396" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="585.0" y="416" text-anchor="middle" fill="white" font-size="16" font-weight="700">F10</text>
+<text x="674" y="416" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Read bundle</text>
+<g id="F11" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M465 530V725" stroke="white" stroke-width="10"/><path d="M465 530V725" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="358.5" y="598" width="213" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="358.5" y="600" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="380.0" y="620" text-anchor="middle" fill="white" font-size="16" font-weight="700">F11</text>
+<text x="489" y="620" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">HTTPS via Nginx</text>
+<text x="626" y="608" text-anchor="start" fill="#1854a2" font-size="19" font-weight="600">API → runner  ·  Job, adapter and Git bundle</text>
+<text x="626" y="635" text-anchor="start" fill="#1854a2" font-size="19" font-weight="600">Runner → API  ·  Claim, heartbeat and results</text>
+<g id="F12" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M507 766H793" stroke="white" stroke-width="10"/><path d="M507 766H793" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="558.5" y="727" width="183" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="558.5" y="729" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="580.0" y="749" text-anchor="middle" fill="white" font-size="16" font-weight="700">F12</text>
+<text x="674" y="749" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">CLI + socket</text>
+<g id="F13" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M877 766H1168" stroke="white" stroke-width="10"/><path d="M877 766H1168" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="935.5" y="727" width="173" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="935.5" y="729" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="957.0" y="749" text-anchor="middle" fill="white" font-size="16" font-weight="700">F13</text>
+<text x="1046" y="749" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Build proxy</text>
+<g id="F14" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M1210 862V978" stroke="white" stroke-width="10"/><path d="M1210 862V978" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="1108.5" y="906" width="203" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="1108.5" y="908" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="1130.0" y="928" text-anchor="middle" fill="white" font-size="16" font-weight="700">F14</text>
+<text x="1234" y="928" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">HTTP / CONNECT</text>
+<g id="F15" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M801 862V884H500V978" stroke="white" stroke-width="10"/><path d="M801 862V884H500V978" marker-end="url(#arrow)"/></g>
+<rect x="578.5" y="868" width="143" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="578.5" y="870" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="600.0" y="890" text-anchor="middle" fill="white" font-size="16" font-weight="700">F15</text>
+<text x="674" y="890" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Start k6</text>
+<g id="F16" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M870 862V978" stroke="white" stroke-width="10"/><path d="M870 862V978" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="819.5" y="889" width="173" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="819.5" y="891" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="841.0" y="911" text-anchor="middle" fill="white" font-size="16" font-weight="700">F16</text>
+<text x="930" y="911" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Run + stats</text>
+<g id="F17" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M507 1020H793" stroke="white" stroke-width="10"/><path d="M507 1020H793" marker-end="url(#arrow)" marker-start="url(#arrow)"/></g>
+<rect x="563.5" y="982" width="173" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="563.5" y="984" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="585.0" y="1004" text-anchor="middle" fill="white" font-size="16" font-weight="700">F17</text>
+<text x="674" y="1004" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">HTTP probes</text>
+<g id="F18" stroke="#45566b" stroke-width="2.5" fill="none"><path d="M430 978V862" stroke="white" stroke-width="10"/><path d="M430 978V862" marker-end="url(#arrow)"/></g>
+<rect x="308.5" y="889" width="183" height="32" rx="4" fill="white" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<rect x="308.5" y="891" width="43" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="330.0" y="911" text-anchor="middle" fill="white" font-size="16" font-weight="700">F18</text>
+<text x="424" y="911" text-anchor="middle" fill="#243b51" font-size="18" font-weight="500">Metrics file</text>
+<text x="137" y="762" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Flow key</text>
+<rect x="37" y="785" width="44" height="28" rx="5" fill="#0367a1" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="59" y="805" text-anchor="middle" fill="white" font-size="16" font-weight="600">F01</text>
+<text x="94" y="805" text-anchor="start" fill="#243b51" font-size="19" font-weight="500">Model ID</text>
+<path d="M39 851h45" stroke="#45566b" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="100" y="857" text-anchor="start" fill="#243b51" font-size="19" font-weight="500">Exchange</text>
+<path d="M39 903h45" stroke="#45566b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="100" y="909" text-anchor="start" fill="#243b51" font-size="19" font-weight="500">Transfer</text>
+<g transform="translate(132 151)"><rect x="-36" y="-36" width="72" height="72" fill="#31526a" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-24" y="-19" width="48" height="35" rx="3"/><path d="M-23-9H23M-17-14h1m6 0h1M0 16v7m-12 0h24"/></g></g>
+<text x="132" y="211" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Web browser</text>
+<text x="132" y="234" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Teacher / student</text>
+<g transform="translate(132 434)"><rect x="-36" y="-36" width="72" height="72" fill="#e45420" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-25 5l7-27 7 19h22l7-19 7 27-25 19zM-25 5l14-8L0 24 11-3l14 8"/></g></g>
+<text x="132" y="494" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">TUKE GitLab</text>
+<text x="132" y="517" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Identity + repositories</text>
+<g transform="translate(465 151)"><rect x="-36" y="-36" width="72" height="72" fill="#008349" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0-26l23 13v26L0 26l-23-13v-26zM-10 12v-24l20 24v-24" stroke-width="4"/></g></g>
+<text x="465" y="211" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Nginx</text>
+<text x="465" y="234" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">TLS + routing</text>
+<g transform="translate(835 151)"><rect x="-36" y="-36" width="72" height="72" fill="#141d28" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle r="25"/><path d="M-10 12v-24l27 30M10-12V4" stroke-width="4"/></g></g>
+<text x="835" y="211" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Next.js</text>
+<text x="835" y="234" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">React interface</text>
+<g transform="translate(1210 151)"><rect x="-36" y="-36" width="72" height="72" fill="#326891" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cy="-15" rx="21" ry="8"/><path d="M-21-15v30a21 8 0 0 0 42 0v-30M-21 0a21 8 0 0 0 42 0"/></g></g>
+<text x="1210" y="211" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">PostgreSQL</text>
+<text x="1210" y="234" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Queue + history</text>
+<g transform="translate(465 434)"><rect x="-36" y="-36" width="72" height="72" fill="#008475" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle r="25"/><path d="M5-18L-12 3H0L-5 18 13-4H1Z" fill="white" stroke="none"/></g></g>
+<text x="465" y="494" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">FastAPI</text>
+<text x="465" y="517" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Python API</text>
+<g transform="translate(835 434)"><rect x="-36" y="-36" width="72" height="72" fill="#996020" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-24-17h19l6 7h23v29h-48zM-24-4h48M-8 7H8"/></g></g>
+<text x="835" y="494" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Git bundles</text>
+<text x="835" y="517" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Private filesystem</text>
+<g transform="translate(1210 434)"><rect x="-36" y="-36" width="72" height="72" fill="#25659e" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-13-15v30m0-14c25 0 26-4 26-15"/><circle cx="-13" cy="-19" r="5"/><circle cx="-13" cy="19" r="5"/><circle cx="13" cy="-19" r="5"/></g></g>
+<text x="1210" y="494" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Python preparer</text>
+<text x="1210" y="517" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Git + Compose discovery</text>
+<g transform="translate(465 766)"><rect x="-36" y="-36" width="72" height="72" fill="#25659e" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-19" width="50" height="38" rx="4"/><path d="M-16-9l10 9-10 9M1 9h14"/></g></g>
+<text x="465" y="826" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Python runner</text>
+<text x="465" y="849" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Job control + analysis</text>
+<g transform="translate(835 766)"><rect x="-36" y="-36" width="72" height="72" fill="#0967ca" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-26 3H14Q24 4 25-8Q18-8 17-17M-26 3Q-23 23-5 21Q14 21 20 3"/><path d="M-21-3h4m5 0h4m5 0h4m5 0h4m-22-9h4m5 0h4m-4-9h4" stroke-width="6" stroke-linecap="butt"/></g></g>
+<text x="835" y="826" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Rootless Docker</text>
+<text x="835" y="849" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Compose v2</text>
+<g transform="translate(1210 766)"><rect x="-36" y="-36" width="72" height="72" fill="#287465" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0-25l21 8V0Q20 15 0 25Q-20 15-21 0v-17zM-10 0l7 7 14-15"/></g></g>
+<text x="1210" y="826" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Squid</text>
+<text x="1210" y="849" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Build allowlist</text>
+<g transform="translate(1210 1020)"><rect x="-36" y="-36" width="72" height="72" fill="#536375" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0-26l23 13v26L0 26l-23-13v-26zM-23-13L0 0l23-13M0 0v26M-12-19L11-6v10"/></g></g>
+<text x="1210" y="1080" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Public registries</text>
+<text x="1210" y="1103" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Images + packages</text>
+<g transform="translate(465 1020)"><rect x="-36" y="-36" width="72" height="72" fill="#6841a2" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-25 19L-5-15l6 10 13-17 11 41Z" fill="white"/><text x="1" y="13" font-size="21" text-anchor="middle" stroke="none" fill="#6841a2" font-weight="700">k6</text></g></g>
+<text x="465" y="1080" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Grafana k6</text>
+<text x="465" y="1103" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Load generator</text>
+<g transform="translate(835 1020)"><rect x="-36" y="-36" width="72" height="72" fill="#6841a2" rx="7"/><g stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-23" y="-21" width="46" height="17" rx="3"/><rect x="-23" y="4" width="46" height="17" rx="3"/><path d="M-15-13h2m-2 26h2M-4-13H14M-4 13H14"/></g></g>
+<text x="835" y="1080" text-anchor="middle" fill="#142b42" font-size="22" font-weight="600">Student services</text>
+<text x="835" y="1103" text-anchor="middle" fill="#40586d" font-size="18" font-weight="500">Backend + dependencies</text>
+</g></svg>
