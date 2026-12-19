@@ -11,13 +11,70 @@ BASE_NAMES = ('compose.yaml', 'compose.yml', 'docker-compose.yml', 'docker-compo
 BACKENDS = {'backend', 'api', 'server', 'app', 'mais'}
 DATABASES = {'db', 'database', 'postgres', 'postgresql', 'mysql', 'mariadb'}
 FRONTENDS = {'frontend', 'web', 'ui'}
-HTTP_CHECK = re.compile(r'https?://(?P<host>127\.0\.0\.1|localhost):(?P<port>[0-9]{1,5})(?P<path>/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
+HTTP_CHECK = re.compile(r'http://(?P<host>127\.0\.0\.1|localhost):(?P<port>[0-9]{1,5})(?P<path>/[-a-zA-Z0-9_/.]+)(?=[\s\x27\x22;,]|$)')
 TCP_HTTP_CHECK = re.compile(
     r'\bexec[ \t]+(?P<fd>[0-9]+)<>/dev/tcp/(?:127\.0\.0\.1|localhost)/(?P<port>[0-9]{1,5})'
     r'[ \t]*(?:\r?\n|;|&&(?:\r?\n)?)[ \t]*printf[ \t]+(?P<quote>[\x27\x22])(?:GET|HEAD) '
     r'(?P<path>/[-a-zA-Z0-9_/.]+) HTTP/1\.[01]\\r\\n'
     r'(?:(?!(?P=quote))[^\r\n])*(?P=quote)[ \t]*>&(?P=fd)(?=[\s;]|$)'
 )
+
+
+HEALTH_PATHS = {
+    '/health/ready', '/api/health/ready', '/api/v1/health/ready', '/readyz', '/ready',
+    '/health', '/health/', '/api/health', '/healthz', '/api/v1/zdravie', '/api/v1/health', '/api/healthz',
+    '/actuator/health/readiness', '/api/actuator/health/readiness', '/actuator/health',
+}
+
+
+def database_candidates(roles, backend):
+    databases = [name for name, role in roles.items() if role == 'database']
+    dependencies = backend.get('depends_on') or []
+    if len(databases) > 1 and isinstance(dependencies, (dict, list)):
+        return [name for name in databases if name in dependencies]
+    return databases
+
+
+def dockerfile_health(source):
+    """Use only the last stage's explicit check, never execute a Dockerfile here."""
+    if b'<<' in source or re.search(rb'^\s*#\s*escape\s*=', source, re.I | re.M):
+        return None
+    check = None
+    for line in re.sub(rb'\\\r?\n', b' ', source).decode(errors='replace').splitlines():
+        if re.match(r'^\s*FROM\s', line, re.I):
+            check = None
+        elif re.match(r'^\s*HEALTHCHECK\s', line, re.I):
+            check = {'test': line} if re.search(r'\bCMD\s', line, re.I) else {'disable': True}
+    return check
+
+
+def documented_readiness(service, source, directory, read_file):
+    """Treat documentation as a hint only. The runner must confirm the response."""
+    ports = set()
+    entries = service.get('ports', [])
+    if not isinstance(entries, list):
+        return None
+    for entry in entries:
+        if isinstance(entry, dict) and entry.get('protocol', 'tcp') != 'tcp':
+            continue
+        target = entry.get('target') if isinstance(entry, dict) else str(entry).split(':')[-1]
+        if re.fullmatch(r'[0-9]{1,5}(?:/tcp)?', str(target)):
+            ports.add(int(str(target).split('/')[0]))
+    if not ports and source:
+        stage = re.split(rb'^\s*FROM\s+', source, flags=re.M | re.I)[-1]
+        ports.update(int(value) for value in re.findall(rb'^\s*EXPOSE[ \t]+([0-9]{1,5})(?:/tcp)?[ \t]*$', stage, re.M | re.I))
+    if len(ports) != 1 or not 1 <= (port := ports.pop()) <= 65535:
+        return None
+    try:
+        text = read_file((directory / 'README.md').as_posix(), FILE_LIMIT).decode()
+    except (ValueError, KeyError, FileNotFoundError):
+        return None
+    paths = {path for path in HEALTH_PATHS
+             if re.search(r'(?<![a-zA-Z_/.-])' + re.escape(path) + r'(?![a-zA-Z0-9_/?#.-])', text)}
+    specific = {path for path in paths if 'ready' in path or 'readiness' in path}
+    candidates = specific or paths
+    if len(candidates) == 1:
+        return port, candidates.pop()
 
 
 def add_reviewed_contract(adapter, registry, project_path, commit):
@@ -131,6 +188,7 @@ def startup_adapter(discovery, read_file):
 def service_adapter(discovery, read_file, compose, services):
     """Return (None, None) only when no backend candidate exists."""
     backend_builds = []
+    dockerfiles = {}
     directory = compose.parent
     for name, service in services.items():
         build = service.get('build')
@@ -155,6 +213,7 @@ def service_adapter(discovery, read_file, compose, services):
             source = read_file(filename, FILE_LIMIT)
         except (ValueError, KeyError):
             return None, f'Služba {label} odkazuje na chýbajúci alebo nečitateľný {dockerfile}.'
+        dockerfiles[name] = source
         if not re.search(rb'^\s*FROM\s', source, re.I | re.M):
             return None, f'Služba {label} má neúplný {dockerfile} bez inštrukcie FROM.'
     initializers = {
@@ -173,6 +232,10 @@ def service_adapter(discovery, read_file, compose, services):
     roles = {name: 'initializer' if name in initializers else 'database' if name.lower() in DATABASES
              else 'frontend' if name.lower() in FRONTENDS else 'auxiliary' for name in services}
     roles[backend] = 'backend'
+    for name, service in services.items():
+        image = str(service.get('image', '')).split('/')[-1].split(':')[0].split('@')[0]
+        if roles[name] == 'auxiliary' and image in {'postgres', 'mysql', 'mariadb', 'pgvector', 'postgis'}:
+            roles[name] = 'database'
     env_mappings = [{'example': path, 'target': path.removesuffix('.example')} for path in discovery['env_examples']
                     if PurePosixPath(path).name == '.env.example' and PurePosixPath(path).parent in {directory, *directory.parents}]
     cfg = {'schema_version': 1, 'mode': 'startup', 'compose': {
@@ -188,6 +251,10 @@ def service_adapter(discovery, read_file, compose, services):
         except (ValueError, KeyError):
             pass
     health = services[backend].get('healthcheck')
+    if health is None and backend in dockerfiles:
+        build = services[backend]['build']
+        if not isinstance(build, dict) or not build.get('target'):
+            health = dockerfile_health(dockerfiles[backend])
     if isinstance(health, dict) and not health.get('disable'):
         check = health.get('test')
         command = ' '.join(map(str, check)) if isinstance(check, list) else str(check)
@@ -195,14 +262,20 @@ def service_adapter(discovery, read_file, compose, services):
         endpoints = [match.group('port', 'path') for match in http_probes]
         endpoints.extend(match.group('port', 'path') for match in TCP_HTTP_CHECK.finditer(command))
         paths = {(int(port), path) for port, path in endpoints
-                 if 1 <= int(port) <= 65535 and path in {'/health/ready', '/api/health/ready', '/readyz', '/health', '/health/'}}
+                 if 1 <= int(port) <= 65535 and path in HEALTH_PATHS}
         if len(paths) == 1:
             port, path = paths.pop()
             cfg.update(port=port, readiness={'path': path, 'status': 200, 'assertions': []})
             hosts = {match['host'] for match in http_probes if int(match['port']) == port and match['path'] == path}
             if len(hosts) == 1:
                 cfg['readiness']['host'] = hosts.pop()
-            databases = [name for name, role in roles.items() if role == 'database']
-            if len(databases) == 1:
-                cfg['readiness']['database_service'] = databases[0]
+    elif health is None:
+        hint = documented_readiness(services[backend], dockerfiles.get(backend), directory, read_file)
+        if hint:
+            port, path = hint
+            cfg.update(port=port, readiness={'path': path, 'status': 200, 'assertions': [], 'documented': True})
+    if 'readiness' in cfg:
+        databases = database_candidates(roles, services[backend])
+        if len(databases) == 1:
+            cfg['readiness']['database_service'] = databases[0]
     return cfg, None

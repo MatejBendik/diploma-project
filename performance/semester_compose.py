@@ -86,6 +86,21 @@ def stream_build(args, timeout, log, progress):
         raise ComposeFailure('docker_command', f'Docker exit {code}; see local command log')
 
 
+def healthy_response(body):
+    """Reject SPA fallbacks, login pages and negative status payloads."""
+    positive = {'ok', 'up', 'ready', 'healthy', 'true'}
+    if body.strip().lower() in positive:
+        return True
+    try:
+        value = json.loads(body)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(value, dict):
+        return False
+    signals = [str(value[key]).lower() for key in ('status', 'ready', 'healthy', 'ok') if key in value]
+    return bool(signals) and all(signal in positive for signal in signals)
+
+
 def writable_sqlite_data(source, volume):
     """Allow a non-root container to journal a tracked SQLite seed in a private copy."""
     if (volume.get('read_only') or not source.is_dir() or source.name != 'data'
@@ -410,10 +425,12 @@ class ComposeProject:
         except ValueError:
             body, status = '', 0
         assertions = []
+        if config.get('documented'):
+            assertions.append(healthy_response(body))
         if config.get('assertions'):
             try:
                 payload = json.loads(body)
-                assertions = [at(payload, item['path']) == item['equals'] for item in config['assertions']]
+                assertions.extend(at(payload, item['path']) == item['equals'] for item in config['assertions'])
             except (ValueError, TypeError):
                 assertions = [False]
         return {'status': status, 'transport_ok': result.returncode == 0 and status != 0,

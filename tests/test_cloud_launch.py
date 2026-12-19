@@ -135,3 +135,46 @@ class LocalLaunchTests(unittest.TestCase):
         init['ExitCode'] = 1
         with self.assertRaises(ComposeFailure):
             project.wait_for_startup()
+
+
+class ReadinessDiscoveryTests(unittest.TestCase):
+    def config(self, dockerfile, extra='', docs=''):
+        files = {'compose.yaml': f"""services:
+  backend:
+    build: .
+    depends_on: [store]
+    {extra}
+  store: {{image: postgres:17}}
+  archive: {{image: mariadb}}
+""", 'Dockerfile': dockerfile, 'README.md': docs}
+        cfg, issue = startup_adapter({'compose_files': ['compose.yaml'], 'env_examples': []},
+                                     lambda name, limit: files[name].encode())
+        self.assertIsNone(issue)
+        return cfg
+
+    def test_final_stage_and_compose_override(self):
+        check = 'FROM node\nHEALTHCHECK CMD curl http://localhost:3000/api/health'
+        cfg = self.config(check)
+        self.assertEqual(cfg['readiness']['database_service'], 'store')
+        self.assertEqual(cfg['port'], 3000)
+        self.assertNotIn('readiness', self.config(check + '\nFROM nginx'))
+        self.assertNotIn('readiness', self.config(check, 'healthcheck: {disable: true}'))
+        self.assertNotIn('readiness', self.config(check + '\nHEALTHCHECK NONE', 'ports: [3000]', '/health'))
+        cfg = self.config(check, 'healthcheck: {test: [CMD, curl, "http://localhost:4000/readyz"]}')
+        self.assertEqual(cfg['port'], 4000)
+
+    def test_documented_hint_needs_unique_port_and_path(self):
+        source = 'FROM node\nEXPOSE 8000'
+        cfg = self.config(source, docs='GET /health/ready and /health')
+        self.assertTrue(cfg['readiness']['documented'])
+        self.assertEqual(cfg['readiness']['path'], '/health/ready')
+        self.assertNotIn('readiness', self.config(source, docs='GET /health/delete'))
+        self.assertNotIn('readiness', self.config(source, docs='/readyz or /ready'))
+        self.assertNotIn('readiness', self.config(source, 'ports: [80, 90]', '/health'))
+
+    def test_documented_response_requires_positive_evidence(self):
+        from analysis.performance.semester_compose import healthy_response
+        for body in ('ok', '{"status":"UP"}', '{"ready":true}'):
+            self.assertTrue(healthy_response(body))
+        for body in ('<html>ok</html>', '{}', '{"status":"ok","ready":false}', 'down'):
+            self.assertFalse(healthy_response(body))

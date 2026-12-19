@@ -23,7 +23,7 @@ class SemesterDockerTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.temporary.cleanup()
 
-    def run_case(self, mode, full=False, initialization_failure=False):
+    def run_case(self, mode, full=False, initialization_failure=False, automatic=False):
         root = self.root / mode; root.mkdir()
         source = root / 'source'
         shutil.copytree(PROJECT_ROOT / 'tests/fixtures/semester', source,
@@ -35,6 +35,9 @@ class SemesterDockerTests(unittest.TestCase):
             compose.write_text(compose.read_text().replace('  database:\n    build: .',
                 "  database:\n    build: .\n    command: [python, -c, 'raise SystemExit(9)']"))
         adapter = json.loads((PROJECT_ROOT / 'examples/semester/adapter.example.json').read_text())
+        if automatic:
+            adapter['mode'] = 'automatic'
+            adapter['readiness']['documented'] = True
         if mode == 'cookie':
             adapter['login'].update(mode='cookie', cookie_names=['fixture_session'])
         atomic_json(root / 'adapter.json', adapter)
@@ -43,6 +46,8 @@ class SemesterDockerTests(unittest.TestCase):
         atomic_json(root / 'protocol.json', {'database_probe_seconds': 2, 'ready_seconds': 15})
         command = [sys.executable, '-m', 'analysis.run_semester_analysis', '--manifest', str(root / 'manifest.json'),
                    '--protocol', str(root / 'protocol.json'), '--quick', '--output', str(root / 'output')]
+        if automatic:
+            command.append('--automatic')
         if not full:
             command.append('--prepare-only')
         result = subprocess.run(command, cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=240)
@@ -56,6 +61,12 @@ class SemesterDockerTests(unittest.TestCase):
                 remaining = subprocess.check_output([*listing, '--filter', f'label=psi.semester.owner=psi-sem-{owner}'], text=True)
                 self.assertEqual(remaining.strip(), '')
         return root, command, card
+
+    def test_automatic_contract_and_database_recovery(self):
+        _, _, card = self.run_case('automatic', automatic=True)
+        self.assertEqual(card['status'], 'prepared')
+        for key in ('automatic_data', 'login', 'read', 'readiness_http', 'readiness_database', 'stability', 'recovery'):
+            self.assertEqual(card['criteria'][key]['status'], 'passed', key)
 
     def test_normal_load_recovery_and_resume(self):
         root, command, card = self.run_case('normal', full=True)

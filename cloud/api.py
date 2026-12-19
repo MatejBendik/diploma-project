@@ -582,6 +582,9 @@ def create_app(settings=None):
             state = db.get(RunnerState, 1, with_for_update=True)
             state.last_seen, state.free_bytes = now(), body.free_bytes
             expire_leases(db)
+            # Drain at a job boundary while keeping heartbeats and delivery live.
+            if (settings.storage / 'pause-claims').exists():
+                return None
             if body.free_bytes < MIN_FREE_BYTES or db.scalar(select(Run.id).where(Run.state.in_(RUN_OCCUPIES_SLOT)).limit(1)):
                 return None
             run = db.scalar(select(Run).where(Run.state == 'queued')

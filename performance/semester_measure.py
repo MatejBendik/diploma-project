@@ -173,7 +173,7 @@ def automatic_measurement(project):
                 if any(phase['status'] != 'completed' for phase in metrics):
                     result.update(status='invalid', load_issue='Meranie záťaže nemá dostatok spoľahlivých vzoriek.')
         else:
-            result['load_issue'] = 'Z Compose sa nedal bezpečne určiť HTTP readiness endpoint.'
+            result['load_issue'] = 'Chýba potvrdený HTTP readiness endpoint pre záťaž.'
     except RuntimeError as error:
         reason = project.crash_reason()
         if reason:

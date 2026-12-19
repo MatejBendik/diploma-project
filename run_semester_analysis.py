@@ -64,7 +64,7 @@ def initial_record(project, cfg, source_info, error, fingerprint, quick):
         for key in ('automatic_data', 'readiness_http', 'readiness_database', *SUPPLEMENTARY):
             record['criteria'][key] = criterion('not_verified', 'Toto kritérium vyžaduje samostatný funkčný test.')
         if not cfg.get('readiness'):
-            record['criteria']['readiness_http'] = criterion('not_verified', 'Compose neuvádza rozpoznateľný HTTP readiness endpoint.')
+            record['criteria']['readiness_http'] = criterion('not_verified', 'V Compose, Dockerfile ani README sa nepodarilo určiť jednoznačný HTTP endpoint a interný port.')
     elif cfg:
         record.update(scenario_id=cfg['scenario_id'], fixture_description=cfg['read']['fixture_description'],
                       expected_count=cfg['read']['expected_count'], account_count=len(cfg['login']['users']))
@@ -142,9 +142,17 @@ def run_automatic_checks(record, project, output):
             reason = 'Po záťaži zlyhala kontrola prihlásenia, dát alebo meracieho nástroja.'
         set_check(record, 'recovery', recovery['status'], reason,
                   [str((work / 'recovery/functional.json').relative_to(output))])
-    elif not functional:
+    elif functional:
+        set_check(record, 'recovery', 'not_verified', 'Chýba platná záťaž pre opakovanie funkčnej kontroly.', [])
+    else:
         set_check(record, 'recovery', 'not_verified', 'Pre tento commit chýba overená funkčná kontrola po záťaži.', [])
-    if project.cfg.get('readiness', {}).get('database_service'):
+    if not status:
+        set_check(record, 'stability', 'not_verified', 'Bez platnej HTTP záťaže nemožno potvrdiť stabilitu.', [])
+    if not project.cfg.get('readiness'):
+        set_check(record, 'readiness_database', 'not_verified', 'Bez potvrdeného endpointu sa databáza neodstavuje.', [])
+    elif not project.cfg['readiness'].get('database_service'):
+        set_check(record, 'readiness_database', 'not_verified', 'Nenašla sa jednoznačná samostatná databázová služba. Vstavanú databázu nemožno odstaviť samostatne.', [])
+    else:
         if progress:
             progress.stage('database_probe')
         probe = project.database_probe(restore=True)
@@ -185,8 +193,20 @@ def execute_task(record, cfg, protocol, api, snapshot_dir, output, task, attempt
             if project.local_env_present:
                 set_check(record, 'local_configuration', 'passed',
                           'Predvolené služby sa spustili s dodanou ukážkovou konfiguráciou.', evidence)
-            if 'readiness' in cfg:
+            if cfg.get('readiness', {}).get('documented'):
+                attempts = [project.readiness()]
+                while len(attempts) < 3 and attempts[-1]['status'] in (0, 503) and project.remaining() > 2:
+                    time.sleep(1)
+                    attempts.append(project.readiness())
+                atomic_json(directory / 'readiness.json', attempts)
+                if not attempts[-1]['ready']:
+                    set_check(record, 'readiness_http', 'not_verified',
+                              'Cesta z README nevrátila rozpoznateľné potvrdenie pripravenosti. Záťaž sa nespustila.',
+                              [str((directory / 'readiness.json').relative_to(output))])
+                    project.cfg = {k: v for k, v in cfg.items() if k != 'readiness'}
+            elif 'readiness' in cfg:
                 project.wait_ready()
+            if 'readiness' in project.cfg:
                 set_check(record, 'readiness_http', 'passed', 'Deklarovaný readiness endpoint vrátil HTTP 200.', [
                     str((directory / 'readiness.json').relative_to(output)),
                 ])

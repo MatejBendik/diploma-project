@@ -430,6 +430,10 @@ class PersistentFlowTests(unittest.TestCase):
         draft = self.prepare(automatic=True)
         self.assertEqual(draft['state'], 'used')
         self.assertTrue(draft['discovery']['automatic'])
+        pause = self.root / 'pause-claims'
+        pause.touch()
+        self.assertIsNone(self.claim())
+        pause.unlink()
         job = self.claim()
         self.assertEqual(job['id'], draft['run_id'])
         self.assertEqual(job['commit'], draft['commit'])
