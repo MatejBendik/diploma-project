@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="862" viewBox="0 0 1200 862" role="img"><title>From a GitLab commit to an evidence card</title>
+<rect x="0" y="0" width="1200" height="862" rx="20" fill="#eef3f6"/>
+<rect x="0" y="0" width="1200" height="88" rx="18" fill="#102c40"/>
+<rect x="0" y="60" width="1200" height="28" rx="0" fill="#102c40"/>
+<text x="30" y="55" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" text-anchor="start" fill="white">From a GitLab commit to an evidence card</text>
+<text x="1040" y="54" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#95e4d8">PSI   /   02</text>
+<rect x="92" y="108" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="108" width="7" height="94" rx="3" fill="#006d63"/>
+<path d="M50 175 L50 236" stroke="#006d63" stroke-width="3" fill="none"/>
+<path d="M50 236 l-6 -10 h12 Z" fill="#006d63"/>
+<rect x="26" y="131" width="48" height="48" rx="24" fill="#006d63"/>
+<text x="50" y="163" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">1</text>
+<text x="118" y="163" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">Prepare</text>
+<text x="325" y="145" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Pin the revision and inspect Compose, Dockerfiles and example configuration.</text>
+<text x="325" y="177" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">No clear launch plan? Request manual preparation.</text>
+<rect x="92" y="214" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="214" width="7" height="94" rx="3" fill="#006d63"/>
+<path d="M50 281 L50 342" stroke="#006d63" stroke-width="3" fill="none"/>
+<path d="M50 342 l-6 -10 h12 Z" fill="#006d63"/>
+<rect x="26" y="237" width="48" height="48" rx="24" fill="#006d63"/>
+<text x="50" y="269" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">2</text>
+<text x="118" y="269" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">Build and start</text>
+<text x="325" y="251" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Build in isolation, start default services and wait for health checks.</text>
+<text x="325" y="283" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">Record startup failures separately from unsupported configurations.</text>
+<rect x="92" y="320" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="320" width="7" height="94" rx="3" fill="#2054a3"/>
+<path d="M50 387 L50 448" stroke="#2054a3" stroke-width="3" fill="none"/>
+<path d="M50 448 l-6 -10 h12 Z" fill="#2054a3"/>
+<rect x="26" y="343" width="48" height="48" rx="24" fill="#2054a3"/>
+<text x="50" y="375" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">3</text>
+<text x="118" y="375" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Verify readiness</text>
+<text x="325" y="357" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Check a declared HTTP route or confirm a documented candidate.</text>
+<text x="325" y="389" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">Without a confirmed route, collect idle metrics and skip HTTP load.</text>
+<rect x="92" y="426" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="426" width="7" height="94" rx="3" fill="#2054a3"/>
+<path d="M50 493 L50 554" stroke="#2054a3" stroke-width="3" fill="none"/>
+<path d="M50 554 l-6 -10 h12 Z" fill="#2054a3"/>
+<rect x="26" y="449" width="48" height="48" rx="24" fill="#2054a3"/>
+<text x="50" y="481" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">4</text>
+<text x="118" y="481" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Check the data</text>
+<text x="325" y="463" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Use reviewed test accounts and compare returned records with expected data.</text>
+<text x="325" y="495" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">Without a matching contract, leave login and content unverified.</text>
+<rect x="92" y="532" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="532" width="7" height="94" rx="3" fill="#2054a3"/>
+<path d="M50 599 L50 660" stroke="#2054a3" stroke-width="3" fill="none"/>
+<path d="M50 660 l-6 -10 h12 Z" fill="#2054a3"/>
+<rect x="26" y="555" width="48" height="48" rx="24" fill="#2054a3"/>
+<text x="50" y="587" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">5</text>
+<text x="118" y="587" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Measure</text>
+<text x="325" y="569" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Use k6 at 1, 5 and 10 requests per second against the readiness route.</text>
+<text x="325" y="601" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">Track latency, errors, CPU, memory, network traffic and service exits.</text>
+<rect x="92" y="638" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="638" width="7" height="94" rx="3" fill="#994312"/>
+<path d="M50 705 L50 766" stroke="#994312" stroke-width="3" fill="none"/>
+<path d="M50 766 l-6 -10 h12 Z" fill="#994312"/>
+<rect x="26" y="661" width="48" height="48" rx="24" fill="#994312"/>
+<text x="50" y="693" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">6</text>
+<text x="118" y="693" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#994312">Test recovery</text>
+<text x="325" y="675" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Repeat reviewed checks after load. For a separate database, stop it and restore it.</text>
+<text x="325" y="707" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">Look for HTTP 503 during the outage and HTTP 200 after recovery.</text>
+<rect x="92" y="744" width="1084" height="94" rx="14" fill="white"/>
+<rect x="92" y="744" width="7" height="94" rx="3" fill="#994312"/>
+<rect x="26" y="767" width="48" height="48" rx="24" fill="#994312"/>
+<text x="50" y="799" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="white">7</text>
+<text x="118" y="799" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#994312">Report</text>
+<text x="325" y="781" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Return the evidence, revision and analyzer version to the portal.</text>
+<text x="325" y="813" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">Keep the run in project history and clean up its isolated resources.</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img"><title>How the portal and runner communicate</title>
+<rect x="0" y="0" width="1200" height="660" rx="20" fill="#eef3f6"/>
+<rect x="0" y="0" width="1200" height="88" rx="18" fill="#102c40"/>
+<rect x="0" y="60" width="1200" height="28" rx="0" fill="#102c40"/>
+<text x="30" y="55" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" text-anchor="start" fill="white">How the portal and runner communicate</text>
+<text x="1040" y="54" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#95e4d8">PSI   /   01</text>
+<rect x="24" y="116" width="266" height="468" rx="14" fill="white"/>
+<rect x="24" y="116" width="266" height="58" rx="14" fill="#17374b"/>
+<rect x="24" y="152" width="266" height="22" rx="0" fill="#17374b"/>
+<text x="44" y="154" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="white">Course access</text>
+<text x="42" y="213" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#17374b">Browser</text>
+<text x="42" y="246" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Teacher or student</text>
+<text x="42" y="274" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Projects and results</text>
+<rect x="42" y="309" width="230" height="2" rx="0" fill="#dbe6eb"/>
+<text x="42" y="346" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#17374b">TUKE GitLab</text>
+<text x="42" y="379" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">OAuth consent</text>
+<text x="42" y="407" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Course and source</text>
+<rect x="356" y="116" width="360" height="468" rx="14" fill="white"/>
+<rect x="356" y="116" width="360" height="58" rx="14" fill="#006d63"/>
+<rect x="356" y="152" width="360" height="22" rx="0" fill="#006d63"/>
+<text x="376" y="154" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="white">Portal VM</text>
+<text x="374" y="213" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">Nginx · Next.js · FastAPI</text>
+<text x="374" y="246" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Serve the UI and API</text>
+<text x="374" y="274" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Check course permissions</text>
+<rect x="374" y="309" width="324" height="2" rx="0" fill="#dbe6eb"/>
+<text x="374" y="346" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">Preparation worker</text>
+<text x="374" y="379" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Pin the commit SHA</text>
+<text x="374" y="407" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Create a Git bundle</text>
+<rect x="374" y="442" width="324" height="2" rx="0" fill="#dbe6eb"/>
+<text x="374" y="479" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#006d63">PostgreSQL + disk</text>
+<text x="374" y="512" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Queue, history and results</text>
+<text x="374" y="540" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Private source bundles</text>
+<rect x="838" y="116" width="338" height="468" rx="14" fill="white"/>
+<rect x="838" y="116" width="338" height="58" rx="14" fill="#2054a3"/>
+<rect x="838" y="152" width="338" height="22" rx="0" fill="#2054a3"/>
+<text x="858" y="154" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="white">Runner VM</text>
+<text x="856" y="213" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Python worker</text>
+<text x="856" y="246" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Claim one job over HTTPS</text>
+<text x="856" y="274" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Verify the source revision</text>
+<rect x="856" y="309" width="302" height="2" rx="0" fill="#dbe6eb"/>
+<text x="856" y="346" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">Rootless Docker</text>
+<text x="856" y="379" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Build via approved proxy</text>
+<text x="856" y="407" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Run on internal networks</text>
+<rect x="856" y="442" width="302" height="2" rx="0" fill="#dbe6eb"/>
+<text x="856" y="479" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2054a3">k6 + telemetry</text>
+<text x="856" y="512" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Probe services under load</text>
+<text x="856" y="540" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Collect resource samples</text>
+<path d="M296 235 L350 235" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M350 235 l-10 -6 v12 Z" fill="#435f71"/>
+<path d="M350 251 L296 251" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M296 251 l10 -6 v12 Z" fill="#435f71"/>
+<path d="M296 369 L350 369" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M350 369 l-10 -6 v12 Z" fill="#435f71"/>
+<path d="M350 385 L296 385" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M296 385 l10 -6 v12 Z" fill="#435f71"/>
+<text x="777" y="223" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17374b">Poll</text>
+<path d="M829 235 L725 235" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M725 235 l10 -6 v12 Z" fill="#435f71"/>
+<text x="777" y="355" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17374b">Bundle</text>
+<path d="M725 367 L829 367" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M829 367 l-10 -6 v12 Z" fill="#435f71"/>
+<text x="777" y="487" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17374b">Results</text>
+<path d="M829 499 L725 499" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M725 499 l10 -6 v12 Z" fill="#435f71"/>
+<text x="42" y="536" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#435f71">HTTPS</text>
+<text x="42" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#435f71">via TUKE or VPN</text>
+<text x="32" y="631" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#17374b">The runner initiates the connection. GitLab credentials stay on the portal VM.</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="586" viewBox="0 0 1200 586" role="img"><title>How the historical cohort was analyzed</title>
+<rect x="0" y="0" width="1200" height="586" rx="20" fill="#eef3f6"/>
+<rect x="0" y="0" width="1200" height="88" rx="18" fill="#102c40"/>
+<rect x="0" y="60" width="1200" height="28" rx="0" fill="#102c40"/>
+<text x="30" y="55" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" text-anchor="start" fill="white">How the historical cohort was analyzed</text>
+<text x="1040" y="54" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#95e4d8">PSI   /   03</text>
+<text x="34" y="134" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#435f71">SOURCE DATA</text>
+<text x="465" y="134" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#435f71">ANALYSIS</text>
+<text x="880" y="134" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#435f71">OUTPUT</text>
+<rect x="26" y="154" width="344" height="88" rx="14" fill="white"/>
+<text x="43" y="189" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#17374b">GenAI conversations</text>
+<text x="43" y="219" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Weekly reflections</text>
+<rect x="446" y="154" width="338" height="88" rx="14" fill="#d5ebe7"/>
+<text x="463" y="189" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#006d63">Segment interactions</text>
+<text x="463" y="219" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Summarize weekly work</text>
+<rect x="860" y="154" width="314" height="88" rx="14" fill="#dce8fa"/>
+<text x="877" y="189" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#2054a3">Communication profiles</text>
+<text x="877" y="219" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Student case reports</text>
+<path d="M383 198 L433 198" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M433 198 l-10 -6 v12 Z" fill="#435f71"/>
+<path d="M797 198 L847 198" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M847 198 l-10 -6 v12 Z" fill="#435f71"/>
+<rect x="26" y="259" width="344" height="88" rx="14" fill="white"/>
+<text x="43" y="294" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#17374b">Git history and artifacts</text>
+<text x="43" y="324" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Survey and peer data</text>
+<rect x="446" y="259" width="338" height="88" rx="14" fill="#d5ebe7"/>
+<text x="463" y="294" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#006d63">Estimate code churn</text>
+<text x="463" y="324" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Join by anonymized ID</text>
+<rect x="860" y="259" width="314" height="88" rx="14" fill="#dce8fa"/>
+<text x="877" y="294" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#2054a3">Cross-case comparisons</text>
+<text x="877" y="324" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Project inventory</text>
+<path d="M383 303 L433 303" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M433 303 l-10 -6 v12 Z" fill="#435f71"/>
+<path d="M797 303 L847 303" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M847 303 l-10 -6 v12 Z" fill="#435f71"/>
+<rect x="26" y="364" width="344" height="88" rx="14" fill="white"/>
+<text x="43" y="399" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#17374b">Project units</text>
+<text x="43" y="429" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Build manifests</text>
+<rect x="446" y="364" width="338" height="88" rx="14" fill="#d5ebe7"/>
+<text x="463" y="399" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#006d63">Run the Docker matrix</text>
+<text x="463" y="429" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Check builds and HTTP</text>
+<rect x="860" y="364" width="314" height="88" rx="14" fill="#dce8fa"/>
+<text x="877" y="399" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#2054a3">Validation records</text>
+<text x="877" y="429" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Reachable candidates</text>
+<path d="M383 408 L433 408" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M433 408 l-10 -6 v12 Z" fill="#435f71"/>
+<path d="M797 408 L847 408" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M847 408 l-10 -6 v12 Z" fill="#435f71"/>
+<rect x="26" y="469" width="344" height="88" rx="14" fill="white"/>
+<text x="43" y="504" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#17374b">Selected applications</text>
+<text x="43" y="534" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Reviewed scenarios</text>
+<rect x="446" y="469" width="338" height="88" rx="14" fill="#d5ebe7"/>
+<text x="463" y="504" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#006d63">Verify authenticated reads</text>
+<text x="463" y="534" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Apply staged load with k6</text>
+<rect x="860" y="469" width="314" height="88" rx="14" fill="#dce8fa"/>
+<text x="877" y="504" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#2054a3">Performance reports</text>
+<text x="877" y="534" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#17374b">Resource profiles</text>
+<path d="M383 513 L433 513" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M433 513 l-10 -6 v12 Z" fill="#435f71"/>
+<path d="M797 513 L847 513" stroke="#435f71" stroke-width="3" fill="none"/>
+<path d="M847 513 l-10 -6 v12 Z" fill="#435f71"/>
+</svg>
