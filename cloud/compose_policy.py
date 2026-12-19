@@ -20,17 +20,28 @@ def local_file(work, directory, entry):
         raise UnsupportedSubmission('Compose configuration references a file outside the project.') from error
 
 
-def check_env(path):
+def check_env(path, paths=(), profile=None):
     if not path.exists():
         return
     if not path.is_file() or path.stat().st_size > FILE_LIMIT:
         raise UnsupportedSubmission('Compose environment file is too large or not a regular file.')
-    if RESERVED_ENV.search(path.read_text(errors='replace')):
+    content = path.read_text(errors='replace')
+    if paths:
+        # Explicit -p and -f arguments retain control. Only accept literal
+        # declarations matching files already selected and checked by us.
+        allowed = {'COMPOSE_PATH_SEPARATOR=:'}
+        if all(item.parent == path.parent for item in paths):
+            allowed.add('COMPOSE_FILE=' + ':'.join(item.name for item in paths))
+        if profile and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*', profile):
+            allowed.add('COMPOSE_PROFILES=' + profile)
+        content = '\n'.join(line for line in content.split('\n') if line not in allowed
+                            and not re.fullmatch(r'COMPOSE_PROJECT_NAME=[a-z0-9][a-z0-9_-]*', line))
+    if RESERVED_ENV.search(content):
         raise UnsupportedSubmission('Compose environment files must not override Docker or Compose settings.')
 
 
-def check_compose(work, directory, paths, interpolation):
-    check_env(interpolation)
+def check_compose(work, directory, paths, interpolation, profile=None):
+    check_env(interpolation, paths, profile)
     for path in paths:
         if path.stat().st_size > FILE_LIMIT:
             raise UnsupportedSubmission('Compose file exceeds the pilot size limit.')
@@ -48,6 +59,9 @@ def check_compose(work, directory, paths, interpolation):
             if not isinstance(definitions, dict):
                 raise UnsupportedSubmission('Compose configs and secrets must be local file mappings.')
             for definition in definitions.values():
+                if (kind == 'configs' and isinstance(definition, dict) and set(definition) == {'content'}
+                        and isinstance(definition['content'], str)):
+                    continue
                 if not isinstance(definition, dict) or not definition.get('file'):
                     raise UnsupportedSubmission('Compose configs and secrets require local files.')
                 local_file(work, directory, definition['file'])
@@ -59,7 +73,9 @@ def check_compose(work, directory, paths, interpolation):
                 raise UnsupportedSubmission('Compose extends or label_file requires a separately reviewed launch.')
             env_files = service.get('env_file', [])
             for entry in env_files if isinstance(env_files, list) else [env_files]:
-                check_env(local_file(work, directory, entry))
+                env = local_file(work, directory, entry)
+                if env != interpolation:
+                    check_env(env)
 
 
 def restrict_model(model):

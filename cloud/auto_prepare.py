@@ -41,6 +41,39 @@ def local_path(directory, value):
     return result
 
 
+def local_launch(compose, discovery, read_file):
+    """Distinguish a self-contained local stack from a ports-only override."""
+    local = compose.with_suffix('.local' + compose.suffix)
+    if local.as_posix() in discovery['compose_files']:
+        try:
+            services = yaml.safe_load(read_file(local.as_posix(), FILE_LIMIT))['services']
+            if (isinstance(services, dict) and all(isinstance(s, dict) and (s.get('image') or s.get('build'))
+                                                   for s in services.values())
+                    and any(name in BACKENDS and service.get('build') for name, service in services.items())
+                    and any(name in DATABASES for name in services)):
+                return local
+        except (ValueError, KeyError, TypeError, RecursionError, yaml.YAMLError):
+            pass
+    # Some repositories retain a stale .yml with ./backend as context even
+    # though its Dockerfile copies backend/... from the repository root.
+    alternate = compose.with_suffix('.yaml')
+    if compose.suffix == '.yml' and alternate.as_posix() in discovery['compose_files']:
+        try:
+            defaults = yaml.safe_load(read_file(compose.as_posix(), FILE_LIMIT))['services']
+            other = yaml.safe_load(read_file(alternate.as_posix(), FILE_LIMIT))['services']
+            if (isinstance(other, dict) and defaults['backend']['build'] in ('backend', './backend')
+                    and any(isinstance(service, dict) and isinstance(service.get('build'), dict)
+                            and service['build'].get('context', '.') in ('.', './')
+                            and service['build'].get('dockerfile') == 'backend/Dockerfile'
+                            for service in other.values())):
+                source = read_file((compose.parent / 'backend/Dockerfile').as_posix(), FILE_LIMIT)
+                if re.search(rb'^COPY[ \t]+backend/[a-zA-Z0-9._-]+[ \t]', source, re.I | re.M):
+                    return alternate
+        except (ValueError, KeyError, TypeError, RecursionError, yaml.YAMLError):
+            pass
+    return compose
+
+
 def startup_adapter(discovery, read_file):
     candidates = [PurePosixPath(name) for name in discovery['compose_files']
                   if PurePosixPath(name).name in BASE_NAMES]
@@ -51,6 +84,7 @@ def startup_adapter(discovery, read_file):
     if len({path.parent for path in candidates}) != 1:
         return None, 'Projekt má viac hlavných Compose súborov. Vyber konfiguráciu.'
     compose = min(candidates, key=lambda path: BASE_NAMES.index(path.name))
+    compose = local_launch(compose, discovery, read_file)
     try:
         model = yaml.safe_load(read_file(compose.as_posix(), FILE_LIMIT))
         services = model.get('services') if isinstance(model, dict) else None
@@ -62,18 +96,35 @@ def startup_adapter(discovery, read_file):
     if 'include' in model:
         return None, 'Compose používa include, ktorý vyžaduje samostatné posúdenie.'
     defaults = {name: service for name, service in services.items() if not service.get('profiles')}
+    # A submitted local example may explicitly activate a single named
+    # service. Do not enable wildcard or unrelated development profiles.
+    example = (compose.parent / '.env.example').as_posix()
+    if example in discovery['env_examples'] and len(defaults) < len(services):
+        try:
+            lines = read_file(example, FILE_LIMIT).decode().splitlines()
+        except (ValueError, KeyError):
+            lines = []
+        for name, service in services.items():
+            if (service.get('profiles') == [name] and f'COMPOSE_PROFILES={name}' in lines
+                    and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*', name)):
+                selected = {key: value for key, value in services.items()
+                            if isinstance(value.get('profiles'), list) and name in value['profiles']}
+                cfg, issue = service_adapter(discovery, read_file, compose, defaults | selected)
+                if cfg:
+                    cfg['compose']['profile'] = name
+                    return cfg, issue
     cfg, issue = service_adapter(discovery, read_file, compose, defaults)
     if cfg or issue:
         return cfg, issue
-    # Only opt into the literal backend profile, never wildcard or development profiles.
-    profiled = {name: service for name, service in services.items()
-                if isinstance(service.get('profiles'), list) and 'backend' in service['profiles']}
-    if any(name.lower() in BACKENDS for name in profiled):
-        cfg, issue = service_adapter(discovery, read_file, compose, defaults | profiled)
-        if cfg:
-            cfg['compose']['profile'] = 'backend'
-        if cfg or issue:
-            return cfg, issue
+    for profile in ('backend', 'local-demo'):
+        profiled = {name: service for name, service in services.items()
+                    if isinstance(service.get('profiles'), list) and profile in service['profiles']}
+        if any(name.lower() in BACKENDS for name in profiled):
+            cfg, issue = service_adapter(discovery, read_file, compose, defaults | profiled)
+            if cfg:
+                cfg['compose']['profile'] = profile
+            if cfg or issue:
+                return cfg, issue
     return None, 'Z predvolených služieb sa nedá jednoznačne určiť backend.'
 
 
@@ -92,7 +143,10 @@ def service_adapter(discovery, read_file, compose, services):
         path = local_path(context, dockerfile) if context is not None else None
         if path is None:
             return None, 'Compose odkazuje na nejednoznačný alebo nelokálny Docker build.'
-        if path.parent.name.lower() in BACKENDS:
+        if (path.parent.name.lower() in BACKENDS
+                or (name.lower().endswith(('_api', '-api')) and path.parent.name == name)
+                or (name == 'web' and context == directory and any(key in DATABASES for key in services)
+                    and service.get('env_file'))):
             backend_builds.append(name)
         filename = path.as_posix()
         label = f'«{name}»' if re.fullmatch(r'[A-Za-z0-9_.-]{1,60}', name) else 'v predvolenej konfigurácii'
@@ -124,6 +178,15 @@ def service_adapter(discovery, read_file, compose, services):
     cfg = {'schema_version': 1, 'mode': 'startup', 'compose': {
         'directory': directory.as_posix(), 'files': [compose.as_posix()], 'env_files': env_mappings, 'roles': roles,
     }}
+    overlay = compose.with_suffix('.local' + compose.suffix)
+    example = (directory / '.env.example').as_posix()
+    if overlay.as_posix() in discovery['compose_files'] and example in discovery['env_examples']:
+        try:
+            env = read_file(example, FILE_LIMIT).decode().splitlines()
+            if f'COMPOSE_FILE={compose.name}:{overlay.name}' in env:
+                cfg['compose']['files'].append(overlay.as_posix())
+        except (ValueError, KeyError):
+            pass
     health = services[backend].get('healthcheck')
     if isinstance(health, dict) and not health.get('disable'):
         check = health.get('test')

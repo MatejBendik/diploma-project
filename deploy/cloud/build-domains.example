@@ -3,6 +3,12 @@ registry-1.docker.io
 production.cloudflare.docker.com
 production.cloudfront.docker.com
 docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com
+archive.ubuntu.com
+security.ubuntu.com
+deb.debian.org
+pypi.org
+files.pythonhosted.org
+registry.npmjs.org
 quay.io
 cdn.quay.io
 cdn01.quay.io
@@ -19,3 +25,12 @@ dl-cdn.alpinelinux.org
 binaries.prisma.sh
 fonts.googleapis.com
 fonts.gstatic.com
+proxy.golang.org
+sum.golang.org
+mcr.microsoft.com
+api.nuget.org
+ghcr.io
+pkg-containers.githubusercontent.com
+repo.packagist.org
+snapshot.debian.org
+westeurope.data.mcr.microsoft.com

@@ -17,8 +17,11 @@ MAVEN_IMAGE = re.compile(r'^FROM\s+(?:--platform=\S+\s+)?(?:(?:docker\.io/)?libr
                          r'maven(?=[:@\s]|$)', re.I)
 TEMURIN_JDK = re.compile(r'^FROM\s+(?:--platform=\S+\s+)?(?:(?:docker\.io/)?library/|docker\.io/)?'
                          r'eclipse-temurin:[^\s@]+-jdk(?:-[^\s@]+)?(?=[@\s]|$)', re.I)
+GRADLE_JDK = re.compile(r'^FROM\s+(?:docker\.io/library/)?gradle:[^\s@]+-jdk[0-9]+(?=[@\s]|$)', re.I)
+NODE_IMAGE = re.compile(r'^FROM\s+(?:docker\.io/library/)?node:[a-z0-9_.-]+(?=[@\s]|$)', re.I)
 MAVEN_RUN = re.compile(r'^RUN[ \t]+(?P<mounts>(?:--mount=\S+[ \t]+)*)(?P<command>.*)', re.I)
-WRAPPER_RUN = re.compile(r'^(?:chmod[ \t]+\+x[ \t]+(?:\./)?mvnw[ \t]*&&[ \t]*)?\./mvnw(?=[ \t\n]|$)')
+WRAPPER_RUN = re.compile(r"^(?:sed[ \t]+-i[ \t]+'s/\\r\$//'[ \t]+mvnw[ \t]*&&[ \t]*)?"
+                         r"(?:chmod[ \t]+\+x[ \t]+(?:\./)?mvnw[ \t]*&&[ \t]*)?\./mvnw(?=[ \t\n]|$)")
 GLOBAL_SETTINGS = re.compile(r'(?<!\S)(?:-gs|--global-settings)(?=[\s=]|$)')
 NODE_TOOLS = re.compile(r'(?<![\w.-])(?:pnpm|corepack)(?=[\s;&]|$)', re.I)
 NODE_PROXY = re.compile(r'^\s*(?:ARG|ENV)\s+NODE_USE_ENV_PROXY(?:\s|=|$)', re.I | re.M)
@@ -28,7 +31,7 @@ PROXY_VARIABLES = ('HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy')
 
 GRADLE_CACHE = Path('/opt/mais-gradle')
 GRADLE_CONTEXT = 'mais-runner-gradle'
-GRADLE_RUN = re.compile(r'(?:^|&&[ \t]*)\./gradlew(?=[ \t\n]|$)')
+GRADLE_RUN = re.compile(r'(?:^|&&[ \t]*)(?:sh[ \t]+)?\./gradlew(?=[ \t\n]|$)')
 GRADLE_URL = re.compile(
     rb'^distributionUrl=https\\?://(?:services|downloads)\.gradle\.org/distributions/'
     rb'(gradle-[0-9]+(?:\.[0-9]+){1,2}-(?:bin|all)\.zip)(?=\r?$)', re.M)
@@ -94,25 +97,34 @@ def proxy_dockerfile(source, manifest=None, gradle_archive=None):
     if GRADLE_CONTEXT in source.lower() or CONTEXT in source.lower() or '<<' in source or re.search(r'^\s*#\s*escape\s*=\s*`', source, re.I | re.M):
         return source, False
     result = []
-    maven_stage = jdk_stage = java_changed = False
+    maven_stage = jdk_stage = gradle_stage = node_stage = java_changed = False
     enable_node = not NODE_PROXY.search(source) and bool(NODE_TOOLS.search(source))
     for block in instructions(source):
         instruction = block.lstrip()
         if re.match(r'^FROM\s', instruction, re.I):
+            gradle_stage = bool(GRADLE_JDK.match(instruction))
+            node_stage = bool(NODE_IMAGE.match(instruction))
             maven_stage = bool(MAVEN_IMAGE.match(instruction))
             jdk_stage = bool(TEMURIN_JDK.match(instruction))
             result.append(block)
             if enable_node and block.endswith('\n') and not block.rstrip().endswith('\\'):
                 result.append('ARG NODE_USE_ENV_PROXY=1\n')
             continue
+        # Official Node images already ship matching headers. Use them for
+        # native addons when prebuilt binaries are unavailable behind Squid.
+        if (node_stage and 'npm_config_nodedir' not in source and 'node-gyp' not in source
+                and re.match(r'^RUN[ \t]+npm[ \t]+install[ \t]+--prefix[ \t]+[\w.-]+[ \t]', instruction)):
+            block = re.sub(r'^(\s*RUN[ \t]+)', r'\1npm_config_nodedir=/usr/local ', block, count=1, flags=re.I)
         run = MAVEN_RUN.match(instruction)
         if run and not GLOBAL_SETTINGS.search(instruction):
             command = run['command']
+            shell = instruction[run.start('command'):].replace('\\\n', ' ').lstrip()
             wrapper = WRAPPER_RUN.match(command) if maven_stage or jdk_stage else None
             direct = re.match(r'^mvn(?=[ \t]|$)', command) if maven_stage else None
-            if jdk_stage and GRADLE_RUN.search(command):
+            gradle_wrapper = (jdk_stage or gradle_stage) and GRADLE_RUN.search(shell)
+            if gradle_wrapper or (gradle_stage and re.match(r'^gradle[ \t]', shell)):
                 mount = JAVA_MOUNT
-                if gradle_archive:
+                if gradle_wrapper and gradle_archive:
                     mount += f' --mount=type=bind,from={GRADLE_CONTEXT},source={gradle_archive},target=/run/{gradle_archive}'
                 start = len(block) - len(instruction)
                 insert = start + run.start('mounts')
@@ -228,6 +240,10 @@ def build_proxy_config(model, run_dir, proxy):
             f'-D{scheme}.proxyHost={address.hostname} -D{scheme}.proxyPort={address.port or 80}'
             for scheme in ('http', 'https')
         ))
+        # The temporary parent is private. These credential-free files
+        # must also be readable by the Gradle image's unprivileged user.
+        for filename in ('settings.xml', 'java-proxy'):
+            (context / filename).chmod(0o644)
         for build, use_cache in java_builds:
             build['additional_contexts'] = {CONTEXT: str(context)}
             if use_cache:

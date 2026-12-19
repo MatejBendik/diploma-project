@@ -86,6 +86,26 @@ def stream_build(args, timeout, log, progress):
         raise ComposeFailure('docker_command', f'Docker exit {code}; see local command log')
 
 
+def writable_sqlite_data(source, volume):
+    """Allow a non-root container to journal a tracked SQLite seed in a private copy."""
+    if (volume.get('read_only') or not source.is_dir() or source.name != 'data'
+            or volume.get('target') != '/data'):
+        return False
+    files = list(source.iterdir())
+    if not files or any(p.is_symlink() or not p.is_file() or p.suffix not in {'.db', '.sqlite', '.sqlite3'}
+                        for p in files):
+        return False
+    for path in files:
+        with path.open('rb') as stream:
+            if stream.read(16) != b'SQLite format 3\x00':
+                return False
+    # The enclosing run directory remains private to the runner account.
+    for path in files:
+        path.chmod(0o666)
+    source.chmod(0o777)
+    return True
+
+
 def isolate_model(model, work, owner, roles, protocol):
     """Preserve application commands/configuration; scope infrastructure and limit resources."""
     model = json.loads(json.dumps(model))
@@ -95,6 +115,12 @@ def isolate_model(model, work, owner, roles, protocol):
     unsupported = ('privileged', 'network_mode', 'pid', 'ipc', 'devices', 'volumes_from',
                    'external_links', 'develop', 'provider', 'use_api_socket', 'gpus', 'cap_add',
                    'post_start', 'pre_stop', 'extra_hosts', 'links')
+    # Image-only workers can reuse another service's locally built tag.
+    # Resolve before rewriting producers, independent of declaration order.
+    producers = {}
+    for name, service in services.items():
+        if service.get('build') and service.get('image'):
+            producers.setdefault(service['image'], []).append(name)
     data_volumes = {}
     for name, service in services.items():
         if service.get('profiles') or any(service.get(key) for key in unsupported):
@@ -139,6 +165,12 @@ def isolate_model(model, work, owner, roles, protocol):
             # Do not publish or overwrite a student's image tag.
             service['image'] = f'psi-semester/{owner}:{name}'
             service.pop('pull_policy', None)
+        elif service.get('image') in producers:
+            candidates = producers[service['image']]
+            if len(candidates) != 1:
+                raise UnsupportedSubmission('Shared image has multiple build definitions')
+            service['image'] = f'psi-semester/{owner}:{candidates[0]}'
+            service['pull_policy'] = 'never'
         service.pop('container_name', None)
         service.pop('ports', None)
         service.pop('restart', None)
@@ -163,6 +195,8 @@ def isolate_model(model, work, owner, roles, protocol):
                     if resource.get('ipam'):
                         raise UnsupportedSubmission('Fixed network addressing requires a separate adapter')
                     resource['internal'] = True
+            elif kind == 'configs' and isinstance(resource.get('content'), str) and set(resource) <= {'name', 'content'}:
+                resource['name'] = f'{owner}-configs-{name}'
             elif resource.get('file'):
                 if not Path(resource['file']).resolve().is_relative_to(work.resolve()):
                     raise UnsupportedSubmission('Config or secret file outside project copy')
@@ -248,32 +282,43 @@ class ComposeProject:
             args += ['-f', str(file_path)]
             paths.append(file_path)
         automatic = self.cfg.get('mode') in ('startup', 'automatic')
-        backend_profile = automatic and compose.get('profile') == 'backend'
-        if backend_profile:
-            args += ['--profile', 'backend']
+        profile = compose.get('profile') if automatic else None
+        if profile:
+            if not isinstance(profile, str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_.-]*', profile):
+                raise UnsupportedSubmission('Expected one literal Compose profile')
+            args += ['--profile', profile]
         cloud = os.environ.get('PSI_CLOUD_RUNNER') == '1'
         if cloud:
             from ..cloud.compose_policy import check_compose, restrict_model
-            check_compose(self.work, directory, paths, interpolation)
+            check_compose(self.work, directory, paths, interpolation, profile)
         try:
             result = execute([*args, 'config', '--format', 'json'], self.remaining(), self.run_dir / 'compose-config.log')
         except ComposeFailure as error:
+            log = self.run_dir / 'compose-config.log'
+            if log.is_file() and 'required variable ' in log.read_text(errors='replace'):
+                raise ComposeFailure('configuration', 'V odovzdanej lokálnej konfigurácii chýba hodnota povinnej '
+                                     'premennej. Skontroluj .env.example a vybraný Compose súbor.') from error
             raise ComposeFailure('configuration', 'Docker Compose nedokázal vyhodnotiť konfiguráciu projektu.') from error
         original = json.loads(result.stdout)
         if automatic:
             # The isolated model is launched without profiles. Keep only the selected services.
             for name, service in list(original['services'].items()):
                 profiles = service.pop('profiles', [])
-                if profiles and not (backend_profile and 'backend' in profiles):
+                if profiles and not (profile and profile in profiles):
                     del original['services'][name]
         self.model = isolate_model(original, self.work, self.owner, compose['roles'], self.protocol)
+        sqlite_mounts = []
         if cloud:
             restrict_model(self.model)
+            for name, service in self.model['services'].items():
+                for volume in service.get('volumes', []):
+                    if volume['type'] == 'bind' and writable_sqlite_data(Path(volume['source']), volume):
+                        sqlite_mounts.append(name)
         atomic_json(self.run_dir / 'compose.resolved.json', self.model)
         self.args = ['docker', 'compose', '--project-directory', str(directory), '-p', self.owner,
                      '-f', str(self.run_dir / 'compose.resolved.json')]
         atomic_json(self.run_dir / 'infrastructure-policy.json', {
-            'application_commands_preserved': True, 'env_copied_from_examples': env_files,
+            'sqlite_data_permissions': sqlite_mounts, 'application_commands_preserved': True, 'env_copied_from_examples': env_files,
             'runtime_network': 'internal', 'host_ports': 'removed', 'container_names': 'scoped',
             'volumes': 'fresh, scoped', 'restart': 'disabled to observe crashes',
             'limits': {k: v for k, v in self.protocol.items() if k.endswith(('_cpus', '_memory'))}})
@@ -400,8 +445,11 @@ class ComposeProject:
                 initializer = self.cfg['compose']['roles'].get(name) == 'initializer'
                 if state.get('OOMKilled') or (not state['Running'] and not (initializer and state['ExitCode'] == 0)):
                     raise ComposeFailure('startup', 'A required Compose service exited or ran out of memory.')
-            healthy = all(state.get('Health', {}).get('Status', 'none') in {'none', 'healthy'}
-                          for state in states.values())
+            # A one-shot initializer can inherit its app image's HTTP check.
+            # Its successful exit is definitive, even when Health stays starting.
+            healthy = all(not state['Running'] if self.cfg['compose']['roles'].get(name) == 'initializer'
+                          else state.get('Health', {}).get('Status', 'none') in {'none', 'healthy'}
+                          for name, state in states.items())
             stamp = time.monotonic()
             stable_since = (stable_since or stamp) if healthy else None
             if stable_since is not None and stamp - stable_since >= 5:
