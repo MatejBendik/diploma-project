@@ -1,5 +1,7 @@
 # PSI • Generative AI in software engineering
 
+[![Lines of code](https://raw.githubusercontent.com/MatejBendik/diploma-project/badges/loc.svg)](https://github.com/MatejBendik/diploma-project/actions/workflows/lines-of-code.yml)
+
 How do students use generative AI while building software, and what happens when someone else tries to run the submitted application? This repository investigates both questions in the PSI course at the Technical University of Košice (TUKE).
 
 The **course portal** analyzes a specific GitLab commit on an isolated Docker runner. It records which requirements the application met, what failed, and what the runner could not verify. The **historical study** combines anonymized conversations, weekly reflections, Git history, surveys, and application measurements from a cohort of 159 students.
@@ -202,6 +204,8 @@ python -m analysis.export_results --input-dir outputs --output .local/results-pr
 Running the exporter without `--output` replaces the managed `results/` snapshot. Review the selected files before publishing. The [exporter](export_results.py) checks completeness and rewrites Markdown links while preserving measurement files.
 
 ## Development and verification
+
+The [line count workflow](.github/workflows/lines-of-code.yml) runs after each push to `main`. It uses `cloc` to count tracked source and test code, excluding blank lines, comment-only lines, JSON, CSV, Markdown, and diagrams. Click the badge for the run history and open a run for its language breakdown.
 
 Install the API dependencies in the virtual environment from the sample setup. The default test suite uses fixtures and selected published data. The frontend uses Node.js and npm.
 
