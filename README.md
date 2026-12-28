@@ -6,7 +6,7 @@ How do students use generative AI while building software, and what happens when
 
 The **course portal** analyzes a specific GitLab commit on an isolated Docker runner. It records which requirements the application met, what failed, and what the runner could not verify. The **historical study** combines anonymized conversations, weekly reflections, Git history, surveys, and application measurements from a cohort of 159 students.
 
-[Try the sample](#try-the-sample) · [Cloud architecture](#cloud-architecture) · [Dynamic analysis](#dynamic-analysis) · [Interpreting results](#interpreting-results) · [Historical study](#historical-study) · [Published reports](results/README.md)
+[Try the sample](#try-the-sample) · [Lines of code](#lines-of-code) · [Cloud architecture](#cloud-architecture) · [Dynamic analysis](#dynamic-analysis) · [Interpreting results](#interpreting-results) · [Historical study](#historical-study) · [Published reports](results/README.md)
 
 ## Try the sample
 
@@ -36,6 +36,39 @@ python -m analysis.run_semester_analysis \
 ```
 
 Open `outputs/semester_fixture/cards/synthetic-ais--submitted.md` to see the checks and their evidence. The sample uses a [reviewed adapter](examples/semester/adapter.example.json) that describes the services, authentication method, read operation, and expected data. The short run tests the measurement setup. It does not evaluate a student submission.
+
+## Lines of code
+
+The [line count workflow](.github/workflows/lines-of-code.yml) runs after each push to `main` using `cloc --vcs=git --skip-uniqueness`. It counts tracked source and test code, excluding `CSV`, `JSON`, `Markdown`, `SVG`, `Text`, `TOML`, and `YAML`, and updates the badge and breakdown below automatically.
+
+<!-- cloc-table:start -->
+| Language | Files | Blank | Comment | Code |
+| --- | ---: | ---: | ---: | ---: |
+| Python | 72 | 2,148 | 518 | 18,163 |
+| TypeScript | 38 | 313 | 14 | 4,089 |
+| SQL | 10 | 73 | 90 | 862 |
+| JavaScript | 11 | 2 | 4 | 357 |
+| CSS | 1 | 14 | 0 | 123 |
+| Bourne Shell | 1 | 1 | 0 | 12 |
+| Dockerfile | 2 | 0 | 0 | 6 |
+| **Total** | **135** | **2,551** | **626** | **23,612** |
+
+<details>
+<summary>Excluded languages (162 files, 193,797 lines)</summary>
+
+| Language | Files | Blank | Comment | Code |
+| --- | ---: | ---: | ---: | ---: |
+| CSV | 64 | 1,212 | 0 | 171,607 |
+| JSON | 57 | 0 | 0 | 14,414 |
+| Markdown | 31 | 1,264 | 6 | 6,964 |
+| Text | 3 | 0 | 0 | 333 |
+| SVG | 4 | 0 | 1 | 312 |
+| YAML | 2 | 16 | 0 | 145 |
+| TOML | 1 | 5 | 0 | 22 |
+| **Total** | **162** | **2,497** | **7** | **193,797** |
+
+</details>
+<!-- cloc-table:end -->
 
 ## Cloud architecture
 
@@ -204,37 +237,6 @@ python -m analysis.export_results --input-dir outputs --output .local/results-pr
 Running the exporter without `--output` replaces the managed `results/` snapshot. Review the selected files before publishing. The [exporter](export_results.py) checks completeness and rewrites Markdown links while preserving measurement files.
 
 ## Development and verification
-
-The [line count workflow](.github/workflows/lines-of-code.yml) runs after each push to `main` using `cloc --vcs=git --skip-uniqueness`. It counts tracked source and test code, excluding `CSV`, `JSON`, `Markdown`, `SVG`, `Text`, `TOML`, and `YAML`, and updates the badge and breakdown below automatically.
-
-<!-- cloc-table:start -->
-| Language | Files | Blank | Comment | Code |
-| --- | ---: | ---: | ---: | ---: |
-| Python | 72 | 2,148 | 518 | 18,163 |
-| TypeScript | 38 | 313 | 14 | 4,089 |
-| SQL | 10 | 73 | 90 | 862 |
-| JavaScript | 11 | 2 | 4 | 357 |
-| CSS | 1 | 14 | 0 | 123 |
-| Bourne Shell | 1 | 1 | 0 | 12 |
-| Dockerfile | 2 | 0 | 0 | 6 |
-| **Total** | **135** | **2,551** | **626** | **23,612** |
-
-<details>
-<summary>Excluded languages (162 files, 193,797 lines)</summary>
-
-| Language | Files | Blank | Comment | Code |
-| --- | ---: | ---: | ---: | ---: |
-| CSV | 64 | 1,212 | 0 | 171,607 |
-| JSON | 57 | 0 | 0 | 14,414 |
-| Markdown | 31 | 1,264 | 6 | 6,964 |
-| Text | 3 | 0 | 0 | 333 |
-| SVG | 4 | 0 | 1 | 312 |
-| YAML | 2 | 16 | 0 | 145 |
-| TOML | 1 | 5 | 0 | 22 |
-| **Total** | **162** | **2,497** | **7** | **193,797** |
-
-</details>
-<!-- cloc-table:end -->
 
 Install the API dependencies in the virtual environment from the sample setup. The default test suite uses fixtures and selected published data. The frontend uses Node.js and npm.
 
