@@ -54,18 +54,18 @@ The [line count workflow](.github/workflows/lines-of-code.yml) runs after each p
 | **Total** | **135** | **2,551** | **626** | **23,612** |
 
 <details>
-<summary>Excluded languages (162 files, 193,797 lines)</summary>
+<summary>Excluded languages (162 files, 193,811 lines)</summary>
 
 | Language | Files | Blank | Comment | Code |
 | --- | ---: | ---: | ---: | ---: |
 | CSV | 64 | 1,212 | 0 | 171,607 |
 | JSON | 57 | 0 | 0 | 14,414 |
-| Markdown | 31 | 1,264 | 6 | 6,964 |
+| Markdown | 31 | 1,268 | 6 | 6,978 |
 | Text | 3 | 0 | 0 | 333 |
 | SVG | 4 | 0 | 1 | 312 |
 | YAML | 2 | 16 | 0 | 145 |
 | TOML | 1 | 5 | 0 | 22 |
-| **Total** | **162** | **2,497** | **7** | **193,797** |
+| **Total** | **162** | **2,501** | **7** | **193,811** |
 
 </details>
 <!-- cloc-table:end -->
