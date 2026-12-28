@@ -218,6 +218,22 @@ The [line count workflow](.github/workflows/lines-of-code.yml) runs after each p
 | Bourne Shell | 1 | 1 | 0 | 12 |
 | Dockerfile | 2 | 0 | 0 | 6 |
 | **Total** | **135** | **2,551** | **626** | **23,612** |
+
+<details>
+<summary>Excluded languages (162 files, 193,797 lines)</summary>
+
+| Language | Files | Blank | Comment | Code |
+| --- | ---: | ---: | ---: | ---: |
+| CSV | 64 | 1,212 | 0 | 171,607 |
+| JSON | 57 | 0 | 0 | 14,414 |
+| Markdown | 31 | 1,264 | 6 | 6,964 |
+| Text | 3 | 0 | 0 | 333 |
+| SVG | 4 | 0 | 1 | 312 |
+| YAML | 2 | 16 | 0 | 145 |
+| TOML | 1 | 5 | 0 | 22 |
+| **Total** | **162** | **2,497** | **7** | **193,797** |
+
+</details>
 <!-- cloc-table:end -->
 
 Install the API dependencies in the virtual environment from the sample setup. The default test suite uses fixtures and selected published data. The frontend uses Node.js and npm.
