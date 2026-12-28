@@ -205,7 +205,20 @@ Running the exporter without `--output` replaces the managed `results/` snapshot
 
 ## Development and verification
 
-The [line count workflow](.github/workflows/lines-of-code.yml) runs after each push to `main`. It uses `cloc` to count tracked source and test code, excluding blank lines, comment-only lines, JSON, CSV, Markdown, and diagrams. Click the badge for the run history and open a run for its language breakdown.
+The [line count workflow](.github/workflows/lines-of-code.yml) runs after each push to `main` using `cloc --vcs=git --skip-uniqueness`. It counts tracked source and test code, excluding `CSV`, `JSON`, `Markdown`, `SVG`, `Text`, `TOML`, and `YAML`, and updates the badge and breakdown below automatically.
+
+<!-- cloc-table:start -->
+| Language | Files | Blank | Comment | Code |
+| --- | ---: | ---: | ---: | ---: |
+| Python | 72 | 2,148 | 518 | 18,163 |
+| TypeScript | 38 | 313 | 14 | 4,089 |
+| SQL | 10 | 73 | 90 | 862 |
+| JavaScript | 11 | 2 | 4 | 357 |
+| CSS | 1 | 14 | 0 | 123 |
+| Bourne Shell | 1 | 1 | 0 | 12 |
+| Dockerfile | 2 | 0 | 0 | 6 |
+| **Total** | **135** | **2,551** | **626** | **23,612** |
+<!-- cloc-table:end -->
 
 Install the API dependencies in the virtual environment from the sample setup. The default test suite uses fixtures and selected published data. The frontend uses Node.js and npm.
 

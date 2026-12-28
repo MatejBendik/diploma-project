@@ -24,20 +24,80 @@ jobs:
           curl -fsSL --retry 3 https://raw.githubusercontent.com/AlDanial/cloc/v2.10/cloc -o "$RUNNER_TEMP/cloc"
           echo "bf59272455172108072a0a106379f7509fd4349bdcfd85203bac038ccd286d83  $RUNNER_TEMP/cloc" | sha256sum -c -
           perl "$RUNNER_TEMP/cloc" --vcs=git --skip-uniqueness --quiet --json \
-            --include-lang='Python,TypeScript,JavaScript,SQL,CSS,Bourne Shell,Dockerfile' \
             > "$RUNNER_TEMP/count.json"
           python3 - <<'PY'
           import json, os
           from pathlib import Path
 
+          EXCLUDED_LANGUAGES = {"CSV", "JSON", "Markdown", "SVG", "Text", "TOML", "YAML"}
+
           tmp = Path(os.environ["RUNNER_TEMP"])
           counts = json.loads((tmp / "count.json").read_text())
-          total = f'{counts["SUM"]["code"]:,}'
+
+          included = sorted(
+              (
+                  (lang, data)
+                  for lang, data in counts.items()
+                  if lang not in {"header", "SUM"} and lang not in EXCLUDED_LANGUAGES
+              ),
+              key=lambda item: (-item[1]["code"], item[0]),
+          )
+          excluded = sorted(
+              (
+                  (lang, data)
+                  for lang, data in counts.items()
+                  if lang in EXCLUDED_LANGUAGES
+              ),
+              key=lambda item: (-item[1]["code"], item[0]),
+          )
+
+          def render_table(rows):
+              lines = [
+                  "| Language | Files | Blank | Comment | Code |",
+                  "| --- | ---: | ---: | ---: | ---: |",
+              ]
+              totals = {"nFiles": 0, "blank": 0, "comment": 0, "code": 0}
+              for language, data in rows:
+                  for key in totals:
+                      totals[key] += data[key]
+                  lines.append(
+                      f'| {language} | {data["nFiles"]:,} | {data["blank"]:,} | {data["comment"]:,} | {data["code"]:,} |'
+                  )
+              lines.append(
+                  f'| **Total** | **{totals["nFiles"]:,}** | **{totals["blank"]:,}** | **{totals["comment"]:,}** | **{totals["code"]:,}** |'
+              )
+              return "\n".join(lines), totals
+
+          included_table, included_totals = render_table(included)
+          excluded_table, excluded_totals = render_table(excluded)
+
           with open(os.environ["GITHUB_STEP_SUMMARY"], "w") as summary:
-              print("| Language | Files | Code lines |\n|---|---:|---:|", file=summary)
-              for language, data in counts.items():
-                  if language != "header":
-                      print(f'| {language} | {data["nFiles"]} | {data["code"]:,} |', file=summary)
+              print("### Tracked source and test code\n", file=summary)
+              print(included_table + "\n", file=summary)
+              print("### Excluded languages\n", file=summary)
+              print(excluded_table + "\n", file=summary)
+
+          readme_path = Path("README.md")
+          readme_text = readme_path.read_text()
+          start_marker = "<!-- cloc-table:start -->"
+          end_marker = "<!-- cloc-table:end -->"
+          start_idx = readme_text.index(start_marker)
+          end_idx = readme_text.index(end_marker, start_idx) + len(end_marker)
+          block = "\n".join([
+              start_marker,
+              included_table,
+              "",
+              "<details>",
+              f'<summary>Excluded languages ({excluded_totals["nFiles"]:,} files, {excluded_totals["code"]:,} lines)</summary>',
+              "",
+              excluded_table,
+              "",
+              "</details>",
+              end_marker,
+          ])
+          readme_path.write_text(readme_text[:start_idx] + block + readme_text[end_idx:])
+
+          total = f'{included_totals["code"]:,}'
 
           (tmp / "loc.svg").write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="148" height="22" role="img" aria-label="Lines of code: {total}">
             <title>Lines of code: {total}</title>
@@ -51,7 +111,18 @@ jobs:
           """)
           PY
 
-      - name: Publish only when the count changes
+      - name: Update README table on main when changed
+        run: |
+          source_revision=$(git rev-parse --short HEAD)
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Update README line count table for $source_revision"
+            git push origin HEAD:refs/heads/main
+          fi
+
+      - name: Publish badge only when the count changes
         run: |
           source_revision=$(git rev-parse --short HEAD)
           if git ls-remote --exit-code origin refs/heads/badges; then
